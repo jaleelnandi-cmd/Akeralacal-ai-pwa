@@ -12,6 +12,22 @@ interface AccountRow {
   createdAt: string;
 }
 
+interface FoodCatalogRow {
+  id: number;
+  slug: string;
+  nameEn: string;
+  nameMl: string;
+  category: "breakfast" | "lunch" | "dinner" | "snacks" | "curry" | "drinks" | "sadhya";
+  servingUnit: string;
+  servingUnitMl: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  oilLevel: "low" | "medium" | "high";
+  notesMl: string;
+}
+
 interface CreatedCreds {
   mobile: string;
   householdName: string;
@@ -50,6 +66,22 @@ export default function AdminPage() {
   const [foodOil, setFoodOil] = useState("medium");
   const [foodMsg, setFoodMsg] = useState("");
   const [savingFood, setSavingFood] = useState(false);
+
+  // Compact food list & inline edit
+  const [showFoodList, setShowFoodList] = useState(false);
+  const [foodList, setFoodList] = useState<FoodCatalogRow[]>([]);
+  const [foodSearch, setFoodSearch] = useState("");
+  const [loadingFoods, setLoadingFoods] = useState(false);
+  const [editingFoodId, setEditingFoodId] = useState<number | null>(null);
+  const [editFoodNameEn, setEditFoodNameEn] = useState("");
+  const [editFoodNameMl, setEditFoodNameMl] = useState("");
+  const [editFoodCalories, setEditFoodCalories] = useState("0");
+  const [editFoodProtein, setEditFoodProtein] = useState("0");
+  const [editFoodCarbs, setEditFoodCarbs] = useState("0");
+  const [editFoodFat, setEditFoodFat] = useState("0");
+  const [editFoodOil, setEditFoodOil] = useState<"low" | "medium" | "high">("medium");
+  const [editFoodServing, setEditFoodServing] = useState("");
+  const [savingFoodEdit, setSavingFoodEdit] = useState(false);
 
   async function loadAccounts() {
     const res = await fetch("/api/admin/accounts", { cache: "no-store" });
@@ -195,6 +227,75 @@ export default function AdminPage() {
       setFoodNameMl("");
     } finally {
       setSavingFood(false);
+    }
+  }
+
+  async function loadFoodCatalog(query = "") {
+    setLoadingFoods(true);
+    try {
+      const url = query.trim()
+        ? `/api/foods?q=${encodeURIComponent(query.trim())}&limit=200`
+        : "/api/foods?limit=200";
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { foods?: FoodCatalogRow[] } | FoodCatalogRow[];
+        setFoodList(Array.isArray(data) ? data : data.foods ?? []);
+      }
+    } finally {
+      setLoadingFoods(false);
+    }
+  }
+
+  function handleToggleFoodList() {
+    const next = !showFoodList;
+    setShowFoodList(next);
+    if (next && foodList.length === 0) {
+      void loadFoodCatalog(foodSearch);
+    }
+  }
+
+  function startEditFood(item: FoodCatalogRow) {
+    setEditingFoodId(item.id);
+    setEditFoodNameEn(item.nameEn);
+    setEditFoodNameMl(item.nameMl);
+    setEditFoodCalories(String(item.calories));
+    setEditFoodProtein(String(item.proteinG));
+    setEditFoodCarbs(String(item.carbsG));
+    setEditFoodFat(String(item.fatG));
+    setEditFoodOil(item.oilLevel);
+    setEditFoodServing(item.servingUnit);
+  }
+
+  async function handleSaveFoodEdit(item: FoodCatalogRow) {
+    setSavingFoodEdit(true);
+    setFoodMsg("");
+    try {
+      const res = await fetch("/api/foods", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: item.id,
+          nameEn: editFoodNameEn,
+          nameMl: editFoodNameMl,
+          calories: Number(editFoodCalories) || 0,
+          proteinG: Number(editFoodProtein) || 0,
+          carbsG: Number(editFoodCarbs) || 0,
+          fatG: Number(editFoodFat) || 0,
+          oilLevel: editFoodOil,
+          servingUnit: editFoodServing,
+          servingUnitMl: editFoodServing,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFoodMsg(data.error || "Could not update food");
+        return;
+      }
+      setFoodMsg(`Updated "${editFoodNameEn}".`);
+      setEditingFoodId(null);
+      await loadFoodCatalog(foodSearch);
+    } finally {
+      setSavingFoodEdit(false);
     }
   }
 
@@ -432,11 +533,130 @@ export default function AdminPage() {
                 >
                   {savingFood ? "Adding..." : "+ Add Food to List"}
                 </button>
+                <button
+                  type="button"
+                  onClick={handleToggleFoodList}
+                  className="rounded-xl border border-[#661c27]/30 bg-[#fbf5ec] px-4 py-2 text-xs font-bold text-[#661c27] hover:bg-[#f2e5d2]"
+                >
+                  {showFoodList ? "Hide List" : "Edit"}
+                </button>
                 {foodMsg && (
                   <span className="text-xs font-semibold text-emerald-700">{foodMsg}</span>
                 )}
               </div>
             </form>
+
+
+            {showFoodList && (
+              <div className="overflow-hidden rounded-2xl border border-[#e2ceb5] bg-white shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ceb5] px-4 py-2.5">
+                  <div className="text-xs font-bold text-[#2a1b17]">
+                    Existing Food List ({foodList.length})
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={foodSearch}
+                      onChange={(e) => {
+                        setFoodSearch(e.target.value);
+                        void loadFoodCatalog(e.target.value);
+                      }}
+                      placeholder="Search food..."
+                      className="w-44 rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs"
+                    />
+                  </div>
+                </div>
+                {loadingFoods ? (
+                  <div className="px-4 py-4 text-xs text-[#6e5a52]">Loading foods...</div>
+                ) : (
+                  <div className="max-h-80 divide-y divide-[#f2e6d6] overflow-y-auto">
+                    {foodList.map((item) => {
+                      const isEditing = editingFoodId === item.id;
+                      return (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs"
+                        >
+                          {isEditing ? (
+                            <div className="flex w-full flex-wrap items-center gap-1.5">
+                              <input
+                                type="text"
+                                value={editFoodNameEn}
+                                onChange={(e) => setEditFoodNameEn(e.target.value)}
+                                className="w-36 rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                              />
+                              <input
+                                type="text"
+                                value={editFoodNameMl}
+                                onChange={(e) => setEditFoodNameMl(e.target.value)}
+                                className="w-32 rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                              />
+                              <input
+                                type="number"
+                                value={editFoodCalories}
+                                onChange={(e) => setEditFoodCalories(e.target.value)}
+                                className="w-16 rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                                title="Calories"
+                              />
+                              <input
+                                type="text"
+                                value={editFoodServing}
+                                onChange={(e) => setEditFoodServing(e.target.value)}
+                                className="w-28 rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                                title="Serving"
+                              />
+                              <select
+                                value={editFoodOil}
+                                onChange={(e) =>
+                                  setEditFoodOil(e.target.value as "low" | "medium" | "high")
+                                }
+                                className="rounded border border-[#e2ceb5] px-1.5 py-1 text-xs"
+                              >
+                                <option value="low">low</option>
+                                <option value="medium">medium</option>
+                                <option value="high">high</option>
+                              </select>
+                              <button
+                                type="button"
+                                disabled={savingFoodEdit}
+                                onClick={() => void handleSaveFoodEdit(item)}
+                                className="rounded bg-[#661c27] px-2.5 py-1 font-bold text-white"
+                              >
+                                Save
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingFoodId(null)}
+                                className="rounded border border-[#e2ceb5] px-2 py-1 font-semibold"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              <div className="truncate">
+                                <span className="font-bold text-[#2a1b17]">{item.nameEn}</span>
+                                <span className="ml-1.5 text-[#6e5a52]">· {item.nameMl}</span>
+                                <span className="ml-2 text-[#661c27]">
+                                  {item.calories} kcal · {item.servingUnit}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => startEditFood(item)}
+                                className="rounded border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-0.5 text-[11px] font-bold text-[#2a1b17] hover:bg-[#f2e5d2]"
+                              >
+                                Edit
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="overflow-hidden rounded-2xl border border-[#e2ceb5] bg-white shadow-sm">
               <div className="border-b border-[#e2ceb5] px-4 py-3">

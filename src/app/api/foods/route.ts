@@ -132,3 +132,76 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({ ok: true, food: created }, { status: 201 });
 }
+
+export async function PATCH(request: NextRequest) {
+  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const headerKey = request.headers.get("x-admin-key") || "";
+  const expected = process.env.ADMIN_PORTAL_KEY || "";
+  const authorized =
+    verifyAdminToken(token) || Boolean(expected && headerKey && headerKey === expected);
+
+  if (!authorized) {
+    return NextResponse.json({ error: "Unauthorized admin" }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => ({}))) as {
+    id?: number;
+    nameEn?: string;
+    nameMl?: string;
+    category?: "breakfast" | "lunch" | "dinner" | "snacks" | "curry" | "drinks" | "sadhya";
+    servingUnit?: string;
+    servingUnitMl?: string;
+    calories?: number;
+    proteinG?: number;
+    carbsG?: number;
+    fatG?: number;
+    oilLevel?: "low" | "medium" | "high";
+    notesMl?: string;
+  };
+
+  const id = Number(body.id);
+  if (!id) {
+    return NextResponse.json({ error: "Food id is required" }, { status: 400 });
+  }
+
+  const [existing] = await db.select().from(foods).where(eq(foods.id, id)).limit(1);
+  if (!existing) {
+    return NextResponse.json({ error: "Food item not found" }, { status: 404 });
+  }
+
+  const nextNameEn = (body.nameEn ?? existing.nameEn).trim() || existing.nameEn;
+  const nextNameMl = (body.nameMl ?? existing.nameMl).trim() || existing.nameMl;
+  const nextCategory = body.category ?? existing.category;
+  const nextServing = (body.servingUnit ?? existing.servingUnit).trim() || existing.servingUnit;
+  const nextServingMl = (body.servingUnitMl ?? existing.servingUnitMl).trim() || nextServing;
+  const nextCalories =
+    body.calories !== undefined ? Math.max(0, Math.round(Number(body.calories) || 0)) : existing.calories;
+  const nextProtein =
+    body.proteinG !== undefined ? Math.max(0, Number(body.proteinG) || 0) : existing.proteinG;
+  const nextCarbs =
+    body.carbsG !== undefined ? Math.max(0, Number(body.carbsG) || 0) : existing.carbsG;
+  const nextFat =
+    body.fatG !== undefined ? Math.max(0, Number(body.fatG) || 0) : existing.fatG;
+  const nextOil = body.oilLevel ?? existing.oilLevel;
+  const nextNotes = (body.notesMl ?? existing.notesMl).trim() || existing.notesMl;
+
+  const [updated] = await db
+    .update(foods)
+    .set({
+      nameEn: nextNameEn,
+      nameMl: nextNameMl,
+      category: nextCategory,
+      servingUnit: nextServing,
+      servingUnitMl: nextServingMl,
+      calories: nextCalories,
+      proteinG: nextProtein,
+      carbsG: nextCarbs,
+      fatG: nextFat,
+      oilLevel: nextOil,
+      notesMl: nextNotes,
+    })
+    .where(eq(foods.id, id))
+    .returning();
+
+  return NextResponse.json({ ok: true, food: updated });
+}
