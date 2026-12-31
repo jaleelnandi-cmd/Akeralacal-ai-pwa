@@ -2,6 +2,7 @@ import { and, asc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { foods } from "@/db/schema";
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
 import { ensureSeeded } from "@/db/seed";
 import { FOOD_CATEGORIES, type FoodCategory } from "@/lib/nutrition";
 
