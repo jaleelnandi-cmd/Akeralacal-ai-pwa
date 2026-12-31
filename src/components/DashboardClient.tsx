@@ -79,7 +79,7 @@ function todayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
-export function DashboardClient() {
+export function DashboardClient(props: { initialData?: unknown }) {
   const [loggedDate, setLoggedDate] = useState<string>(todayIso);
   const [foods, setFoods] = useState<FoodItem[]>([]);
   const [logs, setLogs] = useState<MealLogItem[]>([]);
