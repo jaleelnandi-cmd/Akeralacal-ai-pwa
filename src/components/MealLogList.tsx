@@ -41,7 +41,7 @@ const SLOT_ICONS = {
 };
 
 function oilText(adjustment: number) {
-  if (adjustment < 0) return "Less oil âˆ’15%";
+  if (adjustment < 0) return "Less oil ��15%";
   if (adjustment > 0) return "Rich +20%";
   return null;
 }
@@ -102,7 +102,7 @@ export function MealLogList({ logs, foods, onDelete, onUpdate, onAddForSlot }: M
             </span>
           </div>
           <p className="font-malayalam text-[11px] text-[#7c685e]">
-            à´‡à´¨àµà´¨à´¤àµà´¤àµ† à´­à´•àµà´·à´£à´‚ Â· {totalCalories.toLocaleString("en-IN")} kcal
+            �!ന്നത്ത�  ഭ�"്ഷണ� · {totalCalories.toLocaleString("en-IN")} kcal
           </p>
         </div>
         <button
@@ -202,7 +202,7 @@ export function MealLogList({ logs, foods, onDelete, onUpdate, onAddForSlot }: M
                             <div className="flex items-start justify-between gap-1.5">
                               <div className="min-w-0">
                                 <p className="truncate text-xs font-bold text-[#2d1c17] sm:text-[13px]">
-                                  {log.multiplier !== 1 ? `${log.multiplier}x Â· ` : ""}
+                                  {log.multiplier !== 1 ? `${log.multiplier}x · ` : ""}
                                   {title}
                                 </p>
                                 {food && (
@@ -221,7 +221,7 @@ export function MealLogList({ logs, foods, onDelete, onUpdate, onAddForSlot }: M
 
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-[#79665c]">
                               <span>{formatPortionLabel(food?.servingUnit ?? log.servingUnit, log.multiplier)}</span>
-                              <span>Â·</span>
+                              <span>·</span>
                               <span>
                                 P {log.calculatedProteinG}g / C {log.calculatedCarbsG}g / F{" "}
                                 {log.calculatedFatG}g
@@ -299,7 +299,7 @@ export function MealLogList({ logs, foods, onDelete, onUpdate, onAddForSlot }: M
                                   onChange={(event) => setEditOil(Number(event.target.value) as OilAdjustment)}
                                   className="mt-1 w-full rounded-lg border border-[#e5d2ba] bg-white px-2 py-1.5 text-xs font-normal"
                                 >
-                                  <option value={-0.15}>Less oil (âˆ’15%)</option>
+                                  <option value={-0.15}>Less oil (��15%)</option>
                                   <option value={0}>Standard</option>
                                   <option value={0.2}>Rich / extra oil (+20%)</option>
                                 </select>
