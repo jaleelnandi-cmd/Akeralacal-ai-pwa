@@ -172,7 +172,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     },
     {
       label: "Carbs",
-      malayalam: "à´•à´¾àµ¼à´¬àµà´¸àµ",
+      malayalam: "കാർബ്സ്",
       value: totals.carbsG,
       target: goals.carbsTargetG,
       color: "bg-[#d28a2c]",
@@ -181,7 +181,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     },
     {
       label: "Fat",
-      malayalam: "à´•àµŠà´´àµà´ªàµà´ªàµ",
+      malayalam: "കൊഴുപ്പ്",
       value: totals.fatG,
       target: goals.fatTargetG,
       color: "bg-[#38694c]",
@@ -213,7 +213,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 </span>
               </div>
               <p className="font-malayalam text-[10px] leading-tight text-[#7d685f] sm:text-[11px]">
-                à´•àµ‡à´°à´³ à´•à´¾àµ½ AI Â· à´¨à´®àµà´®àµà´Ÿàµ† à´­à´•àµà´·à´£à´‚
+                കേരള കാൽ AI · നമ്മുടെ ഭക്ഷണം
               </p>
             </div>
           </div>
@@ -253,7 +253,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-malayalam text-[11px] font-semibold text-[#8b6a2d]">
-              à´¸àµà´ªàµà´°à´­à´¾à´¤à´‚ Â· à´¨à´®àµà´®àµà´Ÿàµ† à´•àµ‡à´°à´³ à´­à´•àµà´·à´£à´‚
+              കേരള കാൽ AI · നമ്മുടെ ഭക്ഷണം
             </p>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#34201b] sm:text-[28px]">
               Your daily Kerala food tracker
@@ -319,7 +319,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       Every familiar meal, clearly counted.
                     </h2>
                     <p className="font-malayalam mt-1.5 max-w-[270px] text-[11px] text-white/85">
-                      à´ªàµŠà´±àµ‹à´Ÿàµà´Ÿ, à´•à´žàµà´žà´¿, à´šàµ‹à´±àµà´‚ à´•à´±à´¿à´¯àµà´‚ â€” à´Žà´²àµà´²à´¾à´‚ à´Žà´³àµà´ªàµà´ªà´¤àµà´¤à´¿àµ½ à´°àµ‡à´–à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤à´¾à´‚.
+                      പൊറോട്ട, കഞ്ഞി, ചോറും കറിയും — എല്ലാം എളുപ്പത്തിൽ രേഖപ്പെടുത്താം.
                     </p>
                   </div>
                 </div>
@@ -372,7 +372,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 <div>
                   <h2 className="text-sm font-bold text-[#2e1d18]">Daily summary &amp; macros</h2>
                   <p className="font-malayalam text-[11px] text-[#7e6a60]">
-                    à´¦à´¿à´µà´¸à´¤àµà´¤àµ† à´Šàµ¼à´œàµà´œà´µàµà´‚ à´ªàµ‹à´·à´•à´™àµà´™à´³àµà´‚
+                    ദിവസത്തെ ഊർജ്ജവും പോഷകങ്ങളും
                   </p>
                 </div>
                 <button
@@ -524,7 +524,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                   for diabetes, kidney disease, cardiac conditions, or any medical nutrition plan.
                 </p>
                 <p className="font-malayalam text-[11px] leading-relaxed text-[#7b5e3e]">
-                  à´‡à´¤àµ à´µà´¿à´µà´°à´¾à´¤àµà´®à´•à´®à´¾à´¯ à´­à´•àµà´·à´£ à´°àµ‡à´–à´¯àµà´•àµà´•àµà´³àµà´³à´¤à´¾à´£àµ; à´°àµ‹à´—à´™àµà´™àµ¾à´•àµà´•àµ à´¡àµ‹à´•àµà´Ÿà´±àµ†à´¯à´¨àµà´¤àµà´°à´‚ à´¡à´¯à´±àµà´±àµ€à´·àµà´¯à´¨àµ†à´¯àµà´‚ à´¸à´®à´¾à´²àµ‹à´šà´¿à´•àµà´•àµà´•.
+                  ഇത് വിവരാത്മകമായ ഭക്ഷണ രേഖയ്ക്കുള്ളതാണ്; രോഗങ്ങൾക്ക് ഡോക്ടറെയോ ഡയറ്റീഷ്യനെയോ സമലോചിക്കുക.
                 </p>
               </div>
             </div>
