@@ -73,10 +73,6 @@ export async function GET(request: NextRequest) {
 }
 
 
-import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/db";
-import { foods } from "@/db/schema";
-import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
