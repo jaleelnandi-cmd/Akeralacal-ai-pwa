@@ -103,6 +103,13 @@ export function DashboardClient(props: { initialData?: unknown }) {
   const [memberCountChoice, setMemberCountChoice] = useState<number>(3);
   const [newMemberName, setNewMemberName] = useState("");
   const [newMemberRelation, setNewMemberRelation] = useState("Family");
+  const [newMemberAge, setNewMemberAge] = useState<number>(32);
+  const [newMemberGender, setNewMemberGender] = useState<"male" | "female">("male");
+  const [newMemberHeight, setNewMemberHeight] = useState<number>(170);
+  const [newMemberWeight, setNewMemberWeight] = useState<number>(68);
+  const [newMemberActivity, setNewMemberActivity] = useState<string>("moderate");
+  const [editingMember, setEditingMember] = useState(false);
+  const [memberSaveMsg, setMemberSaveMsg] = useState("");
 
   // Quick add food
   const [selectedFoodId, setSelectedFoodId] = useState<number>(0);
@@ -230,7 +237,16 @@ export function DashboardClient(props: { initialData?: unknown }) {
 
   useEffect(() => {
     void loadLogsAndGoals(activeMemberKey, loggedDate);
-  }, [activeMemberKey, loggedDate]);
+    if (activeMember) {
+      if (activeMember.age) setAge(activeMember.age);
+      if (activeMember.gender === "female" || activeMember.gender === "male") {
+        setGender(activeMember.gender);
+      }
+      if (activeMember.heightCm) setHeightCm(activeMember.heightCm);
+      if (activeMember.weightKg) setWeightKg(activeMember.weightKg);
+      if (activeMember.activityLevel) setActivity(activeMember.activityLevel);
+    }
+  }, [activeMemberKey, loggedDate, activeMember]);
 
   async function handleLoginSubmit(e: FormEvent) {
     e.preventDefault();
@@ -290,6 +306,34 @@ export function DashboardClient(props: { initialData?: unknown }) {
         action: "add-member",
         name: newMemberName.trim(),
         relation: newMemberRelation.trim() || "Family",
+        age: newMemberAge,
+        gender: newMemberGender,
+        heightCm: newMemberHeight,
+        weightKg: newMemberWeight,
+        activityLevel: newMemberActivity,
+      }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { members?: FamilyMember[]; member?: FamilyMember };
+      setMembers(data.members ?? []);
+      setNewMemberName("");
+      setMemberSaveMsg("Member added with auto-calculated TDEE target.");
+      if (data.member) setActiveMemberKey(data.member.memberKey);
+    }
+  }
+
+  async function handleSaveActiveMemberStats(e: FormEvent) {
+    e.preventDefault();
+    if (!activeMember) return;
+    setMemberSaveMsg("");
+    const res = await fetch("/api/auth/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "update-member",
+        memberId: activeMember.id,
+        name: activeMember.name,
+        relation: activeMember.relation,
         age,
         gender,
         heightCm,
@@ -298,10 +342,11 @@ export function DashboardClient(props: { initialData?: unknown }) {
       }),
     });
     if (res.ok) {
-      const data = (await res.json()) as { members?: FamilyMember[]; member?: FamilyMember };
+      const data = (await res.json()) as { members?: FamilyMember[] };
       setMembers(data.members ?? []);
-      setNewMemberName("");
-      if (data.member) setActiveMemberKey(data.member.memberKey);
+      setEditingMember(false);
+      setMemberSaveMsg("Profile stats & TDEE target updated.");
+      await loadLogsAndGoals(activeMember.memberKey, loggedDate);
     }
   }
 
@@ -492,8 +537,8 @@ export function DashboardClient(props: { initialData?: unknown }) {
               </div>
               <div className="rounded-2xl bg-white/10 px-4 py-2.5">
                 <div className="text-[11px] uppercase text-[#f7e6d5]">Left</div>
-                <div className="text-xl font-black">
-                  {Math.max(0, goals.calorieTarget - totals.calories)}
+                <div className={`text-xl font-black ${goals.calorieTarget - totals.calories < 0 ? "text-rose-300" : ""}`}>
+                  {goals.calorieTarget - totals.calories}
                 </div>
               </div>
             </div>
@@ -552,28 +597,135 @@ export function DashboardClient(props: { initialData?: unknown }) {
               ))}
             </div>
 
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              {activeMember && (
+                <button
+                  type="button"
+                  onClick={() => setEditingMember((v) => !v)}
+                  className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-3 py-1.5 text-xs font-bold text-[#661c27]"
+                >
+                  {editingMember ? "Close Edit Stats" : `Edit ${activeMember.name}'s Age / Weight / Job`}
+                </button>
+              )}
+              {memberSaveMsg && (
+                <span className="text-xs font-semibold text-emerald-700">{memberSaveMsg}</span>
+              )}
+            </div>
+
+            {editingMember && activeMember && (
+              <form
+                onSubmit={handleSaveActiveMemberStats}
+                className="mt-3 grid gap-2 rounded-xl border border-[#eadbc8] bg-[#fffaf3] p-3 sm:grid-cols-6"
+              >
+                <input
+                  type="number"
+                  value={age}
+                  onChange={(e) => setAge(Number(e.target.value) || 25)}
+                  placeholder="Age"
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as "male" | "female")}
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <input
+                  type="number"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                  placeholder="Height cm"
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <input
+                  type="number"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                  placeholder="Weight kg"
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5 text-xs"
+                />
+                <select
+                  value={activity}
+                  onChange={(e) => setActivity(e.target.value)}
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5 text-xs"
+                >
+                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                    <option key={key} value={key}>{info.label}</option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[#661c27] px-3 py-1.5 text-xs font-bold text-white"
+                >
+                  Save &amp; Sync Target
+                </button>
+              </form>
+            )}
+
             {members.length < 5 && (
-              <form onSubmit={handleAddMember} className="mt-4 flex flex-wrap gap-2">
+              <form onSubmit={handleAddMember} className="mt-4 grid gap-2 sm:grid-cols-7">
                 <input
                   type="text"
                   value={newMemberName}
                   onChange={(e) => setNewMemberName(e.target.value)}
-                  placeholder="Member name (e.g. Amma, Father)"
-                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+                  placeholder="Name (e.g. Amma)"
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs sm:col-span-2"
                 />
                 <input
                   type="text"
                   value={newMemberRelation}
                   onChange={(e) => setNewMemberRelation(e.target.value)}
                   placeholder="Relation"
-                  className="w-32 rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
                 />
-                <button
-                  type="submit"
-                  className="rounded-xl bg-[#2a1b17] px-4 py-2 text-xs font-bold text-white"
+                <input
+                  type="number"
+                  value={newMemberAge}
+                  onChange={(e) => setNewMemberAge(Number(e.target.value) || 25)}
+                  placeholder="Age"
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+                />
+                <select
+                  value={newMemberGender}
+                  onChange={(e) => setNewMemberGender(e.target.value as "male" | "female")}
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
                 >
-                  + Add Member
-                </button>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <input
+                  type="number"
+                  value={newMemberHeight}
+                  onChange={(e) => setNewMemberHeight(Number(e.target.value) || 165)}
+                  placeholder="Height cm"
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+                />
+                <div className="flex gap-1.5">
+                  <input
+                    type="number"
+                    value={newMemberWeight}
+                    onChange={(e) => setNewMemberWeight(Number(e.target.value) || 60)}
+                    placeholder="Kg"
+                    className="w-16 rounded-xl border border-[#e2ceb5] px-2 py-2 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="flex-1 rounded-xl bg-[#2a1b17] px-3 py-2 text-xs font-bold text-white"
+                  >
+                    + Add
+                  </button>
+                </div>
+                <select
+                  value={newMemberActivity}
+                  onChange={(e) => setNewMemberActivity(e.target.value)}
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs sm:col-span-2"
+                >
+                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                    <option key={key} value={key}>{info.label}</option>
+                  ))}
+                </select>
               </form>
             )}
           </section>

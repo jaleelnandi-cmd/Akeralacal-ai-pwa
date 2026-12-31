@@ -1,13 +1,74 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { asc, eq } from "drizzle-orm";
 import crypto from "crypto";
 import { db } from "@/db";
-import { familyMembers } from "@/db/schema";
+import { dailyGoals, familyMembers } from "@/db/schema";
 import {
   ACTIVE_MEMBER_COOKIE,
   getRequestSession,
   MAX_FAMILY_MEMBERS,
 } from "@/lib/auth";
+
+const ACTIVITY_FACTORS: Record<string, number> = {
+  sedentary: 1.2,
+  light: 1.375,
+  moderate: 1.55,
+  active: 1.725,
+  very_active: 1.9,
+};
+
+function computeTdeeTarget(input: {
+  age?: number | null;
+  gender?: string | null;
+  heightCm?: number | null;
+  weightKg?: number | null;
+  activityLevel?: string | null;
+}): number | null {
+  const age = Number(input.age);
+  const heightCm = Number(input.heightCm);
+  const weightKg = Number(input.weightKg);
+  if (!age || !heightCm || !weightKg) return null;
+
+  const genderOffset = input.gender === "female" ? -161 : 5;
+  const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + genderOffset;
+  const factor = ACTIVITY_FACTORS[input.activityLevel || "moderate"] ?? 1.55;
+  return Math.max(1200, Math.round(bmr * factor));
+}
+
+async function upsertMemberGoalFromStats(
+  memberKey: string,
+  stats: {
+    age?: number | null;
+    gender?: string | null;
+    heightCm?: number | null;
+    weightKg?: number | null;
+    activityLevel?: string | null;
+  },
+) {
+  const target = computeTdeeTarget(stats);
+  if (!target) return;
+
+  const values = {
+    userKey: memberKey,
+    calorieTarget: target,
+    proteinTargetG: Math.round((target * 0.2) / 4),
+    carbsTargetG: Math.round((target * 0.5) / 4),
+    fatTargetG: Math.round((target * 0.3) / 9),
+  };
+
+  await db
+    .insert(dailyGoals)
+    .values(values)
+    .onConflictDoUpdate({
+      target: dailyGoals.userKey,
+      set: {
+        calorieTarget: values.calorieTarget,
+        proteinTargetG: values.proteinTargetG,
+        carbsTargetG: values.carbsTargetG,
+        fatTargetG: values.fatTargetG,
+      },
+    });
+}
 
 export async function GET(request: NextRequest) {
   const session = getRequestSession(request);
@@ -31,7 +92,7 @@ export async function POST(request: NextRequest) {
   }
 
   const body = (await request.json().catch(() => ({}))) as {
-    action?: "setup-count" | "add-member" | "select-member";
+    action?: "setup-count" | "add-member" | "update-member" | "select-member";
     count?: number;
     memberId?: number;
     name?: string;
@@ -63,6 +124,56 @@ export async function POST(request: NextRequest) {
       maxAge: 60 * 60 * 24 * 365,
     });
     return response;
+  }
+
+  if (body.action === "update-member" && body.memberId) {
+    const [member] = await db
+      .select()
+      .from(familyMembers)
+      .where(eq(familyMembers.id, body.memberId))
+      .limit(1);
+
+    if (!member || member.accountId !== session.accountId) {
+      return NextResponse.json({ error: "Member not found" }, { status: 404 });
+    }
+
+    const nextName = (body.name ?? member.name).trim() || member.name;
+    const nextRelation = (body.relation ?? member.relation).trim() || member.relation;
+    const nextAge = body.age !== undefined ? body.age : member.age;
+    const nextGender = body.gender !== undefined ? body.gender : member.gender;
+    const nextHeight = body.heightCm !== undefined ? body.heightCm : member.heightCm;
+    const nextWeight = body.weightKg !== undefined ? body.weightKg : member.weightKg;
+    const nextActivity = body.activityLevel ?? member.activityLevel ?? "moderate";
+
+    const [updatedMember] = await db
+      .update(familyMembers)
+      .set({
+        name: nextName,
+        relation: nextRelation,
+        age: nextAge,
+        gender: nextGender,
+        heightCm: nextHeight,
+        weightKg: nextWeight,
+        activityLevel: nextActivity,
+      })
+      .where(eq(familyMembers.id, member.id))
+      .returning();
+
+    await upsertMemberGoalFromStats(member.memberKey, {
+      age: nextAge,
+      gender: nextGender,
+      heightCm: nextHeight,
+      weightKg: nextWeight,
+      activityLevel: nextActivity,
+    });
+
+    const members = await db
+      .select()
+      .from(familyMembers)
+      .where(eq(familyMembers.accountId, session.accountId))
+      .orderBy(asc(familyMembers.id));
+
+    return NextResponse.json({ ok: true, member: updatedMember, members });
   }
 
   const existing = await db
@@ -118,6 +229,8 @@ export async function POST(request: NextRequest) {
   }
 
   const memberKey = `acc_${session.accountId}_m_${crypto.randomBytes(4).toString("hex")}`;
+  const nextActivity = body.activityLevel ?? "moderate";
+
   const [created] = await db
     .insert(familyMembers)
     .values({
@@ -130,9 +243,17 @@ export async function POST(request: NextRequest) {
       gender: body.gender ?? null,
       heightCm: body.heightCm ?? null,
       weightKg: body.weightKg ?? null,
-      activityLevel: body.activityLevel ?? "moderate",
+      activityLevel: nextActivity,
     })
     .returning();
+
+  await upsertMemberGoalFromStats(memberKey, {
+    age: body.age,
+    gender: body.gender,
+    heightCm: body.heightCm,
+    weightKg: body.weightKg,
+    activityLevel: nextActivity,
+  });
 
   const updated = await db
     .select()
