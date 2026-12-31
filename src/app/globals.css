@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --kerala-maroon: #661c27;
+  --kerala-maroon-deep: #4a111a;
+  --kerala-cream: #fbf6ec;
+  --kerala-paper: #fffdf8;
+  --kerala-saffron: #d28a2c;
+  --kerala-leaf: #38694c;
+  --kerala-ink: #2a1b17;
+  --kerala-muted: #74635a;
+  --kerala-line: #e9d9c2;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background-color: var(--kerala-cream);
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(210, 138, 44, 0.12), transparent 30%),
+    radial-gradient(circle at 90% 8%, rgba(102, 28, 39, 0.08), transparent 34%);
+  color: var(--kerala-ink);
+  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 50, "WONK" 0;
+}
+
+.font-malayalam {
+  font-family: "Noto Sans Malayalam", "DM Sans", sans-serif;
+  line-height: 1.5;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.safe-bottom {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.card-elevated {
+  background: var(--kerala-paper);
+  border: 1px solid var(--kerala-line);
+  box-shadow: 0 10px 30px -14px rgba(74, 17, 26, 0.16);
+}
+
+.animate-sheet-in {
+  animation: sheet-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-in {
+    animation: none;
+  }
+}

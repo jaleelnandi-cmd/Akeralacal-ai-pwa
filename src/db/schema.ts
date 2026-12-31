@@ -1,0 +1,95 @@
+import {
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  real,
+  serial,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
+
+export const foodCategoryEnum = pgEnum("food_category", [
+  "breakfast",
+  "lunch",
+  "dinner",
+  "snacks",
+  "curry",
+  "drinks",
+  "sadhya",
+]);
+
+export const oilLevelEnum = pgEnum("oil_level", ["low", "medium", "high"]);
+
+export const mealSlotEnum = pgEnum("meal_slot", [
+  "breakfast",
+  "lunch",
+  "snacks",
+  "dinner",
+]);
+
+export const foods = pgTable("foods", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  nameMl: text("name_ml").notNull(),
+  nameEn: text("name_en").notNull(),
+  category: foodCategoryEnum("category").notNull(),
+  servingUnit: text("serving_unit").notNull(),
+  servingUnitMl: text("serving_unit_ml").notNull(),
+  calories: integer("calories").notNull(),
+  proteinG: real("protein_g").notNull(),
+  carbsG: real("carbs_g").notNull(),
+  fatG: real("fat_g").notNull(),
+  oilLevel: oilLevelEnum("oil_level").notNull(),
+  notesMl: text("notes_ml").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export const mealLogs = pgTable(
+  "meal_logs",
+  {
+    id: serial("id").primaryKey(),
+    userKey: text("user_key").notNull(),
+    foodId: integer("food_id").references(() => foods.id, {
+      onDelete: "set null",
+    }),
+    customName: text("custom_name"),
+    servingUnit: text("serving_unit").notNull(),
+    servingUnitMl: text("serving_unit_ml").notNull(),
+    baseCalories: real("base_calories").notNull(),
+    baseProteinG: real("base_protein_g").notNull(),
+    baseCarbsG: real("base_carbs_g").notNull(),
+    baseFatG: real("base_fat_g").notNull(),
+    multiplier: real("multiplier").default(1).notNull(),
+    oilAdjustment: real("oil_adjustment").default(0).notNull(),
+    calculatedCalories: integer("calculated_calories").notNull(),
+    calculatedProteinG: real("calculated_protein_g").notNull(),
+    calculatedCarbsG: real("calculated_carbs_g").notNull(),
+    calculatedFatG: real("calculated_fat_g").notNull(),
+    loggedDate: text("logged_date").notNull(),
+    mealSlot: mealSlotEnum("meal_slot").notNull(),
+    photoUrl: text("photo_url"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("meal_logs_user_date_idx").on(table.userKey, table.loggedDate),
+    index("meal_logs_user_key_idx").on(table.userKey),
+  ],
+);
+
+export const dailyGoals = pgTable("daily_goals", {
+  userKey: text("user_key").primaryKey(),
+  calorieTarget: integer("calorie_target").default(2000).notNull(),
+  proteinTargetG: integer("protein_target_g").default(90).notNull(),
+  carbsTargetG: integer("carbs_target_g").default(230).notNull(),
+  fatTargetG: integer("fat_target_g").default(65).notNull(),
+});
+
+export type Food = typeof foods.$inferSelect;
+export type NewFood = typeof foods.$inferInsert;
+export type MealLog = typeof mealLogs.$inferSelect;
+export type DailyGoal = typeof dailyGoals.$inferSelect;
