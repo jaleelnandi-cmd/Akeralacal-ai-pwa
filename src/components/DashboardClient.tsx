@@ -118,7 +118,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       void changeDate(log.loggedDate);
     }
     const food = log.foodId ? foods.find((item) => item.id === log.foodId) : null;
-    showToast(`Logged ${food?.nameEn ?? log.customName ?? "custom dish"} · ${log.calculatedCalories} kcal`);
+    showToast(`Logged ${food?.nameEn ?? log.customName ?? "custom dish"} Â· ${log.calculatedCalories} kcal`);
   }
 
   async function handleDeleteLog(id: number) {
@@ -145,7 +145,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
       const data = (await response.json()) as { log?: MealLog; error?: string };
       if (!response.ok || !data.log) throw new Error(data.error ?? "Update failed");
       setLogs((current) => current.map((log) => (log.id === id ? data.log! : log)));
-      showToast(`Portion updated · ${data.log.calculatedCalories} kcal`);
+      showToast(`Portion updated Â· ${data.log.calculatedCalories} kcal`);
     } catch (updateError) {
       showToast((updateError as Error).message || "Could not adjust this meal.");
       throw updateError;
@@ -154,7 +154,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
 
   function handleInstall() {
     if (isIos && !canInstall) {
-      showToast("On iPhone/iPad, tap Share in Safari → Add to Home Screen.");
+      showToast("On iPhone/iPad, tap Share in Safari â†’ Add to Home Screen.");
       return;
     }
     void installApp();
@@ -163,7 +163,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
   const macroRows = [
     {
       label: "Protein",
-      malayalam: "പ്രോട്ടീൻ",
+      malayalam: "à´ªàµà´°àµ‹à´Ÿàµà´Ÿàµ€àµ»",
       value: totals.proteinG,
       target: goals.proteinTargetG,
       color: "bg-[#661c27]",
@@ -172,7 +172,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     },
     {
       label: "Carbs",
-      malayalam: "കാർബ്സ്",
+      malayalam: "à´•à´¾àµ¼à´¬àµà´¸àµ",
       value: totals.carbsG,
       target: goals.carbsTargetG,
       color: "bg-[#d28a2c]",
@@ -181,7 +181,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
     },
     {
       label: "Fat",
-      malayalam: "കൊഴുപ്പ്",
+      malayalam: "à´•àµŠà´´àµà´ªàµà´ªàµ",
       value: totals.fatG,
       target: goals.fatTargetG,
       color: "bg-[#38694c]",
@@ -202,8 +202,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
             <img
               src="/icons/icon-192.png"
               alt="Kerala Cal AI app icon"
-              className="h-10 w-10 shrink-0 rounded-xl border border-[#e3c6a4] shadow-sm"
-            />
+              className="h-10 w-10 shrink-0 rounded-xl border border-[#e3c6a4] shadow-sm" onError={(e) => { e.currentTarget.style.display = "none"; }} />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="font-display text-lg font-bold leading-tight tracking-tight text-[#5d1722] sm:text-xl">
@@ -214,7 +213,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 </span>
               </div>
               <p className="font-malayalam text-[10px] leading-tight text-[#7d685f] sm:text-[11px]">
-                കേരള കാൽ AI · നമ്മുടെ ഭക്ഷണം
+                à´•àµ‡à´°à´³ à´•à´¾àµ½ AI Â· à´¨à´®àµà´®àµà´Ÿàµ† à´­à´•àµà´·à´£à´‚
               </p>
             </div>
           </div>
@@ -254,7 +253,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-malayalam text-[11px] font-semibold text-[#8b6a2d]">
-              സുപ്രഭാതം · നമ്മുടെ കേരള ഭക്ഷണം
+              à´¸àµà´ªàµà´°à´­à´¾à´¤à´‚ Â· à´¨à´®àµà´®àµà´Ÿàµ† à´•àµ‡à´°à´³ à´­à´•àµà´·à´£à´‚
             </p>
             <h1 className="font-display text-2xl font-semibold tracking-tight text-[#34201b] sm:text-[28px]">
               Your daily Kerala food tracker
@@ -308,8 +307,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               <img
                 src="/images/hero-kerala-table.jpg"
                 alt="Kerala meals on a banana leaf with appam and puttu"
-                className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-85"
-              />
+                className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-85" onError={(e) => { e.currentTarget.style.display = "none"; }} />
               <div className="absolute inset-0 bg-gradient-to-r from-[#431019] via-[#5b1822]/92 to-[#4e1420]/20" />
               <div className="relative z-10 flex h-full min-h-[264px] flex-col justify-between p-5 sm:min-h-[278px] sm:p-6">
                 <div className="flex items-start justify-between gap-2">
@@ -321,7 +319,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                       Every familiar meal, clearly counted.
                     </h2>
                     <p className="font-malayalam mt-1.5 max-w-[270px] text-[11px] text-white/85">
-                      പൊറോട്ട, കഞ്ഞി, ചോറും കറിയും — എല്ലാം എളുപ്പത്തിൽ രേഖപ്പെടുത്താം.
+                      à´ªàµŠà´±àµ‹à´Ÿàµà´Ÿ, à´•à´žàµà´žà´¿, à´šàµ‹à´±àµà´‚ à´•à´±à´¿à´¯àµà´‚ â€” à´Žà´²àµà´²à´¾à´‚ à´Žà´³àµà´ªàµà´ªà´¤àµà´¤à´¿àµ½ à´°àµ‡à´–à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤à´¾à´‚.
                     </p>
                   </div>
                 </div>
@@ -374,7 +372,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 <div>
                   <h2 className="text-sm font-bold text-[#2e1d18]">Daily summary &amp; macros</h2>
                   <p className="font-malayalam text-[11px] text-[#7e6a60]">
-                    ദിവസത്തെ ഊർജ്ജവും പോഷകങ്ങളും
+                    à´¦à´¿à´µà´¸à´¤àµà´¤àµ† à´Šàµ¼à´œàµà´œà´µàµà´‚ à´ªàµ‹à´·à´•à´™àµà´™à´³àµà´‚
                   </p>
                 </div>
                 <button
@@ -471,7 +469,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               <div>
                 <h2 className="text-sm font-bold text-[#2e1d18]">Kerala favorites</h2>
                 <p className="font-malayalam text-[11px] text-[#7c685d]">
-                  പെട്ടെന്ന് ചേർക്കാനുള്ള വിഭവങ്ങൾ
+                  à´ªàµ†à´Ÿàµà´Ÿàµ†à´¨àµà´¨àµ à´šàµ‡àµ¼à´•àµà´•à´¾à´¨àµà´³àµà´³ à´µà´¿à´­à´µà´™àµà´™àµ¾
                 </p>
               </div>
               <button
@@ -479,7 +477,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                 onClick={() => openSearch({ category: "all" })}
                 className="text-xs font-bold text-[#661c27] hover:underline"
               >
-                Browse {foods.length} foods →
+                Browse {foods.length} foods â†’
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -494,8 +492,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                     <img
                       src={categoryImage(food.category)}
                       alt=""
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                     <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[#661c27] px-1.5 py-0.5 text-[10px] font-bold text-white">
                       {food.calories} kcal
                     </span>
@@ -519,7 +516,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
               </div>
               <div className="space-y-1.5">
                 <h2 className="text-xs font-bold text-[#5c3612] uppercase">
-                  Informational tracking only · Not medical advice
+                  Informational tracking only Â· Not medical advice
                 </h2>
                 <p className="text-xs leading-relaxed text-[#6f5336]">
                   Calorie and macro figures are household estimates and can vary with ingredients,
@@ -527,7 +524,7 @@ export function DashboardClient({ initialData }: DashboardClientProps) {
                   for diabetes, kidney disease, cardiac conditions, or any medical nutrition plan.
                 </p>
                 <p className="font-malayalam text-[11px] leading-relaxed text-[#7b5e3e]">
-                  ഇത് വിവരാത്മകമായ ഭക്ഷണ രേഖയ്ക്കുള്ളതാണ്; രോഗങ്ങൾക്ക് ഡോക്ടറെയന്ത്രം ഡയറ്റീഷ്യനെയും സമാലോചിക്കുക.
+                  à´‡à´¤àµ à´µà´¿à´µà´°à´¾à´¤àµà´®à´•à´®à´¾à´¯ à´­à´•àµà´·à´£ à´°àµ‡à´–à´¯àµà´•àµà´•àµà´³àµà´³à´¤à´¾à´£àµ; à´°àµ‹à´—à´™àµà´™àµ¾à´•àµà´•àµ à´¡àµ‹à´•àµà´Ÿà´±àµ†à´¯à´¨àµà´¤àµà´°à´‚ à´¡à´¯à´±àµà´±àµ€à´·àµà´¯à´¨àµ†à´¯àµà´‚ à´¸à´®à´¾à´²àµ‹à´šà´¿à´•àµà´•àµà´•.
                 </p>
               </div>
             </div>

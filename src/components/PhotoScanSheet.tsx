@@ -217,7 +217,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
             <div>
               <h2 className="text-base font-bold text-[#2a1b17]">Snap Kerala Meal</h2>
               <p className="font-malayalam text-[11px] text-[#7b685e]">
-                ഫോട്ടോ എടുത്ത് കലോറി കണക്കാക്കൂ
+                à´«àµ‹à´Ÿàµà´Ÿàµ‹ à´Žà´Ÿàµà´¤àµà´¤àµ à´•à´²àµ‹à´±à´¿ à´•à´£à´•àµà´•à´¾à´•àµà´•àµ‚
               </p>
             </div>
           </div>
@@ -252,7 +252,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
                 <input
                   value={hint}
                   onChange={(event) => setHint(event.target.value)}
-                  placeholder="e.g., puttu kadala, ചോറും മീൻ കറിയും, unnippam..."
+                  placeholder="e.g., puttu kadala, à´šàµ‹à´±àµà´‚ à´®àµ€àµ» à´•à´±à´¿à´¯àµà´‚, unnippam..."
                   className="mt-1.5 w-full rounded-xl border border-[#e2ceb5] bg-white px-3 py-2.5 text-sm font-normal text-[#2a1b17] placeholder:text-[#9b887d] focus:border-[#661c27] focus:outline-none"
                 />
               </label>
@@ -318,8 +318,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
                   <img
                     src="/images/photo-scan-sample.jpg"
                     alt="Sample Kerala porotta and curry meal"
-                    className="h-14 w-14 rounded-xl object-cover"
-                  />
+                    className="h-14 w-14 rounded-xl object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                   <div>
                     <p className="text-xs font-bold text-[#3b251f]">Try a sample meal photo</p>
                     <p className="text-[11px] text-[#806b61]">See the review-and-log flow instantly</p>
@@ -339,7 +338,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
             <>
               <div className="relative h-44 overflow-hidden rounded-2xl bg-[#3c1b1b]">
                 {previewUrl && (
-                  <img src={previewUrl} alt="Scanned Kerala meal" className="h-full w-full object-cover" />
+                  <img src={previewUrl} alt="Scanned Kerala meal" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1d0d0b]/75 via-transparent to-transparent" />
                 <div className="absolute top-3 left-3 rounded-full bg-[#661c27]/90 px-2.5 py-1 text-[10px] font-bold text-white">
@@ -375,7 +374,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
                   >
                     {foods.map((food) => (
                       <option key={food.id} value={food.id}>
-                        {food.nameEn} · {food.nameMl}
+                        {food.nameEn} Â· {food.nameMl}
                       </option>
                     ))}
                   </select>
@@ -404,7 +403,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
                               : "border-[#e5d2b9] bg-white text-[#59463e]"
                           }`}
                         >
-                          {item.nameEn} · {item.calories} kcal
+                          {item.nameEn} Â· {item.calories} kcal
                         </button>
                       );
                     })}
@@ -417,7 +416,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
                   <div>
                     <p className="font-malayalam font-bold text-[#36241e]">{selectedFood.nameMl}</p>
                     <p className="text-[11px] text-[#756157]">
-                      Base serving: {selectedFood.servingUnit} · {selectedFood.calories} kcal
+                      Base serving: {selectedFood.servingUnit} Â· {selectedFood.calories} kcal
                     </p>
                   </div>
                   <span className="text-[11px] font-semibold text-[#38694c]">Editable</span>
@@ -457,7 +456,7 @@ export function PhotoScanSheet({ open, onClose, foods, loggedDate, onLogged }: P
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#661c27] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#53151f] disabled:opacity-60"
             >
               <Check className="h-4 w-4" />
-              {saving ? "Saving scanned meal..." : `Confirm & log · ${adjusted.calories} kcal`}
+              {saving ? "Saving scanned meal..." : `Confirm & log Â· ${adjusted.calories} kcal`}
             </button>
           </div>
         )}

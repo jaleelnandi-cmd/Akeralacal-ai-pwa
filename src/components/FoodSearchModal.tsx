@@ -84,7 +84,7 @@ function FoodSearchModalInner({
   );
   const [customName, setCustomName] = useState("");
   const [customUnit, setCustomUnit] = useState("1 serving");
-  const [customUnitMl, setCustomUnitMl] = useState("1 സെർവിംഗ്");
+  const [customUnitMl, setCustomUnitMl] = useState("1 à´¸àµ†àµ¼à´µà´¿à´‚à´—àµ");
   const [customCalories, setCustomCalories] = useState("250");
   const [customProtein, setCustomProtein] = useState("10");
   const [customCarbs, setCustomCarbs] = useState("35");
@@ -187,7 +187,7 @@ function FoodSearchModalInner({
           ? {
               customName: customName.trim(),
               servingUnit: customUnit.trim() || "1 serving",
-              servingUnitMl: customUnitMl.trim() || customUnit.trim() || "1 സെർവിംഗ്",
+              servingUnitMl: customUnitMl.trim() || customUnit.trim() || "1 à´¸àµ†àµ¼à´µà´¿à´‚à´—àµ",
               baseCalories: Math.max(0, Number(customCalories) || 0),
               baseProteinG: Math.max(0, Number(customProtein) || 0),
               baseCarbsG: Math.max(0, Number(customCarbs) || 0),
@@ -256,10 +256,10 @@ function FoodSearchModalInner({
               </h2>
               <p className="font-malayalam text-[11px] text-[#7b685e]">
                 {view === "browse"
-                  ? "കേരള വിഭവങ്ങൾ തിരയൂ"
+                  ? "à´•àµ‡à´°à´³ à´µà´¿à´­à´µà´™àµà´™àµ¾ à´¤à´¿à´°à´¯àµ‚"
                   : view === "custom"
-                    ? "നിങ്ങളുടെ സ്വന്തം വിഭവം ചേർക്കൂ"
-                    : "അളവും എണ്ണയും തിരിഞ്ഞെടുക്കൂ"}
+                    ? "à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´¸àµà´µà´¨àµà´¤à´‚ à´µà´¿à´­à´µà´‚ à´šàµ‡àµ¼à´•àµà´•àµ‚"
+                    : "à´…à´³à´µàµà´‚ à´Žà´£àµà´£à´¯àµà´‚ à´¤à´¿à´°à´¿à´žàµà´žàµ†à´Ÿàµà´•àµà´•àµ‚"}
               </p>
             </div>
           </div>
@@ -283,7 +283,7 @@ function FoodSearchModalInner({
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search porotta, ചോറ്, puttu, കഞ്ഞി..."
+                    placeholder="Search porotta, à´šàµ‹à´±àµ, puttu, à´•à´žàµà´žà´¿..."
                     className="w-full rounded-xl border border-[#e2ceb5] bg-white py-2.5 pr-9 pl-10 text-sm text-[#2a1b17] placeholder:text-[#9a887e] focus:border-[#661c27] focus:outline-none"
                   />
                   {query && (
@@ -351,7 +351,7 @@ function FoodSearchModalInner({
                   <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#f4e7d7] text-[#661c27]">
                     <Search className="h-5 w-5" />
                   </div>
-                  <p className="font-semibold text-[#3a2822]">No dishes matched “{query}”</p>
+                  <p className="font-semibold text-[#3a2822]">No dishes matched â€œ{query}â€</p>
                   <p className="mt-1 text-xs text-[#7e6b61]">
                     Try Malayalam or English, or add it as a custom dish.
                   </p>
@@ -380,8 +380,7 @@ function FoodSearchModalInner({
                         <img
                           src={categoryImage(food.category)}
                           alt=""
-                          className="h-14 w-14 shrink-0 rounded-xl object-cover"
-                        />
+                          className="h-14 w-14 shrink-0 rounded-xl object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
                             <p className="truncate text-sm font-bold text-[#2c1d18]">
@@ -397,7 +396,7 @@ function FoodSearchModalInner({
                             {food.nameMl}
                           </p>
                           <p className="mt-0.5 text-[11px] text-[#88746a]">
-                            {food.servingUnit} · <strong className="text-[#661c27]">{food.calories} kcal</strong>
+                            {food.servingUnit} Â· <strong className="text-[#661c27]">{food.calories} kcal</strong>
                           </p>
                         </div>
                       </button>
@@ -424,8 +423,7 @@ function FoodSearchModalInner({
                 <img
                   src={categoryImage(selectedFood.category)}
                   alt={selectedFood.nameEn}
-                  className="h-full w-full object-cover"
-                />
+                  className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#260c10]/85 via-[#260c10]/25 to-transparent" />
                 <div className="absolute right-3 bottom-3 left-4 text-white">
                   <span className="rounded-full bg-[#f6b64b] px-2 py-0.5 text-[10px] font-bold text-[#3f1b0b] uppercase">
@@ -484,7 +482,7 @@ function FoodSearchModalInner({
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#661c27] px-4 py-3 text-sm font-bold text-white shadow-lg shadow-[#661c27]/20 transition hover:bg-[#53151f] disabled:opacity-60"
               >
                 <Check className="h-4 w-4" />
-                {saving ? "Saving to diary..." : `Log food · ${preview?.calories ?? 0} kcal`}
+                {saving ? "Saving to diary..." : `Log food Â· ${preview?.calories ?? 0} kcal`}
               </button>
             </div>
           </>
@@ -495,7 +493,7 @@ function FoodSearchModalInner({
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 sm:px-6">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="block text-xs font-bold text-[#55423a] sm:col-span-2">
-                  Dish name / വിഭവത്തിന്റെ പേര്
+                  Dish name / à´µà´¿à´­à´µà´¤àµà´¤à´¿à´¨àµà´±àµ† à´ªàµ‡à´°àµ
                   <input
                     value={customName}
                     onChange={(event) => setCustomName(event.target.value)}
@@ -519,7 +517,7 @@ function FoodSearchModalInner({
                   <input
                     value={customUnitMl}
                     onChange={(event) => setCustomUnitMl(event.target.value)}
-                    placeholder="1 കിണ്ണം"
+                    placeholder="1 à´•à´¿à´£àµà´£à´‚"
                     maxLength={60}
                     className="mt-1.5 w-full rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 font-malayalam text-sm font-normal focus:border-[#661c27] focus:outline-none"
                   />
@@ -580,7 +578,7 @@ function FoodSearchModalInner({
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#661c27] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#53151f] disabled:opacity-50"
               >
                 <Check className="h-4 w-4" />
-                {saving ? "Saving custom dish..." : `Log custom dish · ${preview?.calories ?? 0} kcal`}
+                {saving ? "Saving custom dish..." : `Log custom dish Â· ${preview?.calories ?? 0} kcal`}
               </button>
             </div>
           </>
