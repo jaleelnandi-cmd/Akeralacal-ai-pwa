@@ -835,16 +835,32 @@ export function DashboardClient(props: { initialData?: unknown }) {
                 individually.
               </p>
 
-              <label className="mt-3 flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#d9be9d] bg-[#fbf5ec] px-4 py-4 text-sm font-bold text-[#661c27] hover:bg-[#f4eadb]">
-                <span>{scanningPhoto ? "Scanning photo..." : "Capture / Upload Meal Photo"}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={(e) => void handlePhotoChange(e)}
-                  className="hidden"
-                />
-              </label>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#661c27] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#4e141d]">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>{scanningPhoto ? "Scanning..." : "Capture Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="hidden"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#d9be9d] bg-[#fbf5ec] px-4 py-3.5 text-sm font-bold text-[#2a1b17] hover:bg-[#f2e5d2]">
+                  <span>Upload Meal Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
 
               {photoSummary && (
                 <p className="mt-3 text-xs font-semibold text-[#5b1721]">{photoSummary}</p>

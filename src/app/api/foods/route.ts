@@ -71,3 +71,67 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unable to search Kerala foods right now." }, { status: 500 });
   }
 }
+
+
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/db";
+import { foods } from "@/db/schema";
+import { ADMIN_COOKIE_NAME, verifyAdminToken } from "@/lib/auth";
+
+export async function POST(request: NextRequest) {
+  const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  const headerKey = request.headers.get("x-admin-key") || "";
+  const expected = process.env.ADMIN_PORTAL_KEY || "";
+  const authorized =
+    verifyAdminToken(token) || Boolean(expected && headerKey && headerKey === expected);
+
+  if (!authorized) {
+    return NextResponse.json({ error: "Unauthorized admin" }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => ({}))) as {
+    nameEn?: string;
+    nameMl?: string;
+    category?: "breakfast" | "lunch" | "dinner" | "snacks" | "curry" | "drinks" | "sadhya";
+    servingUnit?: string;
+    servingUnitMl?: string;
+    calories?: number;
+    proteinG?: number;
+    carbsG?: number;
+    fatG?: number;
+    oilLevel?: "low" | "medium" | "high";
+    notesMl?: string;
+  };
+
+  const nameEn = (body.nameEn || "").trim();
+  if (!nameEn) {
+    return NextResponse.json({ error: "Food name (English) is required" }, { status: 400 });
+  }
+
+  const nameMl = (body.nameMl || nameEn).trim();
+  const baseSlug = nameEn
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "food-item";
+  const slug = `${baseSlug}-${Date.now().toString(36)}`;
+
+  const [created] = await db
+    .insert(foods)
+    .values({
+      slug,
+      nameEn,
+      nameMl,
+      category: body.category || "lunch",
+      servingUnit: (body.servingUnit || "1 serving").trim(),
+      servingUnitMl: (body.servingUnitMl || "150g").trim(),
+      calories: Math.max(0, Math.round(Number(body.calories) || 0)),
+      proteinG: Math.max(0, Number(body.proteinG) || 0),
+      carbsG: Math.max(0, Number(body.carbsG) || 0),
+      fatG: Math.max(0, Number(body.fatG) || 0),
+      oilLevel: body.oilLevel || "medium",
+      notesMl: (body.notesMl || "Admin added item").trim(),
+    })
+    .returning();
+
+  return NextResponse.json({ ok: true, food: created }, { status: 201 });
+}

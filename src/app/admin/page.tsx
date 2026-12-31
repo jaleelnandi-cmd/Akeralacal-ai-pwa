@@ -38,6 +38,19 @@ export default function AdminPage() {
   const [editActive, setEditActive] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
 
+  // Add new food item state
+  const [foodNameEn, setFoodNameEn] = useState("");
+  const [foodNameMl, setFoodNameMl] = useState("");
+  const [foodCategory, setFoodCategory] = useState("lunch");
+  const [foodServing, setFoodServing] = useState("1 serving (150g)");
+  const [foodCalories, setFoodCalories] = useState("180");
+  const [foodProtein, setFoodProtein] = useState("4");
+  const [foodCarbs, setFoodCarbs] = useState("30");
+  const [foodFat, setFoodFat] = useState("4");
+  const [foodOil, setFoodOil] = useState("medium");
+  const [foodMsg, setFoodMsg] = useState("");
+  const [savingFood, setSavingFood] = useState(false);
+
   async function loadAccounts() {
     const res = await fetch("/api/admin/accounts", { cache: "no-store" });
     if (res.status === 401) {
@@ -147,6 +160,41 @@ export default function AdminPage() {
       await loadAccounts();
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  async function handleAddFood(e: FormEvent) {
+    e.preventDefault();
+    setSavingFood(true);
+    setFoodMsg("");
+    try {
+      const res = await fetch("/api/foods", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nameEn: foodNameEn,
+          nameMl: foodNameMl || foodNameEn,
+          category: foodCategory,
+          servingUnit: foodServing,
+          servingUnitMl: foodServing,
+          calories: Number(foodCalories) || 0,
+          proteinG: Number(foodProtein) || 0,
+          carbsG: Number(foodCarbs) || 0,
+          fatG: Number(foodFat) || 0,
+          oilLevel: foodOil,
+          notesMl: "Added from Admin Console",
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setFoodMsg(data.error || "Could not add food");
+        return;
+      }
+      setFoodMsg(`Added "${foodNameEn}" to food list.`);
+      setFoodNameEn("");
+      setFoodNameMl("");
+    } finally {
+      setSavingFood(false);
     }
   }
 
@@ -288,6 +336,107 @@ export default function AdminPage() {
                 </p>
               </div>
             )}
+
+
+            <form
+              onSubmit={handleAddFood}
+              className="grid gap-3 rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-sm sm:grid-cols-6"
+            >
+              <div className="sm:col-span-6">
+                <h2 className="text-base font-bold">Add New Food Item to List</h2>
+                <p className="text-xs text-[#6e5a52]">
+                  Add missing Kerala or custom dishes so users can pick them in Food Diary.
+                </p>
+              </div>
+              <input
+                type="text"
+                value={foodNameEn}
+                onChange={(e) => setFoodNameEn(e.target.value)}
+                placeholder="Food name (English)"
+                required
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs sm:col-span-2"
+              />
+              <input
+                type="text"
+                value={foodNameMl}
+                onChange={(e) => setFoodNameMl(e.target.value)}
+                placeholder="Malayalam name (optional)"
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs sm:col-span-2"
+              />
+              <select
+                value={foodCategory}
+                onChange={(e) => setFoodCategory(e.target.value)}
+                className="rounded-xl border border-[#e2ceb5] px-2.5 py-2 text-xs"
+              >
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snacks">Snacks</option>
+                <option value="curry">Curry</option>
+                <option value="drinks">Drinks</option>
+                <option value="sadhya">Sadhya</option>
+              </select>
+              <select
+                value={foodOil}
+                onChange={(e) => setFoodOil(e.target.value)}
+                className="rounded-xl border border-[#e2ceb5] px-2.5 py-2 text-xs"
+              >
+                <option value="low">Low oil</option>
+                <option value="medium">Medium oil</option>
+                <option value="high">High oil</option>
+              </select>
+              <input
+                type="text"
+                value={foodServing}
+                onChange={(e) => setFoodServing(e.target.value)}
+                placeholder="Serving (e.g. 1 piece)"
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs sm:col-span-2"
+              />
+              <input
+                type="number"
+                value={foodCalories}
+                onChange={(e) => setFoodCalories(e.target.value)}
+                placeholder="kcal"
+                required
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+              />
+              <input
+                type="number"
+                step="0.1"
+                value={foodProtein}
+                onChange={(e) => setFoodProtein(e.target.value)}
+                placeholder="Protein g"
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+              />
+              <input
+                type="number"
+                step="0.1"
+                value={foodCarbs}
+                onChange={(e) => setFoodCarbs(e.target.value)}
+                placeholder="Carbs g"
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+              />
+              <input
+                type="number"
+                step="0.1"
+                value={foodFat}
+                onChange={(e) => setFoodFat(e.target.value)}
+                placeholder="Fat g"
+                className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-xs"
+              />
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-6">
+                <button
+                  type="submit"
+                  disabled={savingFood}
+                  className="rounded-xl bg-[#2a1b17] px-5 py-2 text-xs font-bold text-white hover:bg-[#3f2923] disabled:opacity-60"
+                >
+                  {savingFood ? "Adding..." : "+ Add Food to List"}
+                </button>
+                {foodMsg && (
+                  <span className="text-xs font-semibold text-emerald-700">{foodMsg}</span>
+                )}
+              </div>
+            </form>
 
             <div className="overflow-hidden rounded-2xl border border-[#e2ceb5] bg-white shadow-sm">
               <div className="border-b border-[#e2ceb5] px-4 py-3">
