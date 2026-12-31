@@ -429,7 +429,7 @@ export function DashboardClient(props: { initialData?: unknown }) {
                 PWA
               </span>
             </div>
-            <p className="mt-0.5 inline-block -rotate-1 rounded-md border border-[#e2ceb5] bg-[#fff8ec] px-2 py-0.5 text-xs font-bold text-[#661c27]">
+            <p className="font-tagline mt-0.5 inline-block text-sm tracking-wide text-[#9c27b0]">
               Food is a habit, not a &apos;have it&apos;.
             </p>
           </div>
@@ -470,7 +470,7 @@ export function DashboardClient(props: { initialData?: unknown }) {
       <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
         {/* Hero */}
         <section className="rounded-3xl bg-[#5b1721] px-6 py-6 text-white shadow-sm">
-          <p className="inline-block -rotate-1 rounded-md bg-[#fff8ec] px-2.5 py-0.5 text-xs font-extrabold text-[#5b1721]">
+          <p className="font-tagline inline-block rounded-md bg-[#fff8ec] px-3 py-0.5 text-sm tracking-wide text-[#9c27b0]">
             Food is a habit, not a &apos;have it&apos;.
           </p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -835,7 +835,7 @@ export function DashboardClient(props: { initialData?: unknown }) {
         >
           <div>
             <span className="font-bold text-[#2a1b17]">Kerala Cal AI</span>
-            <span className="ml-2 italic text-[#661c27]">
+            <span className="font-tagline ml-2 text-sm text-[#9c27b0]">
               Food is a habit, not a &apos;have it&apos;.
             </span>
           </div>
