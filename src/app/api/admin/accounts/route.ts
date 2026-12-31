@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { desc, eq } from "drizzle-orm";
 import crypto from "crypto";
 import { db } from "@/db";
@@ -124,5 +124,63 @@ export async function POST(request: NextRequest) {
   return NextResponse.json({
     ok: true,
     account: { id: accountId, mobile, householdName, otpOrPassword },
+  });
+}
+
+export async function PATCH(request: NextRequest) {
+  if (!isAuthorizedAdmin(request)) {
+    return NextResponse.json({ error: "Unauthorized admin" }, { status: 401 });
+  }
+
+  const body = (await request.json().catch(() => ({}))) as {
+    id?: number;
+    householdName?: string;
+    isActive?: boolean;
+    password?: string;
+  };
+
+  const id = Number(body.id);
+  if (!id) {
+    return NextResponse.json({ error: "Account id is required" }, { status: 400 });
+  }
+
+  const [existing] = await db
+    .select()
+    .from(accounts)
+    .where(eq(accounts.id, id))
+    .limit(1);
+
+  if (!existing) {
+    return NextResponse.json({ error: "Account not found" }, { status: 404 });
+  }
+
+  const nextName = (body.householdName ?? existing.householdName).trim() || existing.householdName;
+  const nextActive = typeof body.isActive === "boolean" ? body.isActive : existing.isActive;
+  const newPassword = (body.password || "").trim();
+
+  const updateValues: {
+    householdName: string;
+    isActive: boolean;
+    passwordHash?: string;
+  } = {
+    householdName: nextName,
+    isActive: nextActive,
+  };
+
+  if (newPassword) {
+    updateValues.passwordHash = hashPassword(newPassword);
+  }
+
+  await db.update(accounts).set(updateValues).where(eq(accounts.id, id));
+
+  return NextResponse.json({
+    ok: true,
+    account: {
+      id,
+      mobile: existing.mobile,
+      householdName: nextName,
+      isActive: nextActive,
+      otpOrPassword: newPassword || undefined,
+    },
   });
 }

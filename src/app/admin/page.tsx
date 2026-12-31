@@ -15,7 +15,7 @@ interface AccountRow {
 interface CreatedCreds {
   mobile: string;
   householdName: string;
-  otpOrPassword: string;
+  otpOrPassword?: string;
 }
 
 export default function AdminPage() {
@@ -30,6 +30,13 @@ export default function AdminPage() {
   const [saving, setSaving] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
   const [createdCreds, setCreatedCreds] = useState<CreatedCreds | null>(null);
+
+  // Compact inline edit state
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editPassword, setEditPassword] = useState("");
+  const [editActive, setEditActive] = useState(true);
+  const [updatingId, setUpdatingId] = useState<number | null>(null);
 
   async function loadAccounts() {
     const res = await fetch("/api/admin/accounts", { cache: "no-store" });
@@ -95,6 +102,51 @@ export default function AdminPage() {
       await loadAccounts();
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEdit(acc: AccountRow) {
+    setEditingId(acc.id);
+    setEditName(acc.householdName);
+    setEditPassword("");
+    setEditActive(acc.isActive);
+  }
+
+  async function handleSaveEdit(acc: AccountRow) {
+    setUpdatingId(acc.id);
+    setStatusMsg("");
+    try {
+      const res = await fetch("/api/admin/accounts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: acc.id,
+          householdName: editName,
+          isActive: editActive,
+          password: editPassword.trim() || undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        account?: CreatedCreds;
+      };
+      if (!res.ok) {
+        setStatusMsg(data.error || "Could not update account");
+        return;
+      }
+      if (data.account?.otpOrPassword) {
+        setCreatedCreds({
+          mobile: acc.mobile,
+          householdName: data.account.householdName,
+          otpOrPassword: data.account.otpOrPassword,
+        });
+      }
+      setStatusMsg(`Updated ${acc.mobile}`);
+      setEditingId(null);
+      setEditPassword("");
+      await loadAccounts();
+    } finally {
+      setUpdatingId(null);
     }
   }
 
@@ -210,7 +262,7 @@ export default function AdminPage() {
                   className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
                 />
               </div>
-              <div className="sm:col-span-3 flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
                 <button
                   type="submit"
                   disabled={saving}
@@ -224,7 +276,7 @@ export default function AdminPage() {
               </div>
             </form>
 
-            {createdCreds && (
+            {createdCreds?.otpOrPassword && (
               <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-950">
                 <p className="font-bold">Share with customer:</p>
                 <p className="mt-1">
@@ -238,26 +290,90 @@ export default function AdminPage() {
             )}
 
             <div className="overflow-hidden rounded-2xl border border-[#e2ceb5] bg-white shadow-sm">
-              <div className="border-b border-[#e2ceb5] px-5 py-3.5">
+              <div className="border-b border-[#e2ceb5] px-4 py-3">
                 <h2 className="text-sm font-bold">
                   Registered Mobile Accounts ({accounts.length})
                 </h2>
               </div>
               <div className="divide-y divide-[#f0e4d4]">
-                {accounts.map((acc) => (
-                  <div
-                    key={acc.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"
-                  >
-                    <div>
-                      <span className="font-bold">{acc.mobile}</span>
-                      <span className="ml-2 text-[#6e5a52]">· {acc.householdName}</span>
+                {accounts.map((acc) => {
+                  const isEditing = editingId === acc.id;
+                  return (
+                    <div
+                      key={acc.id}
+                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:text-sm"
+                    >
+                      {isEditing ? (
+                        <div className="flex w-full flex-wrap items-center gap-2">
+                          <span className="font-bold text-[#2a1b17]">{acc.mobile}</span>
+                          <input
+                            type="text"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                            placeholder="Household Name"
+                            className="w-40 rounded-lg border border-[#e2ceb5] px-2.5 py-1.5 text-xs"
+                          />
+                          <input
+                            type="text"
+                            value={editPassword}
+                            onChange={(e) => setEditPassword(e.target.value)}
+                            placeholder="New OTP/Pass (optional)"
+                            className="w-40 rounded-lg border border-[#e2ceb5] px-2.5 py-1.5 text-xs"
+                          />
+                          <label className="flex items-center gap-1 text-xs font-semibold">
+                            <input
+                              type="checkbox"
+                              checked={editActive}
+                              onChange={(e) => setEditActive(e.target.checked)}
+                            />
+                            Active
+                          </label>
+                          <div className="ml-auto flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={updatingId === acc.id}
+                              onClick={() => void handleSaveEdit(acc)}
+                              className="rounded-lg bg-[#661c27] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4e141d]"
+                            >
+                              {updatingId === acc.id ? "Saving..." : "Save"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="rounded-lg border border-[#e2ceb5] px-2.5 py-1.5 text-xs font-semibold"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold">{acc.mobile}</span>
+                            <span className="text-[#6e5a52]">· {acc.householdName}</span>
+                            {!acc.isActive && (
+                              <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
+                                Disabled
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-xs font-semibold text-[#661c27]">
+                              {acc.memberCount} / 5 members
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => startEdit(acc)}
+                              className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1 text-xs font-semibold text-[#2a1b17] hover:bg-[#f2e6d5]"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
-                    <div className="text-xs font-semibold text-[#661c27]">
-                      {acc.memberCount} / 5 family members
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
                 {accounts.length === 0 && (
                   <div className="px-5 py-6 text-center text-sm text-[#6e5a52]">
                     No customer accounts created yet.
