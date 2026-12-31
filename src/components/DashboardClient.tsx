@@ -1,625 +1,908 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  CalendarDays,
-  Camera,
-  ChevronLeft,
-  ChevronRight,
-  Download,
-  Flame,
-  HeartPulse,
-  Home,
-  Leaf,
-  Plus,
-  Search,
-  Settings2,
-  Sparkles,
-  Target,
-} from "lucide-react";
-import { CalorieRing } from "@/components/CalorieRing";
-import { FoodSearchModal } from "@/components/FoodSearchModal";
-import { GoalsModal } from "@/components/GoalsModal";
-import { MealLogList } from "@/components/MealLogList";
-import { PhotoScanSheet } from "@/components/PhotoScanSheet";
-import { usePwaInstall } from "@/components/PwaRegister";
-import {
-  categoryImage,
-  formatDateLabel,
-  sumDailyMacros,
-  type FoodCategory,
-  type MealSlot,
-  type OilAdjustment,
-} from "@/lib/nutrition";
-import type { DailyGoal, DashboardPayload, Food, MealLog } from "@/lib/types";
+import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
-function shiftDate(dateStr: string, deltaDays: number): string {
-  const [year, month, day] = dateStr.split("-").map(Number);
-  const date = new Date(Date.UTC(year, month - 1, day + deltaDays));
-  const y = date.getUTCFullYear();
-  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const d = String(date.getUTCDate()).padStart(2, "0");
+interface FoodItem {
+  id: number;
+  slug: string;
+  nameMl: string;
+  nameEn: string;
+  category: string;
+  servingUnit: string;
+  servingUnitMl: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  oilLevel: string;
+  notesMl: string;
+}
+
+interface MealLogItem {
+  id: number;
+  userKey: string;
+  foodId: number | null;
+  customName: string | null;
+  servingUnit: string;
+  servingUnitMl: string;
+  calculatedCalories: number;
+  calculatedProteinG: number;
+  calculatedCarbsG: number;
+  calculatedFatG: number;
+  loggedDate: string;
+  mealSlot: "breakfast" | "lunch" | "snacks" | "dinner";
+}
+
+interface FamilyMember {
+  id: number;
+  memberKey: string;
+  name: string;
+  relation: string;
+  isPrimary: boolean;
+  age: number | null;
+  gender: "male" | "female" | "other" | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  activityLevel: "sedentary" | "light" | "moderate" | "active" | "very_active" | null;
+}
+
+interface PhotoItem {
+  name: string;
+  portion: string;
+  calories: number;
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+}
+
+interface GoalsState {
+  calorieTarget: number;
+  proteinTargetG: number;
+  carbsTargetG: number;
+  fatTargetG: number;
+}
+
+const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
+  sedentary: { label: "Desk / Sedentary", factor: 1.2 },
+  light: { label: "Light / Teacher / Shop", factor: 1.375 },
+  moderate: { label: "Moderate / Field Work", factor: 1.55 },
+  active: { label: "Active / Daily Exercise", factor: 1.725 },
+  very_active: { label: "Heavy Labor / Athlete", factor: 1.9 },
+};
+
+function todayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 
-interface DashboardClientProps {
-  initialData: DashboardPayload;
-}
+export default function DashboardClient() {
+  const [loggedDate, setLoggedDate] = useState<string>(todayIso);
+  const [foods, setFoods] = useState<FoodItem[]>([]);
+  const [logs, setLogs] = useState<MealLogItem[]>([]);
+  const [goals, setGoals] = useState<GoalsState>({
+    calorieTarget: 2000,
+    proteinTargetG: 90,
+    carbsTargetG: 230,
+    fatTargetG: 65,
+  });
 
-export function DashboardClient({ initialData }: DashboardClientProps) {
-  const { canInstall, isInstalled, isIos, installApp } = usePwaInstall();
-  const [selectedDate, setSelectedDate] = useState(initialData.date);
-  const [logs, setLogs] = useState<MealLog[]>(initialData.logs);
-  const [goals, setGoals] = useState<DailyGoal>(initialData.goals);
-  const [foods] = useState<Food[]>(initialData.foods);
-  const [isLoadingDate, setIsLoadingDate] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchFoodId, setSearchFoodId] = useState<number | null>(null);
-  const [searchCategory, setSearchCategory] = useState<FoodCategory | "all">("all");
-  const [photoOpen, setPhotoOpen] = useState(false);
-  const [goalsOpen, setGoalsOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  // Auth & family members (1-5)
+  const [authenticated, setAuthenticated] = useState(false);
+  const [accountMobile, setAccountMobile] = useState("");
+  const [householdName, setHouseholdName] = useState("");
+  const [members, setMembers] = useState<FamilyMember[]>([]);
+  const [activeMemberKey, setActiveMemberKey] = useState<string>("guest");
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginMobile, setLoginMobile] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [memberCountChoice, setMemberCountChoice] = useState<number>(3);
+  const [newMemberName, setNewMemberName] = useState("");
+  const [newMemberRelation, setNewMemberRelation] = useState("Family");
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
+  // Quick add food
+  const [selectedFoodId, setSelectedFoodId] = useState<number>(0);
+  const [mealSlot, setMealSlot] = useState<"breakfast" | "lunch" | "snacks" | "dinner">("lunch");
+  const [multiplier, setMultiplier] = useState<number>(1);
+  const [savingLog, setSavingLog] = useState(false);
+
+  // TDEE / Calorie Chart Calculator
+  const [age, setAge] = useState<number>(32);
+  const [gender, setGender] = useState<"male" | "female">("male");
+  const [heightCm, setHeightCm] = useState<number>(170);
+  const [weightKg, setWeightKg] = useState<number>(68);
+  const [activity, setActivity] = useState<string>("moderate");
+
+  // Photo scan -> item-by-item breakdown
+  const [photoItems, setPhotoItems] = useState<PhotoItem[]>([]);
+  const [photoSummary, setPhotoSummary] = useState<string>("");
+  const [scanningPhoto, setScanningPhoto] = useState(false);
+
+  const activeMember = useMemo(
+    () => members.find((m) => m.memberKey === activeMemberKey) ?? null,
+    [members, activeMemberKey],
+  );
+
+  const tdeeResult = useMemo(() => {
+    const baseBmr =
+      gender === "male"
+        ? 10 * weightKg + 6.25 * heightCm - 5 * age + 5
+        : 10 * weightKg + 6.25 * heightCm - 5 * age - 161;
+    const factor = ACTIVITY_MULTIPLIERS[activity]?.factor ?? 1.55;
+    const maintenance = Math.max(1200, Math.round(baseBmr * factor));
+    return {
+      under: Math.round(maintenance * 0.85),
+      normal: maintenance,
+      over: Math.round(maintenance * 1.15),
+    };
+  }, [age, gender, heightCm, weightKg, activity]);
+
+  const totals = useMemo(() => {
+    return logs.reduce(
+      (acc, item) => ({
+        calories: acc.calories + item.calculatedCalories,
+        protein: acc.protein + item.calculatedProteinG,
+        carbs: acc.carbs + item.calculatedCarbsG,
+        fat: acc.fat + item.calculatedFatG,
+      }),
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
+    );
+  }, [logs]);
+
+  const statusLabel = useMemo(() => {
+    if (totals.calories < tdeeResult.under) return "Under Target";
+    if (totals.calories > tdeeResult.over) return "Over Target";
+    return "Normal Range";
+  }, [totals.calories, tdeeResult]);
+
+  async function loadSessionAndMembers() {
+    const res = await fetch("/api/auth/login", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as {
+      authenticated?: boolean;
+      account?: { mobile: string; householdName: string };
+      members?: FamilyMember[];
+    };
+    if (data.authenticated && data.account) {
+      setAuthenticated(true);
+      setAccountMobile(data.account.mobile);
+      setHouseholdName(data.account.householdName);
+      const list = data.members ?? [];
+      setMembers(list);
+      const cookieMatch = document.cookie
+        .split("; ")
+        .find((row) => row.startsWith("kerala_cal_member="))
+        ?.split("=")[1];
+      if (cookieMatch && list.some((m) => m.memberKey === cookieMatch)) {
+        setActiveMemberKey(cookieMatch);
+      } else if (list[0]) {
+        setActiveMemberKey(list[0].memberKey);
+      }
+    } else {
+      setAuthenticated(false);
+      setMembers([]);
+      setActiveMemberKey("guest");
+    }
+  }
+
+  async function loadFoods() {
+    const res = await fetch("/api/foods", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = (await res.json()) as { foods?: FoodItem[] } | FoodItem[];
+    const list = Array.isArray(data) ? data : data.foods ?? [];
+    setFoods(list);
+    if (list[0] && selectedFoodId === 0) setSelectedFoodId(list[0].id);
+  }
+
+  async function loadLogsAndGoals(memberKey: string, dateStr: string) {
+    const [logsRes, goalsRes] = await Promise.all([
+      fetch(`/api/logs?userKey=${encodeURIComponent(memberKey)}&date=${encodeURIComponent(dateStr)}`, {
+        cache: "no-store",
+      }),
+      fetch(`/api/goals?userKey=${encodeURIComponent(memberKey)}`, { cache: "no-store" }),
+    ]);
+
+    if (logsRes.ok) {
+      const logsData = (await logsRes.json()) as { logs?: MealLogItem[] } | MealLogItem[];
+      setLogs(Array.isArray(logsData) ? logsData : logsData.logs ?? []);
+    }
+    if (goalsRes.ok) {
+      const g = (await goalsRes.json()) as Partial<GoalsState>;
+      if (g.calorieTarget) {
+        setGoals({
+          calorieTarget: g.calorieTarget,
+          proteinTargetG: g.proteinTargetG ?? 90,
+          carbsTargetG: g.carbsTargetG ?? 230,
+          fatTargetG: g.fatTargetG ?? 65,
+        });
+      }
+    }
+  }
+
+  useEffect(() => {
+    void loadFoods();
+    void loadSessionAndMembers();
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(timer);
-  }, [toast]);
+    void loadLogsAndGoals(activeMemberKey, loggedDate);
+  }, [activeMemberKey, loggedDate]);
 
-  const totals = useMemo(
-    () =>
-      sumDailyMacros(
-        logs.map((log) => ({
-          calories: log.calculatedCalories,
-          proteinG: log.calculatedProteinG,
-          carbsG: log.calculatedCarbsG,
-          fatG: log.calculatedFatG,
-        })),
-      ),
-    [logs],
-  );
+  async function handleLoginSubmit(e: FormEvent) {
+    e.preventDefault();
+    setLoginError("");
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mobile: loginMobile, password: loginPassword }),
+    });
+    const data = (await res.json().catch(() => ({}))) as {
+      error?: string;
+      account?: { mobile: string; householdName: string };
+      members?: FamilyMember[];
+    };
+    if (!res.ok || !data.account) {
+      setLoginError(data.error || "Login failed");
+      return;
+    }
+    setAuthenticated(true);
+    setAccountMobile(data.account.mobile);
+    setHouseholdName(data.account.householdName);
+    const list = data.members ?? [];
+    setMembers(list);
+    if (list[0]) setActiveMemberKey(list[0].memberKey);
+    setShowLoginModal(false);
+    setLoginPassword("");
+  }
 
-  const remaining = goals.calorieTarget - totals.calories;
-  const dateLabel = useMemo(() => formatDateLabel(selectedDate), [selectedDate]);
-  const bySlug = useMemo(() => new Map(foods.map((food) => [food.slug, food])), [foods]);
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setAuthenticated(false);
+    setMembers([]);
+    setActiveMemberKey("guest");
+  }
 
-  async function changeDate(nextDate: string) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) return;
-    setSelectedDate(nextDate);
-    setIsLoadingDate(true);
+  async function handleSetupMemberCount() {
+    const res = await fetch("/api/auth/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "setup-count", count: memberCountChoice }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { members?: FamilyMember[] };
+      const list = data.members ?? [];
+      setMembers(list);
+      if (list[0]) setActiveMemberKey(list[0].memberKey);
+    }
+  }
+
+  async function handleAddMember(e: FormEvent) {
+    e.preventDefault();
+    if (!newMemberName.trim()) return;
+    const res = await fetch("/api/auth/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "add-member",
+        name: newMemberName.trim(),
+        relation: newMemberRelation.trim() || "Family",
+        age,
+        gender,
+        heightCm,
+        weightKg,
+        activityLevel: activity,
+      }),
+    });
+    if (res.ok) {
+      const data = (await res.json()) as { members?: FamilyMember[]; member?: FamilyMember };
+      setMembers(data.members ?? []);
+      setNewMemberName("");
+      if (data.member) setActiveMemberKey(data.member.memberKey);
+    }
+  }
+
+  async function handleSelectMember(member: FamilyMember) {
+    setActiveMemberKey(member.memberKey);
+    await fetch("/api/auth/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "select-member", memberId: member.id }),
+    });
+  }
+
+  async function handleApplyTdeeGoal() {
+    const target = tdeeResult.normal;
+    const nextGoals: GoalsState = {
+      calorieTarget: target,
+      proteinTargetG: Math.round((target * 0.2) / 4),
+      carbsTargetG: Math.round((target * 0.5) / 4),
+      fatTargetG: Math.round((target * 0.3) / 9),
+    };
+    setGoals(nextGoals);
+    await fetch("/api/goals", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userKey: activeMemberKey, ...nextGoals }),
+    });
+  }
+
+  async function handleAddFoodLog(e: FormEvent) {
+    e.preventDefault();
+    const food = foods.find((f) => f.id === selectedFoodId) ?? foods[0];
+    if (!food) return;
+    setSavingLog(true);
     try {
-      const response = await fetch(`/api/logs?date=${encodeURIComponent(nextDate)}`, {
-        cache: "no-store",
+      const res = await fetch("/api/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userKey: activeMemberKey,
+          foodId: food.id,
+          loggedDate,
+          mealSlot,
+          multiplier,
+          oilAdjustment: 0,
+        }),
       });
-      if (!response.ok) throw new Error("Could not load logs for that date.");
-      const data = (await response.json()) as { logs: MealLog[] };
-      setLogs(data.logs);
-    } catch {
-      showToast("Could not load that day's meals. Please retry.");
+      if (res.ok) {
+        await loadLogsAndGoals(activeMemberKey, loggedDate);
+      }
     } finally {
-      setIsLoadingDate(false);
+      setSavingLog(false);
     }
   }
 
-  function openSearch(options?: { foodId?: number; category?: FoodCategory | "all" }) {
-    setSearchFoodId(options?.foodId ?? null);
-    setSearchCategory(options?.category ?? "all");
-    setSearchOpen(true);
+  async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScanningPhoto(true);
+    setPhotoItems([]);
+    setPhotoSummary("");
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      const res = await fetch("/api/estimate-photo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageBase64: base64, mimeType: file.type || "image/jpeg" }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { items?: PhotoItem[]; summary?: string };
+        setPhotoItems(data.items ?? []);
+        setPhotoSummary(data.summary ?? "Item-by-item meal estimate");
+      }
+    } finally {
+      setScanningPhoto(false);
+    }
   }
 
-  function handleLogged(log: MealLog) {
-    if (log.loggedDate === selectedDate) {
-      setLogs((current) => [...current, log]);
-    } else {
-      void changeDate(log.loggedDate);
+  async function handleLogPhotoItem(item: PhotoItem) {
+    const res = await fetch("/api/logs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userKey: activeMemberKey,
+        customName: `${item.name} (${item.portion})`,
+        servingUnit: item.portion,
+        servingUnitMl: item.portion,
+        baseCalories: item.calories,
+        baseProteinG: item.proteinG,
+        baseCarbsG: item.carbsG,
+        baseFatG: item.fatG,
+        multiplier: 1,
+        oilAdjustment: 0,
+        loggedDate,
+        mealSlot,
+      }),
+    });
+    if (res.ok) {
+      await loadLogsAndGoals(activeMemberKey, loggedDate);
     }
-    const food = log.foodId ? foods.find((item) => item.id === log.foodId) : null;
-    showToast(`Logged ${food?.nameEn ?? log.customName ?? "custom dish"} Â· ${log.calculatedCalories} kcal`);
   }
 
   async function handleDeleteLog(id: number) {
-    try {
-      const response = await fetch(`/api/logs/${id}`, { method: "DELETE" });
-      if (!response.ok) throw new Error("Delete failed");
-      setLogs((current) => current.filter((log) => log.id !== id));
-      showToast("Meal removed from diary.");
-    } catch {
-      showToast("Could not delete that meal. Please retry.");
+    const res = await fetch(`/api/logs/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setLogs((prev) => prev.filter((item) => item.id !== id));
     }
   }
-
-  async function handleUpdateLog(
-    id: number,
-    changes: { multiplier: number; oilAdjustment: OilAdjustment; mealSlot: MealSlot },
-  ) {
-    try {
-      const response = await fetch(`/api/logs/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes),
-      });
-      const data = (await response.json()) as { log?: MealLog; error?: string };
-      if (!response.ok || !data.log) throw new Error(data.error ?? "Update failed");
-      setLogs((current) => current.map((log) => (log.id === id ? data.log! : log)));
-      showToast(`Portion updated Â· ${data.log.calculatedCalories} kcal`);
-    } catch (updateError) {
-      showToast((updateError as Error).message || "Could not adjust this meal.");
-      throw updateError;
-    }
-  }
-
-  function handleInstall() {
-    if (isIos && !canInstall) {
-      showToast("On iPhone/iPad, tap Share in Safari â†’ Add to Home Screen.");
-      return;
-    }
-    void installApp();
-  }
-
-  const macroRows = [
-    {
-      label: "Protein",
-      malayalam: "à´ªàµà´°àµ‹à´Ÿàµà´Ÿàµ€àµ»",
-      value: totals.proteinG,
-      target: goals.proteinTargetG,
-      color: "bg-[#661c27]",
-      pale: "bg-[#f7e7e9]",
-      text: "text-[#661c27]",
-    },
-    {
-      label: "Carbs",
-      malayalam: "കാർബ്സ്",
-      value: totals.carbsG,
-      target: goals.carbsTargetG,
-      color: "bg-[#d28a2c]",
-      pale: "bg-[#faecd7]",
-      text: "text-[#a56413]",
-    },
-    {
-      label: "Fat",
-      malayalam: "കൊഴുപ്പ്",
-      value: totals.fatG,
-      target: goals.fatTargetG,
-      color: "bg-[#38694c]",
-      pale: "bg-[#e5f0e8]",
-      text: "text-[#38694c]",
-    },
-  ];
-
-  const favorites = ["puttu-kadala", "malabar-parotta", "kanji-cherupayar", "appam-stew"]
-    .map((slug) => bySlug.get(slug))
-    .filter((food): food is Food => Boolean(food));
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-[#eadac5] bg-[#fcf7ee]/92 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <img
-              src="/icons/icon-192.png"
-              alt="Kerala Cal AI app icon"
-              className="h-10 w-10 shrink-0 rounded-xl border border-[#e3c6a4] shadow-sm" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <span className="font-display text-lg font-bold leading-tight tracking-tight text-[#5d1722] sm:text-xl">
-                  Kerala Cal AI
-                </span>
-                <span className="hidden rounded-full bg-[#f1dec4] px-1.5 py-0.5 text-[9px] font-bold text-[#855014] uppercase sm:inline-block">
-                  PWA
-                </span>
-              </div>
-              <p className="font-malayalam text-[10px] leading-tight text-[#7d685f] sm:text-[11px]">
-                കേരള കാൽ AI · നമ്മുടെ ഭക്ഷണം
-              </p>
+    <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
+      {/* Header */}
+      <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xl font-black tracking-tight text-[#2a1b17]">
+                Kerala Cal AI
+              </span>
+              <span className="rounded-full bg-[#661c27] px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                PWA
+              </span>
             </div>
+            <p className="mt-0.5 inline-block -rotate-1 rounded-md border border-[#e2ceb5] bg-[#fff8ec] px-2 py-0.5 text-xs font-bold text-[#661c27]">
+              Food is a habit, not a &apos;have it&apos;.
+            </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {(!isInstalled && (canInstall || isIos)) && (
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="date"
+              value={loggedDate}
+              onChange={(e) => setLoggedDate(e.target.value)}
+              className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-sm font-semibold"
+            />
+            {authenticated ? (
+              <div className="flex items-center gap-2">
+                <span className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs font-semibold">
+                  {householdName || accountMobile}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-xl border border-[#661c27]/30 bg-white px-3 py-2 text-xs font-bold text-[#661c27] hover:bg-[#661c27] hover:text-white"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={handleInstall}
-                className="flex h-9 items-center gap-1.5 rounded-full border border-[#dcc1a2] bg-white px-2.5 text-xs font-bold text-[#661c27] hover:bg-[#f7ead9]"
-                aria-label="Install Kerala Cal AI"
+                onClick={() => setShowLoginModal(true)}
+                className="rounded-xl bg-[#661c27] px-4 py-2 text-sm font-bold text-white hover:bg-[#4e141d]"
               >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Install</span>
+                User Login
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setGoalsOpen(true)}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e2cdb4] bg-white text-[#661c27] transition hover:bg-[#f5e7d5]"
-              aria-label="Adjust daily goals"
-            >
-              <Settings2 className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => openSearch()}
-              className="hidden h-9 items-center gap-1.5 rounded-full bg-[#661c27] px-4 text-xs font-bold text-white shadow-sm transition hover:bg-[#53151f] sm:flex"
-            >
-              <Plus className="h-3.5 w-3.5" /> Log food
-            </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pb-12">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p className="font-malayalam text-[11px] font-semibold text-[#8b6a2d]">
-              കേരള കാൽ AI · നമ്മുടെ ഭക്ഷണം
-            </p>
-            <h1 className="font-display text-2xl font-semibold tracking-tight text-[#34201b] sm:text-[28px]">
-              Your daily Kerala food tracker
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-1.5 rounded-2xl border border-[#e5d3bc] bg-[#fffdf8] p-1 shadow-sm">
-            <button
-              type="button"
-              onClick={() => void changeDate(shiftDate(selectedDate, -1))}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-[#644d44] hover:bg-[#f5eadc]"
-              aria-label="Previous day"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <label className="relative flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#fbf3e7] px-2.5 py-1.5">
-              <CalendarDays className="h-3.5 w-3.5 text-[#661c27]" />
-              <span className="text-xs font-bold text-[#3a251f]">{dateLabel.english}</span>
-              <input
-                type="date"
-                value={selectedDate}
-                onChange={(event) => void changeDate(event.target.value)}
-                className="absolute inset-0 cursor-pointer opacity-0"
-                aria-label="Select diary date"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => void changeDate(shiftDate(selectedDate, 1))}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-[#644d44] hover:bg-[#f5eadc]"
-              aria-label="Next day"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-            {selectedDate !== initialData.date && (
-              <button
-                type="button"
-                onClick={() => void changeDate(initialData.date)}
-                className="rounded-xl bg-[#661c27] px-2 py-1.5 text-[11px] font-bold text-white"
-              >
-                Today
-              </button>
-            )}
-          </div>
-        </div>
-        <p className="font-malayalam mb-4 -mt-1 text-[11px] text-[#856f64]">{dateLabel.malayalam}</p>
-
-        <div className="grid gap-4 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-7">
-            <section className="relative min-h-[264px] overflow-hidden rounded-[26px] bg-[#561620] text-white shadow-lg shadow-[#5a1c26]/20 sm:min-h-[278px]">
-              <img
-                src="/images/hero-kerala-table.jpg"
-                alt="Kerala meals on a banana leaf with appam and puttu"
-                className="absolute inset-0 h-full w-full object-cover object-[72%_center] opacity-85" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#431019] via-[#5b1822]/92 to-[#4e1420]/20" />
-              <div className="relative z-10 flex h-full min-h-[264px] flex-col justify-between p-5 sm:min-h-[278px] sm:p-6">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#fde2aa] uppercase backdrop-blur-sm">
-                      <Leaf className="h-3 w-3" /> Made for Kerala kitchens
-                    </span>
-                    <h2 className="font-display mt-3 max-w-[270px] text-[26px] leading-[1.1] font-semibold tracking-tight sm:text-[31px]">
-                      Every familiar meal, clearly counted.
-                    </h2>
-                    <p className="font-malayalam mt-1.5 max-w-[270px] text-[11px] text-white/85">
-                      പൊറോട്ട, കഞ്ഞി, ചോറും കറിയും — എല്ലാം എളുപ്പത്തിൽ രേഖപ്പെടുത്താം.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/20 bg-[#3a0e16]/70 p-3 backdrop-blur-md sm:flex-nowrap sm:justify-start">
-                  <CalorieRing consumed={totals.calories} target={goals.calorieTarget} />
-                  <div className="grid flex-1 grid-cols-3 gap-2 text-center sm:text-left">
-                    <div>
-                      <p className="text-[10px] font-semibold text-white/70">Target</p>
-                      <p className="mt-0.5 text-base font-bold text-white">
-                        {goals.calorieTarget.toLocaleString("en-IN")}
-                      </p>
-                    </div>
-                    <div className="border-x border-white/20 px-2">
-                      <p className="text-[10px] font-semibold text-white/70">Eaten</p>
-                      <p className="mt-0.5 text-base font-bold text-[#f6b64b]">
-                        {totals.calories.toLocaleString("en-IN")}
-                      </p>
-                    </div>
-                    <div className="pl-1">
-                      <p className="text-[10px] font-semibold text-white/70">Left</p>
-                      <p className="mt-0.5 text-base font-bold text-[#c6e6cf]">
-                        {remaining.toLocaleString("en-IN")}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-              <button
-                type="button"
-                onClick={() => openSearch()}
-                className="flex items-center justify-center gap-2 rounded-2xl bg-[#661c27] px-4 py-3.5 text-sm font-bold text-white shadow-md shadow-[#661c27]/20 transition hover:bg-[#53151f]"
-              >
-                <Plus className="h-4 w-4" /> Log Food
-              </button>
-              <button
-                type="button"
-                onClick={() => setPhotoOpen(true)}
-                className="flex items-center justify-center gap-2 rounded-2xl border border-[#d9bfa1] bg-[#fffaf2] px-4 py-3.5 text-sm font-bold text-[#661c27] shadow-sm transition hover:bg-[#f7e9d7]"
-              >
-                <Camera className="h-4 w-4" /> Snap Photo
-              </button>
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
+        {/* Hero */}
+        <section className="rounded-3xl bg-[#5b1721] px-6 py-6 text-white shadow-sm">
+          <p className="inline-block -rotate-1 rounded-md bg-[#fff8ec] px-2.5 py-0.5 text-xs font-extrabold text-[#5b1721]">
+            Food is a habit, not a &apos;have it&apos;.
+          </p>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-black tracking-tight">Your Daily Food Tracker</h1>
+              <p className="mt-1 text-sm text-[#f7e6d5]">
+                Active profile: <strong>{activeMember ? activeMember.name : "Guest"}</strong> ·{" "}
+                Status: <strong>{statusLabel}</strong>
+              </p>
             </div>
-
-            <section className="card-elevated rounded-[24px] p-4 sm:p-5" aria-label="Daily macro progress">
-              <div className="mb-3.5 flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-bold text-[#2e1d18]">Daily summary &amp; macros</h2>
-                  <p className="font-malayalam text-[11px] text-[#7e6a60]">
-                    ദിവസത്തെ ഊർജ്ജവും പോഷകങ്ങളും
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setGoalsOpen(true)}
-                  className="rounded-full border border-[#e5d2ba] bg-[#fbf4e9] px-2.5 py-1 text-[11px] font-bold text-[#661c27] hover:bg-[#f4e4d0]"
-                >
-                  Edit goals
-                </button>
+            <div className="grid grid-cols-3 gap-3 text-center">
+              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+                <div className="text-[11px] uppercase text-[#f7e6d5]">Target</div>
+                <div className="text-xl font-black">{goals.calorieTarget}</div>
               </div>
-
-              <div className="mb-4 grid grid-cols-3 gap-2">
-                <div className="rounded-2xl bg-[#f9f1e5] p-2.5">
-                  <span className="text-[10px] font-semibold text-[#7c675d]">Goal</span>
-                  <p className="mt-0.5 text-sm font-bold text-[#36231d] sm:text-base">
-                    {goals.calorieTarget.toLocaleString("en-IN")}
-                  </p>
-                </div>
-                <div className="rounded-2xl bg-[#f6e9db] p-2.5">
-                  <span className="text-[10px] font-semibold text-[#7c675d]">Consumed</span>
-                  <p className="mt-0.5 text-sm font-bold text-[#661c27] sm:text-base">
-                    {totals.calories.toLocaleString("en-IN")}
-                  </p>
-                </div>
-                <div
-                  className={`rounded-2xl p-2.5 ${
-                    remaining < 0 ? "bg-[#fbe6e5]" : "bg-[#e8f1e9]"
-                  }`}
-                >
-                  <span className="text-[10px] font-semibold text-[#627367]">
-                    {remaining < 0 ? "Over target" : "Remaining"}
-                  </span>
-                  <p
-                    className={`mt-0.5 text-sm font-bold sm:text-base ${
-                      remaining < 0 ? "text-[#a7282f]" : "text-[#2f6543]"
-                    }`}
-                  >
-                    {Math.abs(remaining).toLocaleString("en-IN")}
-                  </p>
+              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+                <div className="text-[11px] uppercase text-[#f7e6d5]">Eaten</div>
+                <div className="text-xl font-black text-[#ffcf70]">{totals.calories}</div>
+              </div>
+              <div className="rounded-2xl bg-white/10 px-4 py-2.5">
+                <div className="text-[11px] uppercase text-[#f7e6d5]">Left</div>
+                <div className="text-xl font-black">
+                  {Math.max(0, goals.calorieTarget - totals.calories)}
                 </div>
               </div>
-
-              <div className="space-y-3">
-                {macroRows.map((macro) => {
-                  const percent = macro.target > 0 ? Math.min(100, (macro.value / macro.target) * 100) : 0;
-                  return (
-                    <div key={macro.label}>
-                      <div className="mb-1 flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#3b2821]">{macro.label}</span>
-                          <span className="font-malayalam text-[10px] text-[#927c71]">
-                            {macro.malayalam}
-                          </span>
-                        </div>
-                        <span className="font-semibold text-[#67534a]">
-                          <strong className={macro.text}>{macro.value}g</strong> / {macro.target}g
-                        </span>
-                      </div>
-                      <div className={`h-2.5 w-full overflow-hidden rounded-full ${macro.pale}`}>
-                        <div
-                          className={`h-full rounded-full transition-[width] duration-500 ${macro.color}`}
-                          style={{ width: `${Math.max(percent, macro.value > 0 ? 4 : 0)}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
+            </div>
           </div>
+        </section>
 
-          <div className="lg:col-span-5">
-            <MealLogList
-              logs={logs}
-              foods={foods}
-              onDelete={handleDeleteLog}
-              onUpdate={handleUpdateLog}
-              onAddForSlot={(slot) => {
-                const categoryMap: Record<MealSlot, FoodCategory> = {
-                  breakfast: "breakfast",
-                  lunch: "lunch",
-                  snacks: "snacks",
-                  dinner: "dinner",
-                };
-                openSearch({ category: categoryMap[slot] });
-              }}
-            />
-          </div>
-        </div>
-
-        <div className="mt-4 grid gap-4 lg:grid-cols-12">
-          <section className="card-elevated rounded-[24px] p-4 sm:p-5 lg:col-span-7">
-            <div className="mb-3 flex items-center justify-between gap-2">
+        {/* Family Members (1-5) when logged in */}
+        {authenticated && (
+          <section className="rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-sm font-bold text-[#2e1d18]">Kerala favorites</h2>
-                <p className="font-malayalam text-[11px] text-[#7c685d]">
-                  à´ªàµ†à´Ÿàµà´Ÿàµ†à´¨àµà´¨àµ à´šàµ‡àµ¼à´•àµà´•à´¾à´¨àµà´³àµà´³ à´µà´¿à´­à´µà´™àµà´™àµ¾
+                <h2 className="text-base font-bold">Family Profiles ({members.length} / 5)</h2>
+                <p className="text-xs text-[#6e5a52]">
+                  Select a member name to open their separate food diary.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => openSearch({ category: "all" })}
-                className="text-xs font-bold text-[#661c27] hover:underline"
-              >
-                Browse {foods.length} foods â†’
-              </button>
+              {members.length === 0 && (
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-semibold">How many members?</label>
+                  <select
+                    value={memberCountChoice}
+                    onChange={(e) => setMemberCountChoice(Number(e.target.value))}
+                    className="rounded-lg border border-[#e2ceb5] px-2.5 py-1.5 text-sm"
+                  >
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <option key={n} value={n}>
+                        {n} Members
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleSetupMemberCount}
+                    className="rounded-lg bg-[#661c27] px-3 py-1.5 text-xs font-bold text-white"
+                  >
+                    Create Profiles
+                  </button>
+                </div>
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {favorites.map((food) => (
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {members.map((m) => (
                 <button
-                  key={food.id}
+                  key={m.id}
                   type="button"
-                  onClick={() => openSearch({ foodId: food.id })}
-                  className="group overflow-hidden rounded-2xl border border-[#eadac5] bg-white text-left transition hover:border-[#b77c6d] hover:shadow-md"
+                  onClick={() => void handleSelectMember(m)}
+                  className={`rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+                    m.memberKey === activeMemberKey
+                      ? "border-[#661c27] bg-[#661c27] text-white"
+                      : "border-[#e2ceb5] bg-[#fbf5ec] text-[#2a1b17] hover:bg-[#f2e5d2]"
+                  }`}
                 >
-                  <div className="relative h-24 overflow-hidden">
-                    <img
-                      src={categoryImage(food.category)}
-                      alt=""
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105" onError={(e) => { e.currentTarget.style.display = "none"; }} />
-                    <span className="absolute right-1.5 bottom-1.5 rounded-full bg-[#661c27] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      {food.calories} kcal
-                    </span>
-                  </div>
-                  <div className="p-2.5">
-                    <p className="truncate text-xs font-bold text-[#30201a]">{food.nameEn}</p>
-                    <p className="font-malayalam truncate text-[10px] text-[#7d695f]">{food.nameMl}</p>
-                  </div>
+                  {m.name} <span className="text-xs opacity-80">({m.relation})</span>
                 </button>
               ))}
             </div>
+
+            {members.length < 5 && (
+              <form onSubmit={handleAddMember} className="mt-4 flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={newMemberName}
+                  onChange={(e) => setNewMemberName(e.target.value)}
+                  placeholder="Member name (e.g. Amma, Father)"
+                  className="rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+                />
+                <input
+                  type="text"
+                  value={newMemberRelation}
+                  onChange={(e) => setNewMemberRelation(e.target.value)}
+                  placeholder="Relation"
+                  className="w-32 rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[#2a1b17] px-4 py-2 text-xs font-bold text-white"
+                >
+                  + Add Member
+                </button>
+              </form>
+            )}
           </section>
-
-          <aside
-            className="rounded-[24px] border border-[#e7cfa8] bg-[#fff6e5] p-4 sm:p-5 lg:col-span-5"
-            aria-label="Health disclaimer and estimation note"
-          >
-            <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f2dcb8] text-[#854d0e]">
-                <HeartPulse className="h-4.5 w-4.5" />
-              </div>
-              <div className="space-y-1.5">
-                <h2 className="text-xs font-bold text-[#5c3612] uppercase">
-                  Informational tracking only Â· Not medical advice
-                </h2>
-                <p className="text-xs leading-relaxed text-[#6f5336]">
-                  Calorie and macro figures are household estimates and can vary with ingredients,
-                  coconut milk, and cooking oil. Please consult a doctor or registered dietitian
-                  for diabetes, kidney disease, cardiac conditions, or any medical nutrition plan.
-                </p>
-                <p className="font-malayalam text-[11px] leading-relaxed text-[#7b5e3e]">
-                  ഇത് വിവരാത്മകമായ ഭക്ഷണ രേഖയ്ക്കുള്ളതാണ്; രോഗങ്ങൾക്ക് ഡോക്ടറെയോ ഡയറ്റീഷ്യനെയോ സമലോചിക്കുക.
-                </p>
-              </div>
-            </div>
-            <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#efdcbc] bg-white/70 px-3 py-2 text-[11px] text-[#6f5441]">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#b6731d]" />
-              <span>Photo matching runs in Gemini-ready demo mode. Always confirm portions before logging.</span>
-            </div>
-          </aside>
-        </div>
-
-        {isLoadingDate && (
-          <div className="fixed top-16 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#661c27] px-3 py-1.5 text-xs font-semibold text-white shadow-lg">
-            Loading meals...
-          </div>
         )}
+
+        {/* Split Workspace: Left = TDEE Calorie Chart + Photo Scan, Right = Food Diary */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-6 lg:col-span-5">
+            {/* TDEE / Calorie Chart */}
+            <section className="rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-sm">
+              <h2 className="text-base font-bold">Calorie &amp; TDEE Chart Checker</h2>
+              <p className="text-xs text-[#6e5a52]">
+                Check Under, Normal, and Over calorie ranges by age, gender, height, weight, and
+                job.
+              </p>
+
+              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold">Age</span>
+                  <input
+                    type="number"
+                    value={age}
+                    onChange={(e) => setAge(Number(e.target.value) || 18)}
+                    className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold">Gender</span>
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value as "male" | "female")}
+                    className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2"
+                  >
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold">Height (cm)</span>
+                  <input
+                    type="number"
+                    value={heightCm}
+                    onChange={(e) => setHeightCm(Number(e.target.value) || 150)}
+                    className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-xs font-semibold">Weight (kg)</span>
+                  <input
+                    type="number"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(Number(e.target.value) || 50)}
+                    className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2"
+                  />
+                </label>
+                <label className="col-span-2 space-y-1">
+                  <span className="text-xs font-semibold">Job / Activity Level</span>
+                  <select
+                    value={activity}
+                    onChange={(e) => setActivity(e.target.value)}
+                    className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2"
+                  >
+                    {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                      <option key={key} value={key}>
+                        {info.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-2.5">
+                  <div className="font-semibold text-amber-900">Under</div>
+                  <div className="mt-0.5 text-sm font-black text-amber-950">
+                    &lt; {tdeeResult.under}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-2.5">
+                  <div className="font-semibold text-emerald-900">Normal</div>
+                  <div className="mt-0.5 text-sm font-black text-emerald-950">
+                    {tdeeResult.normal}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-rose-200 bg-rose-50 p-2.5">
+                  <div className="font-semibold text-rose-900">Over</div>
+                  <div className="mt-0.5 text-sm font-black text-rose-950">
+                    &gt; {tdeeResult.over}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleApplyTdeeGoal()}
+                className="mt-4 w-full rounded-xl bg-[#661c27] py-2.5 text-sm font-bold text-white hover:bg-[#4e141d]"
+              >
+                Apply {tdeeResult.normal} kcal as Daily Target
+              </button>
+            </section>
+
+            {/* Photo Scan -> Item-by-Item Breakdown */}
+            <section className="rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-sm">
+              <h2 className="text-base font-bold">Camera Meal Breakdown (Before Eating)</h2>
+              <p className="text-xs text-[#6e5a52]">
+                Take or upload a meal photo to inspect rice, sambar, fish, and upperi calories
+                individually.
+              </p>
+
+              <label className="mt-3 flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-[#d9be9d] bg-[#fbf5ec] px-4 py-4 text-sm font-bold text-[#661c27] hover:bg-[#f4eadb]">
+                <span>{scanningPhoto ? "Scanning photo..." : "Capture / Upload Meal Photo"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={(e) => void handlePhotoChange(e)}
+                  className="hidden"
+                />
+              </label>
+
+              {photoSummary && (
+                <p className="mt-3 text-xs font-semibold text-[#5b1721]">{photoSummary}</p>
+              )}
+
+              {photoItems.length > 0 && (
+                <div className="mt-3 space-y-2">
+                  {photoItems.map((item, idx) => (
+                    <div
+                      key={`${item.name}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#eadbc8] bg-[#fffcf7] px-3 py-2 text-xs"
+                    >
+                      <div>
+                        <div className="font-bold text-[#2a1b17]">{item.name}</div>
+                        <div className="text-[#6e5a52]">
+                          {item.portion} · {item.calories} kcal · P {item.proteinG}g / C{" "}
+                          {item.carbsG}g / F {item.fatG}g
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleLogPhotoItem(item)}
+                        className="rounded-lg bg-[#661c27] px-2.5 py-1.5 font-bold text-white"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right: Food Diary & Quick Log */}
+          <section className="space-y-4 rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-sm lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold">Food Diary</h2>
+                <p className="text-xs text-[#6e5a52]">
+                  {logs.length} items · {totals.calories.toLocaleString()} kcal · P{" "}
+                  {Math.round(totals.protein)}g · C {Math.round(totals.carbs)}g · F{" "}
+                  {Math.round(totals.fat)}g
+                </p>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleAddFoodLog}
+              className="grid gap-2 rounded-2xl border border-[#efe2d1] bg-[#fbf5ec] p-3 sm:grid-cols-4"
+            >
+              <select
+                value={selectedFoodId}
+                onChange={(e) => setSelectedFoodId(Number(e.target.value))}
+                className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-sm sm:col-span-2"
+              >
+                {foods.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.nameEn} ({f.calories} kcal)
+                  </option>
+                ))}
+              </select>
+              <select
+                value={mealSlot}
+                onChange={(e) =>
+                  setMealSlot(e.target.value as "breakfast" | "lunch" | "snacks" | "dinner")
+                }
+                className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-sm"
+              >
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="snacks">Snacks</option>
+                <option value="dinner">Dinner</option>
+              </select>
+              <div className="flex gap-2">
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0.5"
+                  value={multiplier}
+                  onChange={(e) => setMultiplier(Number(e.target.value) || 1)}
+                  className="w-20 rounded-xl border border-[#e2ceb5] bg-white px-2.5 py-2 text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={savingLog}
+                  className="flex-1 rounded-xl bg-[#661c27] px-3 py-2 text-sm font-bold text-white hover:bg-[#4e141d]"
+                >
+                  + Add
+                </button>
+              </div>
+            </form>
+
+            <div className="divide-y divide-[#f1e5d6]">
+              {logs.map((log) => (
+                <div
+                  key={log.id}
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
+                >
+                  <div>
+                    <div className="font-bold text-[#2a1b17]">
+                      {log.customName || `Food #${log.foodId ?? ""}`}
+                    </div>
+                    <div className="text-xs text-[#6e5a52]">
+                      {log.mealSlot} · {log.servingUnit} · P {Math.round(log.calculatedProteinG)}g /
+                      C {Math.round(log.calculatedCarbsG)}g / F {Math.round(log.calculatedFatG)}g
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-black text-[#661c27]">
+                      {log.calculatedCalories} kcal
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteLog(log.id)}
+                      className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-semibold text-[#6e5a52] hover:bg-rose-50 hover:text-rose-700"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              ))}
+              {logs.length === 0 && (
+                <div className="py-8 text-center text-sm text-[#6e5a52]">
+                  No meals logged for this date yet.
+                </div>
+              )}
+            </div>
+          </section>
+        </div>
       </main>
 
-      <nav
-        className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#e7d3b9] bg-[#fffaf2]/95 px-2 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
-        aria-label="Primary mobile navigation"
+      {/* Footer */}
+      <footer
+        id="about-us"
+        className="mt-10 border-t border-[#e2ceb5] bg-[#fbf5ec] px-4 py-5 text-xs text-[#5a463f]"
       >
-        <div className="mx-auto flex max-w-md items-center justify-around">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex w-1/5 flex-col items-center gap-0.5 text-[#661c27]"
-          >
-            <Home className="h-5 w-5" />
-            <span className="text-[10px] font-bold">Today</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openSearch()}
-            className="flex w-1/5 flex-col items-center gap-0.5 text-[#6e5b52]"
-          >
-            <Search className="h-5 w-5" />
-            <span className="text-[10px] font-semibold">Foods</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setPhotoOpen(true)}
-            className="-mt-7 flex w-1/5 flex-col items-center gap-1"
-            aria-label="Snap a meal photo"
-          >
-            <span className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#661c27] text-[#f6b64b] shadow-lg shadow-[#661c27]/30 ring-4 ring-[#fffaf2]">
-              <Camera className="h-6 w-6" />
-            </span>
-            <span className="text-[10px] font-bold text-[#661c27]">Snap</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openSearch({ category: "sadhya" })}
-            className="flex w-1/5 flex-col items-center gap-0.5 text-[#6e5b52]"
-          >
-            <Leaf className="h-5 w-5" />
-            <span className="text-[10px] font-semibold">Sadhya</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setGoalsOpen(true)}
-            className="flex w-1/5 flex-col items-center gap-0.5 text-[#6e5b52]"
-          >
-            <Target className="h-5 w-5" />
-            <span className="text-[10px] font-semibold">Goals</span>
-          </button>
-        </div>
-      </nav>
-
-      {toast && (
         <div
-          role="status"
-          className="fixed right-4 bottom-22 left-4 z-[70] mx-auto flex max-w-sm items-center gap-2 rounded-2xl bg-[#3b1a1e] px-4 py-3 text-xs font-semibold text-white shadow-xl sm:bottom-6"
+          id="contact-us"
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3"
         >
-          <Flame className="h-4 w-4 shrink-0 text-[#f6b64b]" />
-          <span>{toast}</span>
+          <div>
+            <span className="font-bold text-[#2a1b17]">Kerala Cal AI</span>
+            <span className="ml-2 italic text-[#661c27]">
+              Food is a habit, not a &apos;have it&apos;.
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <a href="#about-us" className="hover:text-[#661c27]">
+              About Us
+            </a>
+            <a href="#contact-us" className="hover:text-[#661c27]">
+              Contact · 9961895075
+            </a>
+            <Link
+              href="/admin"
+              className="rounded-md border border-[#661c27]/30 bg-white px-3 py-1 font-bold text-[#661c27] hover:bg-[#661c27] hover:text-white"
+            >
+              Admin
+            </Link>
+          </div>
+        </div>
+      </footer>
+
+      {/* User Login Popup Modal */}
+      {showLoginModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={handleLoginSubmit}
+            className="w-full max-w-sm space-y-4 rounded-2xl border border-[#e2ceb5] bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">User Login</h2>
+              <button
+                type="button"
+                onClick={() => setShowLoginModal(false)}
+                className="text-sm font-bold text-[#6e5a52]"
+              >
+                Close
+              </button>
+            </div>
+            <p className="text-xs text-[#6e5a52]">
+              Enter the mobile number and OTP/password provided by Admin. Same device stays signed
+              in automatically.
+            </p>
+            <input
+              type="tel"
+              value={loginMobile}
+              onChange={(e) => setLoginMobile(e.target.value)}
+              placeholder="Mobile number (10 digits)"
+              required
+              className="w-full rounded-xl border border-[#e2ceb5] px-3.5 py-2.5 text-sm"
+            />
+            <input
+              type="password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="OTP / Password"
+              required
+              className="w-full rounded-xl border border-[#e2ceb5] px-3.5 py-2.5 text-sm"
+            />
+            {loginError && <p className="text-xs font-semibold text-red-700">{loginError}</p>}
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-[#661c27] py-2.5 text-sm font-bold text-white hover:bg-[#4e141d]"
+            >
+              Login &amp; Open Family Profiles
+            </button>
+          </form>
         </div>
       )}
-
-      <FoodSearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        foods={foods}
-        initialFoodId={searchFoodId ?? undefined}
-        initialCategory={searchCategory}
-        loggedDate={selectedDate}
-        onLogged={handleLogged}
-      />
-      <PhotoScanSheet
-        open={photoOpen}
-        onClose={() => setPhotoOpen(false)}
-        foods={foods}
-        loggedDate={selectedDate}
-        onLogged={handleLogged}
-      />
-      <GoalsModal open={goalsOpen} onClose={() => setGoalsOpen(false)} goals={goals} onSaved={setGoals} />
     </div>
   );
 }

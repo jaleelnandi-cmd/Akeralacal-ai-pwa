@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   pgEnum,
@@ -7,6 +8,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const foodCategoryEnum = pgEnum("food_category", [
@@ -27,6 +29,54 @@ export const mealSlotEnum = pgEnum("meal_slot", [
   "snacks",
   "dinner",
 ]);
+
+export const genderEnum = pgEnum("gender_type", ["male", "female", "other"]);
+
+export const activityLevelEnum = pgEnum("activity_level", [
+  "sedentary",
+  "light",
+  "moderate",
+  "active",
+  "very_active",
+]);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: serial("id").primaryKey(),
+    mobile: text("mobile").notNull().unique(),
+    passwordHash: text("password_hash").notNull(),
+    householdName: text("household_name").notNull(),
+    isActive: boolean("is_active").default(true).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [uniqueIndex("accounts_mobile_idx").on(table.mobile)],
+);
+
+export const familyMembers = pgTable(
+  "family_members",
+  {
+    id: serial("id").primaryKey(),
+    accountId: integer("account_id")
+      .references(() => accounts.id, { onDelete: "cascade" })
+      .notNull(),
+    memberKey: text("member_key").notNull().unique(),
+    name: text("name").notNull(),
+    relation: text("relation").default("Self").notNull(),
+    isPrimary: boolean("is_primary").default(false).notNull(),
+    age: integer("age"),
+    gender: genderEnum("gender"),
+    heightCm: real("height_cm"),
+    weightKg: real("weight_kg"),
+    activityLevel: activityLevelEnum("activity_level").default("moderate"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("family_members_account_idx").on(table.accountId)],
+);
 
 export const foods = pgTable("foods", {
   id: serial("id").primaryKey(),
@@ -89,6 +139,8 @@ export const dailyGoals = pgTable("daily_goals", {
   fatTargetG: integer("fat_target_g").default(65).notNull(),
 });
 
+export type Account = typeof accounts.$inferSelect;
+export type FamilyMember = typeof familyMembers.$inferSelect;
 export type Food = typeof foods.$inferSelect;
 export type NewFood = typeof foods.$inferInsert;
 export type MealLog = typeof mealLogs.$inferSelect;
