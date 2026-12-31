@@ -1,18 +1,25 @@
-import { cookies } from "next/headers";
+﻿import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "crypto";
 import { DEMO_USER_KEY } from "@/db/seed";
 
 export const USER_COOKIE_NAME = "kerala_cal_user";
 
+export function createUserKey(): string {
+  return `user_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
+}
+
 export async function getServerUserKey(): Promise<string> {
   const cookieStore = await cookies();
   const candidate = cookieStore.get(USER_COOKIE_NAME)?.value?.trim();
-  return candidate && candidate.length <= 80 ? candidate : DEMO_USER_KEY;
+  if (candidate && candidate.length <= 80) return candidate;
+  return DEMO_USER_KEY;
 }
 
 export function getRequestUserKey(request: NextRequest): string {
   const candidate = request.cookies.get(USER_COOKIE_NAME)?.value?.trim();
-  return candidate && candidate.length <= 80 ? candidate : DEMO_USER_KEY;
+  if (candidate && candidate.length <= 80) return candidate;
+  return createUserKey();
 }
 
 export function attachGuestCookie<T>(
@@ -24,7 +31,7 @@ export function attachGuestCookie<T>(
     response.cookies.set(USER_COOKIE_NAME, userKey, {
       httpOnly: true,
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production" && request.nextUrl.protocol === "https:",
+      secure: process.env.NODE_ENV === "production",
       path: "/",
       maxAge: 60 * 60 * 24 * 365,
     });
