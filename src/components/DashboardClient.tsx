@@ -1216,11 +1216,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
               <div className="flex min-w-0 flex-1 flex-col leading-tight">
                 <div className="flex items-center gap-1.5"><img src="/nutritrack-logo.svg" alt="NutriTrack Logo" className="h-6 w-6 shrink-0 rounded-md shadow-xs" /><span className="text-base font-black text-[#2a1b17] sm:text-lg">NutriTrack</span>
-              <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                PWA
-              </span></div>
-                <span className="mt-0.5 text-[8.5px] font-semibold leading-tight text-[#6e5a52]">
-                  ഭക്ഷണ ട്രാക്കിംഗ് ആപ്പ് (മെഡിക്കൽ ഉപദേശമല്ല)
+              </div>
+                <span className="mt-0.5 text-[9.5px] font-bold leading-snug text-[#2a1b17]">
+                  ഭക്ഷണ ട്രാക്കിംഗ് ആപ്പ്<br />(മെഡിക്കൽ ഉപദേശമല്ല)
                 </span>
               </div>
             </div>
@@ -1548,25 +1546,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       <div className="text-[10px] font-semibold text-[#6e5a52]">Yesterday</div>
                       {hasYesterday ? (
                         <div className="flex items-center">
-                        <div className="mr-2 flex shrink-0 items-center">
-                          <ThirtyDayClock
-                            size={42}
-                            strokeWidth={4.5}
-                            showCenterText={false}
-                            days={Array.from({ length: 30 }, (_, di) => ({
-                              date: "",
-                              calories: yStat.eaten,
-                              status:
-                                di === 29
-                                  ? isOver
-                                    ? "high"
-                                    : "good"
-                                  : di >= 25 && isOver
-                                    ? "warn"
-                                    : "good",
-                            }))}
-                          />
-                        </div>
                         <span
                           className={`inline-block rounded-lg px-2 py-0.5 text-xs font-extrabold ${
                             isOver
