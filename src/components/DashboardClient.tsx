@@ -1274,7 +1274,49 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 )}
               </div>
-            </section>
+            
+          {/* Personalized Daily Nutrition & Water Guide */}
+          {(() => {
+            const w = Number(weightKg) || 68;
+            const estCal = Math.round(w * 30);
+            const nut = calcDailyNutrition(w, estCal);
+            return (
+              <div className="rounded-xl border border-[#e2ceb5] bg-[#fbf5ec] p-2.5 text-left sm:p-3">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className="text-xs font-black text-[#1e3a8a]">
+                    Daily Nutrition &amp; Water Guide
+                  </span>
+                  <span className="text-[10px] font-bold text-[#6e5a52]">
+                    Based on {w} kg
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-4">
+                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
+                    <div className="text-[10px] font-bold text-[#661c27]">Protein (പ്രോട്ടീൻ)</div>
+                    <div className="font-black text-[#2a1b17]">~{nut.proteinG} g / day</div>
+                  </div>
+                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
+                    <div className="text-[10px] font-bold text-[#1e3a8a]">Fat (ഫാറ്റ്)</div>
+                    <div className="font-black text-[#2a1b17]">~{nut.fatG} g / day</div>
+                  </div>
+                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
+                    <div className="text-[10px] font-bold text-[#1e3a8a]">Water (വെള്ളം)</div>
+                    <div className="font-black text-[#2a1b17]">
+                      {nut.waterLiters} L ({nut.waterGlasses} gl)
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
+                    <div className="text-[10px] font-bold text-emerald-800">Vitamins &amp; Fiber</div>
+                    <div className="text-[10px] font-bold text-[#2a1b17]">
+                      25–30g Fiber · C, D, B12, Fe
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          </section>
 
             <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
