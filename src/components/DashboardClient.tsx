@@ -278,6 +278,18 @@ const EXTRA_KERALA_FOODS: FoodItem[] = [
   { id: 9015, slug: "marie-biscuit", nameEn: "Marie / Glucose Biscuit", nameMl: "മേരി ബിസ്ക്കറ്റ്", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 എണ്ണം", calories: 60, proteinG: 1, carbsG: 11, fatG: 1.5, oilLevel: "low", notesMl: "" },
 ];
 
+
+function calcDailyNutrition(weightKg: number, dailyCalories: number) {
+  const w = Math.max(30, Math.min(200, weightKg || 60));
+  const c = Math.max(1200, dailyCalories || 2000);
+  const proteinG = Math.round(w * 0.9);
+  const fatG = Math.round((c * 0.25) / 9);
+  const carbsG = Math.max(100, Math.round((c - proteinG * 4 - fatG * 9) / 4));
+  const waterLiters = Number((w * 0.035).toFixed(1));
+  const waterGlasses = Math.max(6, Math.round((w * 35) / 250));
+  return { proteinG, fatG, carbsG, waterLiters, waterGlasses };
+}
+
 function todayIso(): string {
   const now = new Date();
   const y = now.getFullYear();
