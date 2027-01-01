@@ -359,6 +359,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [reminderHeight, setReminderHeight] = useState("");
   const [needsHeightUpdate, setNeedsHeightUpdate] = useState(false);
   const [healthCondition, setHealthCondition] = useState<string>("none");
+  const [sugarControl, setSugarControl] = useState<string>("6months");
   const [lastSavedWeight, setLastSavedWeight] = useState<number | null>(null);
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [editingLogId, setEditingLogId] = useState<number | null>(null);
@@ -1037,6 +1038,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       setNeedsHeightUpdate(shouldAskHeight);
       const savedHealth = localStorage.getItem(`nutritrack_health_${selectedMember.memberKey}`) || "none";
       setHealthCondition(savedHealth);
+      const savedSugarCtrl = localStorage.getItem(`nutritrack_sugar_ctrl_${selectedMember.memberKey}`) || "6months";
+      setSugarControl(savedSugarCtrl);
 
       const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;
       if (daysPassed >= 7 || shouldAskHeight) {
@@ -1087,60 +1090,96 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     const prevW = lastSavedWeight;
     const diff = prevW && prevW > 0 ? Number((curW - prevW).toFixed(1)) : 0;
     const eaten = logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0);
+    const doctorDisclaimer =
+      "\n\n(കുറിപ്പ്: NutriTrack ഒരു ഡോക്ടറല്ല, ഇതൊരു ഭക്ഷണ ട്രാക്കിംഗ് ടൂൾ മാത്രമാണ്. ആരോഗ്യകാര്യങ്ങളിലും മരുന്നുകളിലും എപ്പോഴും നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശത്തെയാണ് ആശ്രയിക്കേണ്ടത്.)";
 
     if (healthCondition === "diabetes") {
+      const interval =
+        sugarControl === "monthly"
+          ? "മാസത്തിലൊരിക്കലെങ്കിലും"
+          : sugarControl === "3months"
+            ? "3 മാസത്തിലൊരിക്കലെങ്കിലും"
+            : "6 മാസത്തിലൊരിക്കലെങ്കിലും";
       return {
-        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Diabetes Care)",
-        message: "പ്രമേഹം (Sugar) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ ഭക്ഷണത്തിൽ ചെറിയൊരു കരുതൽ നല്ലതാണ്.",
-        tip: "മധുരമുള്ള പാനീയങ്ങളും റിഫൈൻഡ് കാർബുകളും (പൊറോട്ട, സോഫ്റ്റ് ഡ്രിങ്ക്) കുറച്ച്, ഫൈബർ കൂടിയ ഭക്ഷണവും വെള്ളവും ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഉൾപ്പെടുത്തുക.",
+        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Diabetes Care)",
+        message: `നിങ്ങൾ പ്രമേഹം (Sugar) ഉള്ള പ്രൊഫൈൽ ആണ് തിരഞ്ഞെടുത്തിട്ടുള്ളത്. ${interval} ഷുഗർ ടെസ്റ്റ് നടത്തി ഡോക്ടറെ കൺസൾട്ട് ചെയ്ത് മരുന്നുകൾ അപ്‌ഡേറ്റ് ചെയ്യാൻ മറക്കരുത്.`,
+        tip:
+          "ആപ്പിന്റെ കലോറി കണക്കുകൾ നോക്കി മാത്രം മരുന്നുകളോ ഭക്ഷണമോ സ്വയം മാറ്റരുത്. ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഭക്ഷണക്രമവും പരിശോധനകളും കൃത്യമായി പാലിക്കുക." +
+          (diff >= 0.8 ? ` (വെയിറ്റ് ${prevW} kg-ൽ നിന്ന് ${curW} kg ആയി ഉയരുന്നുണ്ട്; ഇതും ഡോക്ടറോട് സംസാരിക്കുന്നത് നല്ലതാണ്.)` : "") +
+          doctorDisclaimer,
       };
     }
+
     if (healthCondition === "bp") {
       return {
-        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (BP Care)",
-        message: "രക്തസമ്മർദ്ദം (BP) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ ഉപ്പിന്റെ അളവ് ശ്രദ്ധിക്കുന്നത് നല്ലതാണ്.",
-        tip: "അച്ചാർ, പപ്പടം, ചിപ്സ് പോലുള്ള ഉപ്പ് കൂടിയ ഭക്ഷണങ്ങൾ മിതമായി കഴിക്കുകയും, നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം വ്യായാമം തുടരുകയും ചെയ്യുക.",
+        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (BP Care)",
+        message:
+          "രക്തസമ്മർദ്ദം (BP) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ കുറഞ്ഞത് 3 മാസത്തിൽ ഒരിക്കലെങ്കിലും ബി.പി. പരിശോധിച്ച് ഡോക്ടറെ കാണാൻ മറക്കരുത്.",
+        tip:
+          "മരുന്നുകൾ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മാത്രം ക്രമീകരിക്കുക. ഉപ്പ് കൂടിയ ഭക്ഷണങ്ങൾ മിതമായി കഴിക്കാനും ശ്രദ്ധിക്കുക." +
+          (diff >= 0.8 ? ` (വെയിറ്റ് വർദ്ധനവ് ${prevW} → ${curW} kg കാണുന്നുണ്ട്; അടുത്ത ചെക്കപ്പിൽ ഡോക്ടറോട് സൂചിപ്പിക്കുക.)` : "") +
+          doctorDisclaimer,
       };
     }
+
     if (healthCondition === "cholesterol") {
       return {
-        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Cholesterol Care)",
-        message: "കൊളസ്ട്രോൾ ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ എണ്ണ/വറുത്ത ഭക്ഷണങ്ങളിൽ ചെറിയൊരു കരുതൽ നല്ലതാണ്.",
-        tip: "പൊരിച്ച ഭക്ഷണങ്ങൾ കുറച്ച് മീൻ, പച്ചക്കറി, ഫൈബർ അടങ്ങിയ ഭക്ഷണങ്ങൾ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഉൾപ്പെടുത്തുക.",
+        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Cholesterol Care)",
+        message:
+          "കൊളസ്ട്രോൾ ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ 6 മാസത്തിൽ ഒരിക്കലെങ്കിലും ടെസ്റ്റ് ചെയ്ത് ഡോക്ടറെ കൺസൾട്ട് ചെയ്യുക.",
+        tip:
+          "ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മരുന്നുകളും വ്യായാമവും തുടരുക. വറുത്തതും എണ്ണ കൂടിയതുമായ ഭക്ഷണങ്ങൾ കുറയ്ക്കുന്നത് നല്ലതാണ്." +
+          doctorDisclaimer,
       };
     }
+
     if (healthCondition === "thyroid" || healthCondition === "medication") {
       return {
-        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Health Note)",
-        message: "നിങ്ങൾ മരുന്ന് കഴിക്കുന്ന / തൈറോയ്ഡ് ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആണിത്.",
-        tip: "ഭക്ഷണത്തിൽ വലിയ മാറ്റങ്ങൾ വരുത്തുന്നതിന് മുമ്പ് നിങ്ങളുടെ ഡോക്ടറുമായി ആലോചിക്കുക. NutriTrack വെറുമൊരു ട്രാക്കിംഗ് ടൂൾ മാത്രമാണ്.",
+        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Health Checkup)",
+        message:
+          "നിങ്ങൾ തൈറോയ്ഡ് / സ്ഥിരമായി മരുന്ന് കഴിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ 3–6 മാസത്തിലൊരിക്കലെങ്കിലും ലാബ് ടെസ്റ്റ് നടത്തി ഡോക്ടറെ കണ്ട് മരുന്നുകൾ അപ്‌ഡേറ്റ് ചെയ്യുക.",
+        tip:
+          "ഇത്തരം ആരോഗ്യകാര്യങ്ങളിൽ ആപ്പിനെ മാത്രം ആശ്രയിക്കരുത്; നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശം തന്നെയാണ് ഏറ്റവും പ്രധാനം." +
+          doctorDisclaimer,
       };
     }
+
+    if (diff >= 1.5 || diff <= -1.5) {
+      return {
+        title: "വെയിറ്റ് മാറ്റം — ശ്രദ്ധിക്കുക (Weight Check)",
+        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റിൽ ശ്രദ്ധേയമായ മാറ്റം (${curW} kg) കാണുന്നുണ്ട്.`,
+        tip:
+          "കാരണങ്ങൾ അറിയാനായി ഒരു ഡോക്ടറെ കണ്ട് പരിശോധന നടത്തുന്നത് നല്ലതാണ്. ചെറിയ വ്യായാമവും സമീകൃത ആഹാരവും പിന്തുടരുക." +
+          doctorDisclaimer,
+      };
+    }
+
     if (diff >= 0.8) {
       return {
         title: "ചെറിയൊരു കരുതൽ (Gentle Suggestion)",
         message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റിൽ ചെറിയ വർദ്ധനവ് (${curW} kg) കാണുന്നുണ്ട്.`,
-        tip: "ഭക്ഷണം ഒറ്റയടിക്ക് കുറയ്ക്കേണ്ടതില്ല — ഇപ്പോഴത്തെ ഭക്ഷണത്തിന് അനുസരിച്ച് ദിവസവും 20–30 മിനിറ്റ് ചെറിയൊരു നടത്തമോ വ്യായാമമോ ചേർത്താൽ വളരെ നല്ല ബാലൻസ് ലഭിക്കും.",
+        tip:
+          "ഭക്ഷണം ഒറ്റയടിക്ക് കുറയ്ക്കേണ്ടതില്ല — ദിവസവും 20–30 മിനിറ്റ് ചെറിയൊരു നടത്തമോ വ്യായാമമോ ചേർത്താൽ നല്ല ബാലൻസ് ലഭിക്കും." +
+          doctorDisclaimer,
       };
     }
-    if (diff <= -0.8) {
-      return {
-        title: "നല്ല മാറ്റം (Gentle Suggestion)",
-        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റ് കുറഞ്ഞിട്ടുണ്ട് (${curW} kg).`,
-        tip: "ശരീരത്തിന് വേണ്ട പ്രോട്ടീനും വെള്ളവും വിറ്റാമിനുകളും (പച്ചക്കറി, പഴങ്ങൾ, മുട്ട/പരിപ്പ്) കൃത്യമായി ഉൾപ്പെടുത്താൻ ശ്രദ്ധിച്ചാൽ ആരോഗ്യം നിലനിർത്താം.",
-      };
-    }
+
     if (eaten > 2200) {
       return {
         title: "ഇന്നത്തെ ബാലൻസ് (Gentle Suggestion)",
         message: `ഇന്നത്തെ കലോറി ഏകദേശം ${eaten} kcal ആണ്.`,
-        tip: "നിങ്ങൾ ഭക്ഷണം ആസ്വദിച്ച് കഴിച്ചോളൂ — ഒപ്പം വൈകുന്നേരം അല്പം നടക്കുകയോ ധാരാളം വെള്ളം കുടിക്കുകയോ ചെയ്താൽ കൂടുതൽ ഉന്മേഷം തോന്നും.",
+        tip:
+          "ഭക്ഷണത്തിനൊപ്പം വൈകുന്നേരം അല്പം നടക്കുകയോ ധാരാളം വെള്ളം കുടിക്കുകയോ ചെയ്താൽ കൂടുതൽ ഉന്മേഷം തോന്നും." +
+          doctorDisclaimer,
       };
     }
+
     return {
       title: "നല്ല തുടക്കം! (Gentle Suggestion)",
       message: "നിങ്ങളുടെ ഇപ്പോഴത്തെ ഭക്ഷണരീതിയും വെയിറ്റും നല്ല ബാലൻസിലാണ്.",
-      tip: "മാസത്തിൽ ഒരിക്കലെങ്കിലും വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുകയും, ദിവസവും 8 ഗ്ലാസ് വെള്ളവും അല്പം പച്ചക്കറിയും ഉൾപ്പെടുത്താൻ ശ്രമിക്കുകയും ചെയ്യുക.",
+      tip:
+        "മാസത്തിൽ ഒരിക്കലെങ്കിലും വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുകയും, ആരോഗ്യകാര്യങ്ങളിൽ സംശയമുണ്ടെങ്കിൽ ഡോക്ടറെ സമീപിക്കുകയും ചെയ്യുക." +
+        doctorDisclaimer,
     };
   }
 
@@ -2208,6 +2247,22 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <option value="medication">On Regular Medication / Other</option>
               </select>
             </div>
+            {healthCondition === "diabetes" && (
+              <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50/70 p-2">
+                <label className="block text-[10px] font-bold text-amber-900">
+                  Sugar Variation / Control (ഷുഗറിന്റെ വ്യതിയാനം)
+                </label>
+                <select
+                  value={sugarControl}
+                  onChange={(e) => setSugarControl(e.target.value)}
+                  className="h-8 w-full rounded-md border border-amber-300 bg-white px-2 text-xs font-bold"
+                >
+                  <option value="monthly">Frequent Variation / High (മാസത്തിൽ ഒരിക്കൽ)</option>
+                  <option value="3months">Moderate Variation (3 മാസത്തിൽ ഒരിക്കൽ)</option>
+                  <option value="6months">Mostly Controlled (6 മാസത്തിൽ ഒരിക്കൽ)</option>
+                </select>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
@@ -2236,7 +2291,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="w-full max-w-sm space-y-2.5 rounded-2xl border border-emerald-200 bg-white p-4 shadow-lg">
               <h3 className="text-sm font-black text-emerald-900">{sug.title}</h3>
               <p className="text-xs font-semibold text-[#2a1b17]">{sug.message}</p>
-              <p className="rounded-lg border border-emerald-100 bg-emerald-50/70 p-2.5 text-xs leading-relaxed text-emerald-950">
+              <p className="whitespace-pre-line rounded-lg border border-emerald-100 bg-emerald-50/70 p-2.5 text-xs leading-relaxed text-emerald-950">
                 {sug.tip}
               </p>
               <div className="flex justify-end">
