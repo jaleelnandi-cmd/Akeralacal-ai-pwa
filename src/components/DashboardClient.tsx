@@ -44,7 +44,7 @@ interface FamilyMember {
   gender: "male" | "female" | "other" | null;
   heightCm: number | null;
   weightKg: number | null;
-  activityLevel: "sedentary" | "light" | "moderate" | "active" | "very_active" | null;
+  activity: "sedentary" | "light" | "moderate" | "active" | "very_active" | null;
 }
 
 interface PhotoItem {
@@ -815,7 +815,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         gender: newMemberGender,
         heightCm: newMemberHeight,
         weightKg: newMemberWeight,
-        activityLevel: newMemberActivity,
+        activity: newMemberActivity,
       }),
     });
     if (res.ok) {
@@ -1168,8 +1168,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 Work / Activity Level
               </label>
               <select
-                value={activityLevel}
-                onChange={(e) => setActivityLevel(e.target.value)}
+                value={activity}
+                onChange={(e) => setActivity(e.target.value)}
                 className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
               >
                 <option value="sedentary">Sedentary / Desk Work</option>
@@ -1197,7 +1197,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               moderate: 1.55,
               active: 1.725,
             };
-            const normalCal = Math.max(1200, Math.round(bmr * (multMap[activityLevel] || 1.55)));
+            const normalCal = Math.max(1200, Math.round(bmr * (multMap[activity] || 1.55)));
             const underCal = Math.round(normalCal * 0.85);
             const overCal = Math.round(normalCal * 1.15);
             const nut = calcDailyNutrition(w, normalCal);
