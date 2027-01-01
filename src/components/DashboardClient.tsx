@@ -500,7 +500,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
       {/* Header: White box + Red script text + thin black outline */}
       <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-col gap-1.5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-5xl flex-col gap-1 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:px-3 sm:py-2">
           <div className="flex items-center justify-between gap-2 sm:justify-start">
             <div className="flex items-center gap-1.5 shrink-0">
               <span className="text-base font-black text-[#2a1b17] sm:text-lg">Kerala Cal</span>
@@ -572,9 +572,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-2.5 px-3 py-2.5">
+      <main className="mx-auto max-w-5xl space-y-1.5 px-2.5 py-1.5 sm:space-y-2.5 sm:px-3 sm:py-2.5">
         {/* Hero Banner (keep as-is) */}
-        <section className="flex items-center justify-between rounded-2xl border border-[#e2ceb5] bg-[#1e3a8a] px-4 py-2.5 text-white">
+        <section className="flex items-center justify-between rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-1.5 text-white sm:rounded-2xl sm:px-4 sm:py-2.5">
           <div className="leading-snug">
             <h1 className="text-base font-black sm:text-lg">Daily Food Tracker</h1>
             <p className="text-xs text-blue-100">
@@ -591,9 +591,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         </section>
 
         {/* Two Matched Checkers: 1) Height Weight Calculator, 2) Daily Calorie Check */}
-        <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <section className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5">
           {/* Slab 1: Height Weight Calculator */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-3 text-xs shadow-xs space-y-2">
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2 text-xs shadow-xs space-y-1.5 sm:p-3 sm:space-y-2">
             <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
 
             <div className="grid grid-cols-12 items-end gap-1.5">
@@ -604,7 +604,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -622,7 +622,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     max="220"
                     value={heightCm}
                     onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1.5 pl-2 pr-7 text-xs font-bold"
+                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1 pl-2 pr-7 sm:py-1.5 text-xs font-bold"
                   />
                   <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
                     cm
@@ -637,7 +637,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     setCheckedHeight(heightCm);
                     setCheckedGender(gender);
                   }}
-                  className="w-full rounded-lg bg-[#661c27] py-1.5 text-xs font-bold text-white"
+                  className="w-full rounded-lg bg-[#661c27] py-1 text-xs font-bold text-white sm:py-1.5"
                 >
                   Check
                 </button>
@@ -645,17 +645,17 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1.5">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                 <div className="text-[10px] font-semibold text-amber-800">Under</div>
                 <div className="text-xs font-black text-amber-950">&lt; {idealWeight.under} kg</div>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1.5">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                 <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
                 <div className="text-xs font-black text-emerald-950">
                   {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
                 </div>
               </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1.5">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                 <div className="text-[10px] font-semibold text-rose-800">Over</div>
                 <div className="text-xs font-black text-rose-950">&gt; {idealWeight.over} kg</div>
               </div>
@@ -663,7 +663,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </div>
 
           {/* Slab 2: Daily Calorie Check */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-3 text-xs shadow-xs space-y-2">
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2 text-xs shadow-xs space-y-1.5 sm:p-3 sm:space-y-2">
             <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
 
             <div className="grid grid-cols-12 items-end gap-1.5">
@@ -677,7 +677,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   max="100"
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value) || 25)}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
                 />
               </div>
 
@@ -692,7 +692,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     max="200"
                     value={weightKg}
                     onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1.5 pl-2 pr-6 text-xs font-bold"
+                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1 pl-2 pr-6 sm:py-1.5 text-xs font-bold"
                   />
                   <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
                     kg
@@ -707,7 +707,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -723,7 +723,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
                 >
                   {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
                     <option key={key} value={key}>
@@ -740,7 +740,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     setShowCalorieResult(true);
                     void handleApplyTdeeGoal();
                   }}
-                  className="w-full rounded-lg bg-[#1e3a8a] py-1.5 text-xs font-bold text-white"
+                  className="w-full rounded-lg bg-[#1e3a8a] py-1 text-xs font-bold text-white sm:py-1.5"
                 >
                   Set
                 </button>
@@ -749,15 +749,15 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
             {showCalorieResult && (
               <div className="grid grid-cols-3 gap-1.5 text-center">
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1.5">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                   <div className="text-[10px] font-semibold text-amber-800">Under</div>
                   <div className="text-xs font-black text-amber-950">&lt; {tdeeResult.under}</div>
                 </div>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1.5">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                   <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
                   <div className="text-xs font-black text-emerald-950">{tdeeResult.normal}</div>
                 </div>
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1.5">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
                   <div className="text-[10px] font-semibold text-rose-800">Over</div>
                   <div className="text-xs font-black text-rose-950">&gt; {tdeeResult.over}</div>
                 </div>
@@ -768,8 +768,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
         {/* Guest Showcase: 3x3 Kerala Food & Ingredients Grid (no camera/diary for outsiders) */}
         {!authenticated ? (
-          <section className="rounded-2xl border border-[#e2ceb5] bg-white p-2.5">
-            <div className="grid grid-cols-3 gap-2">
+          <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
               {SHOWCASE_TILES.map((tile) => (
                 <button
                   key={tile.id}
@@ -785,7 +785,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
-                    className="h-24 w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
+                    className="h-[66px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
                     <span className="text-[11px] font-bold text-white drop-shadow">
