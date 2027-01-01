@@ -705,7 +705,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         try {
           localStorage.setItem("kerala_cal_reminder_on", "1");
         } catch {}
-        new Notification("Kerala Cal Reminder", {
+        new Notification("NutriTrack Reminder", {
           body: "Daily 9 PM dinner reminder is now active!",
         });
       }
@@ -720,7 +720,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   function handleWhatsAppShare() {
     if (!selectedMember) return;
     const text = [
-      `*Kerala Cal — ${selectedMember.name}*`,
+      `*NutriTrack — ${selectedMember.name}*`,
       `Date: ${loggedDate}`,
       `Target: ${goals.calorieTarget} kcal`,
       `Eaten: ${totals.calories} kcal`,
@@ -1024,7 +1024,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:px-3 sm:py-2">
           <div className="flex items-center justify-between gap-2 sm:justify-start">
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-base font-black text-[#2a1b17] sm:text-lg">Kerala Cal</span>
+              <span className="text-base font-black text-[#2a1b17] sm:text-lg">NutriTrack</span>
               <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                 PWA
               </span>
@@ -1988,6 +1988,25 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             )}
           </section>
         )}
+      
+        {/* Medical Disclaimer Footer */}
+        <footer className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[10.5px] leading-relaxed text-[#2a1b17]">
+          <p className="font-bold text-amber-900">
+            ⚠️ ശ്രദ്ധിക്കുക (Medical Disclaimer):
+          </p>
+          <p>
+            NutriTrack ഒരു മെഡിക്കൽ ഉപദേശമല്ല; ഭക്ഷണ വിവരങ്ങൾ ട്രാക്ക് ചെയ്യാനുള്ള ഒരു സ്മാർട്ട് ടൂൾ
+            മാത്രമാണ്. ഏതെങ്കിലും അസുഖമുള്ളവരോ മരുന്ന് കഴിക്കുന്നവരോ ഇതിലെ കലോറി കണക്കുകൾ നോക്കി
+            സ്വയം ഭക്ഷണനിയന്ത്രണം വരുത്തരുത്. നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മാത്രം ഭക്ഷണത്തിൽ
+            മാറ്റങ്ങൾ വരുത്തുക.
+          </p>
+          <p className="mt-1 text-[9.5px] text-[#6e5a52]">
+            This app is a smart food-tracking tool, not medical advice. If you have any medical
+            condition or take medication, follow your doctor&apos;s guidance before making dietary
+            changes.
+          </p>
+        </footer>
+
       </main>
 
       {/* Footer */}
@@ -2132,7 +2151,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-md space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-xl">
             <div className="flex items-center justify-between border-b border-[#f2e6d6] pb-2">
-              <h2 className="text-base font-black text-[#1e3a8a]">About Kerala Cal</h2>
+              <h2 className="text-base font-black text-[#1e3a8a]">About NutriTrack</h2>
               <button
                 type="button"
                 onClick={() => setShowAboutModal(false)}
@@ -2143,7 +2162,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             </div>
             <div className="space-y-3 text-xs leading-relaxed text-[#2a1b17]">
               <p>
-                <strong>Kerala Cal</strong> is a simple daily food and calorie tracker designed
+                <strong>NutriTrack</strong> is a simple daily food and calorie tracker designed
                 for Kerala families. Check your ideal weight, track daily meals (Breakfast, Lunch,
                 Dinner, Snacks), and download 30/90-day calorie summary charts. Photos are never
                 stored on our server, and data older than 100 days is automatically removed.

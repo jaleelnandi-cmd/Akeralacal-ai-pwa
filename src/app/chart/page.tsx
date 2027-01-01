@@ -124,7 +124,7 @@ export default function FoodChartPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ceb5] pb-3">
           <div>
             <h1 className="text-lg font-black text-[#1e3a8a]">
-              Kerala Food Calorie, Protein &amp; Nutrition Chart
+              NutriTrack Food Calorie, Protein &amp; Nutrition Chart
             </h1>
             <p className="text-xs text-[#6e5a52]">
               ഓരോ ഭക്ഷണത്തിലെയും കലോറി, പ്രോട്ടീൻ, പ്രധാന പോഷകങ്ങൾ (Vitamins / Fiber / Fat)

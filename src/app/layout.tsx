@@ -6,24 +6,24 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "Kerala Cal AI · കേരള കാൽ AI",
-    template: "%s · Kerala Cal AI",
+    default: "NutriTrack AI · കേരള കാൽ AI",
+    template: "%s · NutriTrack AI",
   },
   description:
     "Calorie and macro tracking built for everyday Kerala meals — porotta, kanji, puttu, matta rice, fish curry, sadhya and more. Bilingual Malayalam + English search and Gemini-ready photo logging.",
-  applicationName: "Kerala Cal AI",
+  applicationName: "NutriTrack AI",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Kerala Cal AI",
+    title: "NutriTrack AI",
   },
   icons: {
     icon: "/icons/icon-192.png",
     apple: "/icons/apple-touch-icon.png",
   },
   openGraph: {
-    title: "Kerala Cal AI · കേരള കാൽ AI",
+    title: "NutriTrack AI · കേരള കാൽ AI",
     description: "Everyday Kerala food calorie & macro tracker.",
     type: "website",
     images: ["/images/hero-kerala-table.jpg"],
