@@ -1,7 +1,7 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
-import { mealLogs, userGoals } from "@/db/schema";
+import { mealLogs, dailyGoals } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +17,8 @@ export async function GET(request: NextRequest) {
 
   const [goalRow] = await db
     .select()
-    .from(userGoals)
-    .where(eq(userGoals.userKey, userKey))
+    .from(dailyGoals)
+    .where(eq(dailyGoals.userKey, userKey))
     .limit(1);
   const dailyTarget = goalRow?.calorieTarget ?? 2000;
 
