@@ -997,9 +997,17 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             {/* Logged-in Diary + Camera Capture/Upload */}
             <section className="space-y-2.5 rounded-xl border border-[#e2ceb5] bg-white p-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold">
-                  Diary ({logs.length}) · {totals.calories} kcal
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-bold">
+                    Diary ({logs.length}) · {totals.calories} kcal
+                  </span>
+                  <Link
+                    href="/statement"
+                    className="rounded border border-[#1e3a8a]/30 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1e3a8a]"
+                  >
+                    Statement (PDF)
+                  </Link>
+                </div>
                 <span className="text-[#6e5a52]">
                   P {Math.round(totals.protein)}g · C {Math.round(totals.carbs)}g · F{" "}
                   {Math.round(totals.fat)}g

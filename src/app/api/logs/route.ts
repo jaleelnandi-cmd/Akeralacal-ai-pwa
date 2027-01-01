@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, lt } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
@@ -35,7 +35,7 @@ const createLogSchema = z
     oilAdjustment: z.union([z.literal(-0.15), z.literal(0), z.literal(0.2)]),
     loggedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     mealSlot: z.enum(["breakfast", "lunch", "snacks", "dinner"]),
-    photoUrl: photoUrlSchema,
+    photoUrl: null,
   })
   .superRefine((data, ctx) => {
     if (!data.foodId) {
@@ -70,7 +70,20 @@ export async function GET(request: NextRequest) {
   }
 }
 
+
+async function cleanupOldLogs() {
+  try {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - 100);
+    const cutoffStr = cutoff.toISOString().slice(0, 10);
+    await db.delete(mealLogs).where(lt(mealLogs.loggedDate, cutoffStr));
+  } catch {
+    // non-fatal cleanup
+  }
+}
+
 export async function POST(request: NextRequest) {
+  void cleanupOldLogs();
   try {
     await ensureSeeded();
     const userKey = getRequestUserKey(request);
@@ -134,7 +147,7 @@ export async function POST(request: NextRequest) {
         calculatedFatG: adjusted.fatG,
         loggedDate: input.loggedDate,
         mealSlot: input.mealSlot,
-        photoUrl: input.photoUrl ?? null,
+        photoUrl: null,
       })
       .returning();
 
