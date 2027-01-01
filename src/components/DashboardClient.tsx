@@ -484,21 +484,50 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
       {/* Header: White box + Red script text + thin black outline */}
       <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-base font-black text-[#2a1b17] sm:text-lg">Kerala Cal</span>
-            <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-              PWA
-            </span>
+        <div className="mx-auto flex max-w-5xl flex-col gap-1.5 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-2 sm:justify-start">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-base font-black text-[#2a1b17] sm:text-lg">Kerala Cal</span>
+              <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+                PWA
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0 sm:hidden">
+              <input
+                type="date"
+                value={loggedDate}
+                onChange={(e) => setLoggedDate(e.target.value)}
+                className="w-[122px] rounded-lg border border-[#e2ceb5] bg-white px-1.5 py-1 text-[11px] font-semibold"
+              />
+              {authenticated ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg border border-[#661c27]/30 bg-white px-2 py-1 text-[11px] font-bold text-[#661c27]"
+                  title={householdName || accountMobile}
+                >
+                  Logout
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowLoginModal(true)}
+                  className="rounded-lg bg-[#661c27] px-2.5 py-1 text-[11px] font-bold text-white"
+                >
+                  Login
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="flex-1 text-center px-1">
-            <span className="font-habit inline-block rounded-lg border border-[#d6c2a8] bg-white px-3 py-0.5 text-sm font-normal tracking-wide text-[#dc2626] shadow-xs sm:text-lg">
+          <div className="flex justify-center">
+            <span className="font-habit inline-block whitespace-nowrap rounded-lg border border-[#d6c2a8] bg-white px-3 py-0.5 text-sm font-extrabold tracking-normal text-[#dc2626] shadow-xs sm:text-lg">
               Food is a habit, not a &apos;have it&apos;.
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="hidden items-center gap-1.5 shrink-0 sm:flex">
             <input
               type="date"
               value={loggedDate}
