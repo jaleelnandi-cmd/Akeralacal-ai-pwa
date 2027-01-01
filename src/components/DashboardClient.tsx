@@ -143,6 +143,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [heightCm, setHeightCm] = useState<number>(170);
   const [weightKg, setWeightKg] = useState<number>(68);
   const [activity, setActivity] = useState<string>("moderate");
+  const [checkedHeight, setCheckedHeight] = useState<number>(170);
+  const [checkedGender, setCheckedGender] = useState<"male" | "female">("male");
+  const [showCalorieResult, setShowCalorieResult] = useState<boolean>(true);
 
   // Photo scan -> item-by-item breakdown
   const [photoItems, setPhotoItems] = useState<PhotoItem[]>([]);
@@ -170,17 +173,16 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
 
   const idealWeight = useMemo(() => {
-    const hMeters = Math.max(1.2, heightCm / 100);
-    // Healthy BMI range with slight male/female framing
-    const lowBmi = gender === "female" ? 18.5 : 19.0;
-    const highBmi = gender === "female" ? 24.0 : 24.9;
+    const hMeters = Math.max(1.2, checkedHeight / 100);
+    const lowBmi = checkedGender === "female" ? 18.5 : 19.0;
+    const highBmi = checkedGender === "female" ? 24.0 : 24.9;
     return {
       under: Math.round(lowBmi * hMeters * hMeters),
       normalMin: Math.round(lowBmi * hMeters * hMeters),
       normalMax: Math.round(highBmi * hMeters * hMeters),
       over: Math.round(highBmi * hMeters * hMeters),
     };
-  }, [heightCm, gender]);
+  }, [checkedHeight, checkedGender]);
 
   const totals = useMemo(() => {
     return logs.reduce(
@@ -588,97 +590,179 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </span>
         </section>
 
-        {/* Two Matched Checkers: 1) Height -> Weight, 2) Details -> Calorie */}
-        <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {/* Slab 1: Ideal Weight Checker */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="font-extrabold text-[#2a1b17]">Height &rarr; Normal Weight</span>
-              <div className="flex items-center gap-1">
+        {/* Two Matched Checkers: 1) Height Weight Calculator, 2) Daily Calorie Check */}
+        <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {/* Slab 1: Height Weight Calculator */}
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-3 text-xs shadow-xs space-y-2">
+            <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
+
+            <div className="grid grid-cols-12 items-end gap-1.5">
+              <div className="col-span-5">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Gender
+                </label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1.5 py-0.5 text-[11px] font-bold"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
                 </select>
-                <input
-                  type="number"
-                  min="120"
-                  max="220"
-                  value={heightCm}
-                  onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                  className="w-16 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1.5 py-0.5 text-[11px] font-bold"
-                  title="Height in cm"
-                />
-                <span className="text-[10px] font-semibold text-[#6e5a52]">cm</span>
+              </div>
+
+              <div className="col-span-4">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Height
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min="120"
+                    max="220"
+                    value={heightCm}
+                    onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1.5 pl-2 pr-7 text-xs font-bold"
+                  />
+                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
+                    cm
+                  </span>
+                </div>
+              </div>
+
+              <div className="col-span-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCheckedHeight(heightCm);
+                    setCheckedGender(gender);
+                  }}
+                  className="w-full rounded-lg bg-[#661c27] py-1.5 text-xs font-bold text-white"
+                >
+                  Check
+                </button>
               </div>
             </div>
+
             <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1.5">
                 <div className="text-[10px] font-semibold text-amber-800">Under</div>
                 <div className="text-xs font-black text-amber-950">&lt; {idealWeight.under} kg</div>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1">
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1.5">
                 <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
                 <div className="text-xs font-black text-emerald-950">
                   {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
                 </div>
               </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1">
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1.5">
                 <div className="text-[10px] font-semibold text-rose-800">Over</div>
                 <div className="text-xs font-black text-rose-950">&gt; {idealWeight.over} kg</div>
               </div>
             </div>
           </div>
 
-          {/* Slab 2: Daily Calorie Checker */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs">
-            <div className="mb-1.5 flex items-center justify-between gap-1.5">
-              <span className="font-extrabold text-[#2a1b17]">Daily Calorie Check</span>
-              <div className="flex items-center gap-1">
+          {/* Slab 2: Daily Calorie Check */}
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-3 text-xs shadow-xs space-y-2">
+            <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
+
+            <div className="grid grid-cols-12 items-end gap-1.5">
+              <div className="col-span-3">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Age
+                </label>
                 <input
                   type="number"
                   min="10"
                   max="100"
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value) || 25)}
-                  className="w-11 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1 py-0.5 text-[11px] font-bold"
-                  title="Age"
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
                 />
-                <input
-                  type="number"
-                  min="20"
-                  max="200"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                  className="w-12 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1 py-0.5 text-[11px] font-bold"
-                  title="Weight kg"
-                />
+              </div>
+
+              <div className="col-span-4">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Weight
+                </label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    min="20"
+                    max="200"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1.5 pl-2 pr-6 text-xs font-bold"
+                  />
+                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
+                    kg
+                  </span>
+                </div>
+              </div>
+
+              <div className="col-span-5">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Gender
+                </label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as "male" | "female")}
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-12 items-end gap-1.5">
+              <div className="col-span-9">
+                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                  Work / Activity Level
+                </label>
+                <select
+                  value={activity}
+                  onChange={(e) => setActivity(e.target.value)}
+                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1.5 text-xs font-bold"
+                >
+                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                    <option key={key} value={key}>
+                      {info.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-span-3">
                 <button
                   type="button"
-                  onClick={() => void handleApplyTdeeGoal()}
-                  className="rounded-md bg-[#1e3a8a] px-2 py-0.5 text-[11px] font-bold text-white"
+                  onClick={() => {
+                    setShowCalorieResult(true);
+                    void handleApplyTdeeGoal();
+                  }}
+                  className="w-full rounded-lg bg-[#1e3a8a] py-1.5 text-xs font-bold text-white"
                 >
                   Set
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1">
-                <div className="text-[10px] font-semibold text-amber-800">Under</div>
-                <div className="text-xs font-black text-amber-950">&lt; {tdeeResult.under}</div>
+
+            {showCalorieResult && (
+              <div className="grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1.5">
+                  <div className="text-[10px] font-semibold text-amber-800">Under</div>
+                  <div className="text-xs font-black text-amber-950">&lt; {tdeeResult.under}</div>
+                </div>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1.5">
+                  <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
+                  <div className="text-xs font-black text-emerald-950">{tdeeResult.normal}</div>
+                </div>
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1.5">
+                  <div className="text-[10px] font-semibold text-rose-800">Over</div>
+                  <div className="text-xs font-black text-rose-950">&gt; {tdeeResult.over}</div>
+                </div>
               </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1">
-                <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
-                <div className="text-xs font-black text-emerald-950">{tdeeResult.normal}</div>
-              </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1">
-                <div className="text-[10px] font-semibold text-rose-800">Over</div>
-                <div className="text-xs font-black text-rose-950">&gt; {tdeeResult.over}</div>
-              </div>
-            </div>
+            )}
           </div>
         </section>
 
