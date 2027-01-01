@@ -1,13 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
-    <linearGradient id="ntGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#1e3a8a"/>
+    <linearGradient id="ntLeafGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ntGrad)"/>
-  <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="10 3"/>
-  <path d="M24 38 C24 26, 36 20, 42 20 C42 28, 36 38, 24 38 Z" fill="#a7f3d0"/>
-  <path d="M24 38 L37 25" stroke="#065f46" stroke-width="2.2" stroke-linecap="round"/>
-  <circle cx="32" cy="32" r="2.5" fill="#ffffff"/>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ntLeafGrad)"/>
+  <!-- Fresh Leaf -->
+  <path d="M22 44 C20 26, 36 16, 46 16 C46 30, 36 44, 22 44 Z" fill="#ecfdf5"/>
+  <path d="M22 44 L39 24" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Small Bowl / Plate curve -->
+  <path d="M16 46 Q32 54 48 46" fill="none" stroke="#fef08a" stroke-width="3.5" stroke-linecap="round"/>
 </svg>
