@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
-import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart } from "./HealthClockAndChart";
+import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard } from "./HealthClockAndChart";
 import Link from "next/link";
 
 interface FoodItem {
@@ -1782,7 +1782,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <div className="flex items-center justify-between rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
                 <span className="font-bold text-[#1e3a8a]">
-                  💧 Water: {waterGlasses} / 8 glasses
+                  💧 Water: {waterGlasses}/8 gl
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -1832,7 +1832,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#661c27]">
-                  🔥 Workout Burned: {burnedCalories} kcal ({workouts.length})
+                  🔥 Workout: {burnedCalories} kcal
                 </span>
                 <button
                   type="button"
@@ -1910,7 +1910,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#1e3a8a]">
-                  🎉 Function / Feast Planner
+                  🎉 Feast Plan
                 </span>
                 <button
                   type="button"
