@@ -358,6 +358,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [reminderWeight, setReminderWeight] = useState("");
   const [reminderHeight, setReminderHeight] = useState("");
   const [needsHeightUpdate, setNeedsHeightUpdate] = useState(false);
+  const [healthCondition, setHealthCondition] = useState<string>("none");
   const [lastSavedWeight, setLastSavedWeight] = useState<number | null>(null);
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [editingLogId, setEditingLogId] = useState<number | null>(null);
@@ -1034,6 +1035,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       const heightDaysPassed = lastHTs ? (Date.now() - lastHTs) / (1000 * 60 * 60 * 24) : 999;
       const shouldAskHeight = isChildOrTeen && heightDaysPassed >= 180;
       setNeedsHeightUpdate(shouldAskHeight);
+      const savedHealth = localStorage.getItem(`nutritrack_health_${selectedMember.memberKey}`) || "none";
+      setHealthCondition(savedHealth);
 
       const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;
       if (daysPassed >= 7 || shouldAskHeight) {
@@ -1085,6 +1088,34 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     const diff = prevW && prevW > 0 ? Number((curW - prevW).toFixed(1)) : 0;
     const eaten = logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0);
 
+    if (healthCondition === "diabetes") {
+      return {
+        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Diabetes Care)",
+        message: "പ്രമേഹം (Sugar) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ ഭക്ഷണത്തിൽ ചെറിയൊരു കരുതൽ നല്ലതാണ്.",
+        tip: "മധുരമുള്ള പാനീയങ്ങളും റിഫൈൻഡ് കാർബുകളും (പൊറോട്ട, സോഫ്റ്റ് ഡ്രിങ്ക്) കുറച്ച്, ഫൈബർ കൂടിയ ഭക്ഷണവും വെള്ളവും ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഉൾപ്പെടുത്തുക.",
+      };
+    }
+    if (healthCondition === "bp") {
+      return {
+        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (BP Care)",
+        message: "രക്തസമ്മർദ്ദം (BP) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ ഉപ്പിന്റെ അളവ് ശ്രദ്ധിക്കുന്നത് നല്ലതാണ്.",
+        tip: "അച്ചാർ, പപ്പടം, ചിപ്സ് പോലുള്ള ഉപ്പ് കൂടിയ ഭക്ഷണങ്ങൾ മിതമായി കഴിക്കുകയും, നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം വ്യായാമം തുടരുകയും ചെയ്യുക.",
+      };
+    }
+    if (healthCondition === "cholesterol") {
+      return {
+        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Cholesterol Care)",
+        message: "കൊളസ്ട്രോൾ ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ എണ്ണ/വറുത്ത ഭക്ഷണങ്ങളിൽ ചെറിയൊരു കരുതൽ നല്ലതാണ്.",
+        tip: "പൊരിച്ച ഭക്ഷണങ്ങൾ കുറച്ച് മീൻ, പച്ചക്കറി, ഫൈബർ അടങ്ങിയ ഭക്ഷണങ്ങൾ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഉൾപ്പെടുത്തുക.",
+      };
+    }
+    if (healthCondition === "thyroid" || healthCondition === "medication") {
+      return {
+        title: "ശ്രദ്ധയോടെയുള്ള നിർദ്ദേശം (Health Note)",
+        message: "നിങ്ങൾ മരുന്ന് കഴിക്കുന്ന / തൈറോയ്ഡ് ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആണിത്.",
+        tip: "ഭക്ഷണത്തിൽ വലിയ മാറ്റങ്ങൾ വരുത്തുന്നതിന് മുമ്പ് നിങ്ങളുടെ ഡോക്ടറുമായി ആലോചിക്കുക. NutriTrack വെറുമൊരു ട്രാക്കിംഗ് ടൂൾ മാത്രമാണ്.",
+      };
+    }
     if (diff >= 0.8) {
       return {
         title: "ചെറിയൊരു കരുതൽ (Gentle Suggestion)",
@@ -2160,6 +2191,23 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 </div>
               </div>
             )}
+                        <div className="space-y-1">
+              <label className="block text-[10px] font-bold text-[#6e5a52]">
+                Health Status / Medication (Optional)
+              </label>
+              <select
+                value={healthCondition}
+                onChange={(e) => setHealthCondition(e.target.value)}
+                className="h-9 w-full rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-xs font-bold"
+              >
+                <option value="none">No Major Health Issues</option>
+                <option value="diabetes">Diabetes / Sugar (പ്രമേഹം)</option>
+                <option value="bp">High BP (രക്തസമ്മർദ്ദം)</option>
+                <option value="cholesterol">Cholesterol (കൊളസ്ട്രോൾ)</option>
+                <option value="thyroid">Thyroid (തൈറോയ്ഡ്)</option>
+                <option value="medication">On Regular Medication / Other</option>
+              </select>
+            </div>
             <div className="flex justify-end gap-2">
               <button
                 type="button"
