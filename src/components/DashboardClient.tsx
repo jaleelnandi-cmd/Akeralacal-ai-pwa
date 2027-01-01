@@ -249,6 +249,16 @@ function guessCalories(name: string): number | null {
   return null;
 }
 
+
+const SIDE_COMBOS = [
+  { name: "Fish Fry", unit: "1 piece", kcal: 160 },
+  { name: "Beef Fry", unit: "1 cup", kcal: 310 },
+  { name: "Chicken Curry", unit: "1 cup", kcal: 220 },
+  { name: "Kadala Curry", unit: "1 cup", kcal: 190 },
+  { name: "Boiled Egg", unit: "1 egg", kcal: 75 },
+  { name: "Chutney / Sambar", unit: "1 small cup", kcal: 80 },
+];
+
 function todayIso(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -917,6 +927,37 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     }
   }
 
+  
+  async function handleAddQuickCombo(combo: { name: string; unit: string; kcal: number }) {
+    if (!selectedMember || !activeSlot) return;
+    setSavingLog(true);
+    try {
+      const res = await fetch("/api/logs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userKey: selectedMember.memberKey,
+          customName: combo.name,
+          servingUnit: combo.unit,
+          servingUnitMl: combo.unit,
+          baseCalories: combo.kcal,
+          baseProteinG: 0,
+          baseCarbsG: 0,
+          baseFatG: 0,
+          multiplier: 1,
+          oilAdjustment: 0,
+          loggedDate,
+          mealSlot: activeSlot,
+        }),
+      });
+      if (res.ok) {
+        await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+      }
+    } finally {
+      setSavingLog(false);
+    }
+  }
+
   async function handleDeleteLog(id: number) {
     const res = await fetch(`/api/logs/${id}`, { method: "DELETE" });
     if (res.ok) {
@@ -1000,8 +1041,14 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
       <main className="mx-auto max-w-5xl space-y-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
         {/* Default Blue Heading Only (no member name or numbers here) */}
-        <section className="rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-2 text-center text-white sm:rounded-2xl sm:py-2.5">
+        <section className="flex items-center justify-between gap-2 rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-2 text-white sm:rounded-2xl sm:py-2.5">
           <h1 className="text-base font-black tracking-wide sm:text-lg">Daily Food Tracker</h1>
+          <Link
+            href="/chart"
+            className="shrink-0 rounded-lg bg-[#facc15] px-2.5 py-1 text-[11px] font-black text-[#1e3a8a] shadow-xs"
+          >
+            Food Calorie Chart
+          </Link>
         </section>
 
         {/* GUEST VIEW: Calculators + 3x3 Food Grid */}
@@ -1816,6 +1863,24 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     {editingLogId !== null ? "Update Entry" : `+ Save to ${MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}`}
                   </button>
                 </form>
+
+                {/* Quick One-Tap Side / Combo Add-ons */}
+                <div className="space-y-1 pt-0.5">
+                  <div className="text-[10px] font-bold text-[#6e5a52]">+ Add Side / Combo:</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SIDE_COMBOS.map((combo) => (
+                      <button
+                        key={combo.name}
+                        type="button"
+                        disabled={savingLog}
+                        onClick={() => void handleAddQuickCombo(combo)}
+                        className="rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 py-1 text-[10px] font-bold text-[#2a1b17] hover:border-[#661c27]"
+                      >
+                        + {combo.name} ({combo.kcal})
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {/* Camera Capture / Upload */}
                 <div className="grid grid-cols-2 gap-2 pt-1">
