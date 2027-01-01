@@ -63,6 +63,35 @@ interface GoalsState {
   fatTargetG: number;
 }
 
+interface ShowcaseTile {
+  id: string;
+  title: string;
+  bg: string;
+  accent: string;
+  kind:
+    | "veggies"
+    | "fruits"
+    | "nuts"
+    | "icecream"
+    | "bakery"
+    | "meatfish"
+    | "meals"
+    | "porotta"
+    | "dosa";
+}
+
+const SHOWCASE_TILES: ShowcaseTile[] = [
+  { id: "veggies", title: "Veggies", bg: "#ecfdf5", accent: "#16a34a", kind: "veggies" },
+  { id: "fruits", title: "Fruits", bg: "#fff7ed", accent: "#ea580c", kind: "fruits" },
+  { id: "nuts", title: "Nuts", bg: "#fefce8", accent: "#b45309", kind: "nuts" },
+  { id: "icecream", title: "Ice Cream", bg: "#fdf2f8", accent: "#db2777", kind: "icecream" },
+  { id: "bakery", title: "Bakery", bg: "#fffbeb", accent: "#d97706", kind: "bakery" },
+  { id: "meatfish", title: "Meat & Fish", bg: "#fef2f2", accent: "#dc2626", kind: "meatfish" },
+  { id: "meals", title: "Banana Leaf", bg: "#f0fdf4", accent: "#15803d", kind: "meals" },
+  { id: "porotta", title: "Porotta", bg: "#fef3c7", accent: "#92400e", kind: "porotta" },
+  { id: "dosa", title: "Dosa & Idli", bg: "#eff6ff", accent: "#1d4ed8", kind: "dosa" },
+];
+
 const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
   sedentary: { label: "Desk / Sedentary", factor: 1.2 },
   light: { label: "Light / Teacher / Shop", factor: 1.375 },
@@ -77,6 +106,83 @@ function todayIso(): string {
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+function TileArtwork({ kind }: { kind: ShowcaseTile["kind"] }) {
+  return (
+    <svg viewBox="0 0 120 84" className="h-16 w-full sm:h-20" aria-hidden="true">
+      {kind === "veggies" && (
+        <>
+          <path d="M22 48h76l-8 24H30l-8-24z" fill="#b45309" />
+          <circle cx="42" cy="40" r="14" fill="#22c55e" />
+          <circle cx="66" cy="36" r="15" fill="#ef4444" />
+          <circle cx="84" cy="44" r="11" fill="#f97316" />
+        </>
+      )}
+      {kind === "fruits" && (
+        <>
+          <path d="M20 48h80l-9 24H29l-9-24z" fill="#92400e" />
+          <circle cx="40" cy="38" r="13" fill="#facc15" />
+          <circle cx="62" cy="35" r="14" fill="#fb7185" />
+          <circle cx="82" cy="42" r="12" fill="#f97316" />
+        </>
+      )}
+      {kind === "nuts" && (
+        <>
+          <ellipse cx="60" cy="54" rx="40" ry="18" fill="#fde68a" stroke="#b45309" strokeWidth="2.5" />
+          <ellipse cx="44" cy="52" rx="9" ry="5" fill="#78350f" />
+          <ellipse cx="61" cy="56" rx="10" ry="5" fill="#d97706" />
+          <ellipse cx="78" cy="51" rx="8" ry="5" fill="#92400e" />
+        </>
+      )}
+      {kind === "icecream" && (
+        <>
+          <path d="M44 48h32l-16 30-16-30z" fill="#d97706" />
+          <circle cx="52" cy="36" r="15" fill="#5c2c16" />
+          <circle cx="69" cy="38" r="13" fill="#fbcfe8" />
+          <circle cx="60" cy="24" r="4" fill="#ef4444" />
+        </>
+      )}
+      {kind === "bakery" && (
+        <>
+          <rect x="20" y="34" width="34" height="28" rx="6" fill="#f59e0b" />
+          <circle cx="76" cy="48" r="20" fill="#fbbf24" stroke="#b45309" strokeWidth="3" />
+          <circle cx="70" cy="44" r="4" fill="#dc2626" />
+          <circle cx="83" cy="52" r="4" fill="#16a34a" />
+        </>
+      )}
+      {kind === "meatfish" && (
+        <>
+          <ellipse cx="44" cy="48" rx="22" ry="15" fill="#b91c1c" />
+          <ellipse cx="78" cy="50" rx="22" ry="12" fill="#0284c7" />
+          <polygon points="98,50 112,41 112,59" fill="#0284c7" />
+        </>
+      )}
+      {kind === "meals" && (
+        <>
+          <rect x="14" y="22" width="92" height="44" rx="14" fill="#22c55e" />
+          <circle cx="64" cy="44" r="16" fill="#fef9c3" />
+          <circle cx="34" cy="36" r="6" fill="#eab308" />
+          <circle cx="34" cy="52" r="6" fill="#ef4444" />
+          <circle cx="92" cy="44" r="6" fill="#f97316" />
+        </>
+      )}
+      {kind === "porotta" && (
+        <>
+          <circle cx="44" cy="48" r="22" fill="#fef3c7" stroke="#d97706" strokeWidth="3" />
+          <circle cx="74" cy="44" r="20" fill="#fde68a" stroke="#b45309" strokeWidth="2.5" />
+          <circle cx="60" cy="58" r="10" fill="#991b1b" />
+        </>
+      )}
+      {kind === "dosa" && (
+        <>
+          <ellipse cx="52" cy="48" rx="34" ry="15" fill="#f59e0b" />
+          <circle cx="88" cy="38" r="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
+          <circle cx="90" cy="56" r="8" fill="#f97316" />
+        </>
+      )}
+    </svg>
+  );
 }
 
 export function DashboardClient(_props: { initialData?: unknown }) {
@@ -463,7 +569,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
   return (
     <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
-      {/* Compact Header (single tagline here) */}
+      {/* Header: White box + Red script text + thin black outline */}
       <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2">
           <div className="leading-tight">
@@ -473,9 +579,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 PWA
               </span>
             </div>
-            <p className="font-tagline text-xs font-bold text-[#d99b00]">
+            <span className="font-tagline mt-0.5 inline-block rounded-md border border-[#d6c2a8] bg-white px-2 py-0.5 text-xs font-bold tracking-wide text-[#dc2626] [text-shadow:0_0_1px_#000,-0.6px_0_#000,0.6px_0_#000,0_-0.6px_#000,0_0.6px_#000]">
               Food is a habit, not a &apos;have it&apos;.
-            </p>
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -507,8 +613,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-3 px-3 py-3">
-        {/* Compact Hero Banner (no duplicate tagline, no top KPI boxes) */}
+      <main className="mx-auto max-w-5xl space-y-2.5 px-3 py-2.5">
+        {/* Hero Banner (keep as-is) */}
         <section className="flex items-center justify-between rounded-2xl border border-[#e2ceb5] bg-[#1e3a8a] px-4 py-2.5 text-white">
           <div className="leading-snug">
             <h1 className="text-base font-black">Daily Food Tracker</h1>
@@ -525,205 +631,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </span>
         </section>
 
-        {/* Single-line Family Selector */}
-        {authenticated && (
-          <section className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#661c27]">Family</span>
-                {members.length > 0 ? (
-                  <select
-                    value={activeMemberKey}
-                    onChange={(e) => void handleSelectMemberKey(e.target.value)}
-                    className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1 text-xs font-bold"
-                  >
-                    {members.map((m) => (
-                      <option key={m.id} value={m.memberKey}>
-                        {m.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className="flex items-center gap-1.5">
-                    <select
-                      value={memberCountChoice}
-                      onChange={(e) => setMemberCountChoice(Number(e.target.value))}
-                      className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                    >
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={handleSetupMemberCount}
-                      className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
-                    >
-                      Create
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {activeMember && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingMember((v) => !v);
-                      setShowAddMember(false);
-                    }}
-                    className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-semibold"
-                  >
-                    Edit Stats
-                  </button>
-                )}
-                {members.length < 5 && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAddMember((v) => !v);
-                      setEditingMember(false);
-                    }}
-                    className="rounded-lg bg-[#2a1b17] px-2.5 py-1 text-xs font-semibold text-white"
-                  >
-                    + Add
-                  </button>
-                )}
-                {memberSaveMsg && (
-                  <span className="text-[11px] font-bold text-emerald-700">{memberSaveMsg}</span>
-                )}
-              </div>
-            </div>
-
-            {editingMember && activeMember && (
-              <form
-                onSubmit={handleSaveActiveMemberStats}
-                className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-6"
-              >
-                <input
-                  type="number"
-                  value={age}
-                  onChange={(e) => setAge(Number(e.target.value) || 25)}
-                  placeholder="Age"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </select>
-                <input
-                  type="number"
-                  value={heightCm}
-                  onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                  placeholder="cm"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <input
-                  type="number"
-                  value={weightKg}
-                  onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                  placeholder="kg"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <select
-                  value={activity}
-                  onChange={(e) => setActivity(e.target.value)}
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                >
-                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
-                    <option key={key} value={key}>
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="submit"
-                  className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
-                >
-                  Save
-                </button>
-              </form>
-            )}
-
-            {showAddMember && members.length < 5 && (
-              <form
-                onSubmit={handleAddMember}
-                className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-7"
-              >
-                <input
-                  type="text"
-                  value={newMemberName}
-                  onChange={(e) => setNewMemberName(e.target.value)}
-                  placeholder="Name"
-                  required
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <input
-                  type="text"
-                  value={newMemberRelation}
-                  onChange={(e) => setNewMemberRelation(e.target.value)}
-                  placeholder="Relation"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <input
-                  type="number"
-                  value={newMemberAge}
-                  onChange={(e) => setNewMemberAge(Number(e.target.value) || 25)}
-                  placeholder="Age"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <select
-                  value={newMemberGender}
-                  onChange={(e) => setNewMemberGender(e.target.value as "male" | "female")}
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </select>
-                <input
-                  type="number"
-                  value={newMemberHeight}
-                  onChange={(e) => setNewMemberHeight(Number(e.target.value) || 165)}
-                  placeholder="cm"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <input
-                  type="number"
-                  value={newMemberWeight}
-                  onChange={(e) => setNewMemberWeight(Number(e.target.value) || 60)}
-                  placeholder="kg"
-                  className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                />
-                <button
-                  type="submit"
-                  className="rounded bg-[#2a1b17] px-2.5 py-1 text-xs font-bold text-white"
-                >
-                  Add
-                </button>
-                <select
-                  value={newMemberActivity}
-                  onChange={(e) => setNewMemberActivity(e.target.value)}
-                  className="col-span-2 rounded border border-[#e2ceb5] px-2 py-1 text-xs sm:col-span-7"
-                >
-                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
-                    <option key={key} value={key}>
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
-              </form>
-            )}
-          </section>
-        )}
-
-        {/* Compact TDEE Range Strip */}
+        {/* Normal Range Strip (keep as-is) */}
         <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded bg-amber-50 px-2 py-0.5 font-bold text-amber-900">
@@ -745,140 +653,370 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </button>
         </section>
 
-        {/* Continuous Diary + Photo Capture/Upload */}
-        <section className="space-y-2.5 rounded-xl border border-[#e2ceb5] bg-white p-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold">
-              Diary ({logs.length}) · {totals.calories} kcal
-            </span>
-            <span className="text-[#6e5a52]">
-              P {Math.round(totals.protein)}g · C {Math.round(totals.carbs)}g · F{" "}
-              {Math.round(totals.fat)}g
-            </span>
-          </div>
-
-          <form onSubmit={handleAddFoodLog} className="grid grid-cols-1 gap-1.5 sm:grid-cols-12">
-            <select
-              value={selectedFoodId}
-              onChange={(e) => setSelectedFoodId(Number(e.target.value))}
-              className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1.5 text-xs sm:col-span-6"
-            >
-              {foods.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.nameEn} ({f.calories})
-                </option>
-              ))}
-            </select>
-            <select
-              value={mealSlot}
-              onChange={(e) =>
-                setMealSlot(e.target.value as "breakfast" | "lunch" | "snacks" | "dinner")
-              }
-              className="rounded-lg border border-[#e2ceb5] bg-white px-2 py-1.5 text-xs sm:col-span-3"
-            >
-              <option value="breakfast">Breakfast</option>
-              <option value="lunch">Lunch</option>
-              <option value="snacks">Snacks</option>
-              <option value="dinner">Dinner</option>
-            </select>
-            <div className="flex gap-1.5 sm:col-span-3">
-              <input
-                type="number"
-                step="0.5"
-                min="0.5"
-                value={multiplier}
-                onChange={(e) => setMultiplier(Number(e.target.value) || 1)}
-                className="w-14 rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
-              />
-              <button
-                type="submit"
-                disabled={savingLog}
-                className="flex-1 rounded-lg bg-[#661c27] px-2.5 py-1.5 text-xs font-bold text-white"
-              >
-                + Add
-              </button>
-            </div>
-          </form>
-
-          <div className="max-h-48 divide-y divide-[#f2e6d6] overflow-y-auto rounded-lg border border-[#f2e6d6] px-2.5">
-            {logs.map((log) => (
-              <div
-                key={log.id}
-                className="flex items-center justify-between gap-2 py-1.5 text-xs"
-              >
-                <div className="truncate">
-                  <span className="font-bold">{log.customName || `Food #${log.foodId ?? ""}`}</span>
-                  <span className="ml-1.5 text-[#6e5a52]">· {log.mealSlot}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-bold text-[#661c27]">{log.calculatedCalories}</span>
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteLog(log.id)}
-                    className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
+        {/* Guest Showcase: 3x3 Kerala Food & Ingredients Grid (no camera/diary for outsiders) */}
+        {!authenticated ? (
+          <section className="rounded-2xl border border-[#e2ceb5] bg-white p-2.5">
+            <div className="grid grid-cols-3 gap-2">
+              {SHOWCASE_TILES.map((tile) => (
+                <button
+                  key={tile.id}
+                  type="button"
+                  onClick={() => setShowLoginModal(true)}
+                  style={{ backgroundColor: tile.bg }}
+                  className="flex flex-col items-center justify-between rounded-xl border border-[#eadbc8] p-1.5 text-center transition hover:scale-[1.01]"
+                >
+                  <TileArtwork kind={tile.kind} />
+                  <span
+                    className="mt-0.5 text-[11px] font-extrabold leading-tight"
+                    style={{ color: tile.accent }}
                   >
-                    Del
-                  </button>
+                    {tile.title}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : (
+          <>
+            {/* Single-line Family Selector */}
+            <section className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-[#661c27]">Family</span>
+                  {members.length > 0 ? (
+                    <select
+                      value={activeMemberKey}
+                      onChange={(e) => void handleSelectMemberKey(e.target.value)}
+                      className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1 text-xs font-bold"
+                    >
+                      {members.map((m) => (
+                        <option key={m.id} value={m.memberKey}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="flex items-center gap-1.5">
+                      <select
+                        value={memberCountChoice}
+                        onChange={(e) => setMemberCountChoice(Number(e.target.value))}
+                        className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option key={n} value={n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={handleSetupMemberCount}
+                        className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
+                      >
+                        Create
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {activeMember && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingMember((v) => !v);
+                        setShowAddMember(false);
+                      }}
+                      className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-semibold"
+                    >
+                      Edit Stats
+                    </button>
+                  )}
+                  {members.length < 5 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAddMember((v) => !v);
+                        setEditingMember(false);
+                      }}
+                      className="rounded-lg bg-[#2a1b17] px-2.5 py-1 text-xs font-semibold text-white"
+                    >
+                      + Add
+                    </button>
+                  )}
+                  {memberSaveMsg && (
+                    <span className="text-[11px] font-bold text-emerald-700">{memberSaveMsg}</span>
+                  )}
                 </div>
               </div>
-            ))}
-            {logs.length === 0 && (
-              <div className="py-3 text-center text-xs text-[#6e5a52]">No meals logged.</div>
-            )}
-          </div>
 
-          {/* Camera & Upload directly continuous with Diary */}
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#661c27] px-3 py-2.5 text-xs font-bold text-white">
-              <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                <circle cx="12" cy="13" r="4" />
-              </svg>
-              <span>{scanningPhoto ? "Scanning..." : "Capture Photo"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={(e) => void handlePhotoChange(e)}
-                className="hidden"
-              />
-            </label>
-            <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#d9be9d] bg-[#fbf5ec] px-3 py-2.5 text-xs font-bold text-[#2a1b17]">
-              <span>Upload Meal Photo</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => void handlePhotoChange(e)}
-                className="hidden"
-              />
-            </label>
-          </div>
-
-          {photoSummary && (
-            <p className="text-[11px] font-semibold text-[#661c27]">{photoSummary}</p>
-          )}
-          {photoItems.length > 0 && (
-            <div className="space-y-1">
-              {photoItems.map((item, idx) => (
-                <div
-                  key={`${item.name}-${idx}`}
-                  className="flex items-center justify-between rounded-lg border border-[#eadbc8] bg-[#fffcf7] px-2.5 py-1.5 text-xs"
+              {editingMember && activeMember && (
+                <form
+                  onSubmit={handleSaveActiveMemberStats}
+                  className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-6"
                 >
-                  <span className="truncate font-semibold">
-                    {item.name} ({item.portion}) · {item.calories} kcal
-                  </span>
+                  <input
+                    type="number"
+                    value={age}
+                    onChange={(e) => setAge(Number(e.target.value) || 25)}
+                    placeholder="Age"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <select
+                    value={gender}
+                    onChange={(e) => setGender(e.target.value as "male" | "female")}
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  >
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                  <input
+                    type="number"
+                    value={heightCm}
+                    onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                    placeholder="cm"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <input
+                    type="number"
+                    value={weightKg}
+                    onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                    placeholder="kg"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <select
+                    value={activity}
+                    onChange={(e) => setActivity(e.target.value)}
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  >
+                    {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                      <option key={key} value={key}>
+                        {info.label}
+                      </option>
+                    ))}
+                  </select>
                   <button
-                    type="button"
-                    onClick={() => void handleLogPhotoItem(item)}
-                    className="rounded bg-[#661c27] px-2 py-0.5 text-[11px] font-bold text-white"
+                    type="submit"
+                    className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
+                  >
+                    Save
+                  </button>
+                </form>
+              )}
+
+              {showAddMember && members.length < 5 && (
+                <form
+                  onSubmit={handleAddMember}
+                  className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-7"
+                >
+                  <input
+                    type="text"
+                    value={newMemberName}
+                    onChange={(e) => setNewMemberName(e.target.value)}
+                    placeholder="Name"
+                    required
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={newMemberRelation}
+                    onChange={(e) => setNewMemberRelation(e.target.value)}
+                    placeholder="Relation"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <input
+                    type="number"
+                    value={newMemberAge}
+                    onChange={(e) => setNewMemberAge(Number(e.target.value) || 25)}
+                    placeholder="Age"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <select
+                    value={newMemberGender}
+                    onChange={(e) => setNewMemberGender(e.target.value as "male" | "female")}
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  >
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                  <input
+                    type="number"
+                    value={newMemberHeight}
+                    onChange={(e) => setNewMemberHeight(Number(e.target.value) || 165)}
+                    placeholder="cm"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <input
+                    type="number"
+                    value={newMemberWeight}
+                    onChange={(e) => setNewMemberWeight(Number(e.target.value) || 60)}
+                    placeholder="kg"
+                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded bg-[#2a1b17] px-2.5 py-1 text-xs font-bold text-white"
+                  >
+                    Add
+                  </button>
+                  <select
+                    value={newMemberActivity}
+                    onChange={(e) => setNewMemberActivity(e.target.value)}
+                    className="col-span-2 rounded border border-[#e2ceb5] px-2 py-1 text-xs sm:col-span-7"
+                  >
+                    {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                      <option key={key} value={key}>
+                        {info.label}
+                      </option>
+                    ))}
+                  </select>
+                </form>
+              )}
+            </section>
+
+            {/* Logged-in Diary + Camera Capture/Upload */}
+            <section className="space-y-2.5 rounded-xl border border-[#e2ceb5] bg-white p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-bold">
+                  Diary ({logs.length}) · {totals.calories} kcal
+                </span>
+                <span className="text-[#6e5a52]">
+                  P {Math.round(totals.protein)}g · C {Math.round(totals.carbs)}g · F{" "}
+                  {Math.round(totals.fat)}g
+                </span>
+              </div>
+
+              <form onSubmit={handleAddFoodLog} className="grid grid-cols-1 gap-1.5 sm:grid-cols-12">
+                <select
+                  value={selectedFoodId}
+                  onChange={(e) => setSelectedFoodId(Number(e.target.value))}
+                  className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1.5 text-xs sm:col-span-6"
+                >
+                  {foods.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.nameEn} ({f.calories})
+                    </option>
+                  ))}
+                </select>
+                <select
+                  value={mealSlot}
+                  onChange={(e) =>
+                    setMealSlot(e.target.value as "breakfast" | "lunch" | "snacks" | "dinner")
+                  }
+                  className="rounded-lg border border-[#e2ceb5] bg-white px-2 py-1.5 text-xs sm:col-span-3"
+                >
+                  <option value="breakfast">Breakfast</option>
+                  <option value="lunch">Lunch</option>
+                  <option value="snacks">Snacks</option>
+                  <option value="dinner">Dinner</option>
+                </select>
+                <div className="flex gap-1.5 sm:col-span-3">
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0.5"
+                    value={multiplier}
+                    onChange={(e) => setMultiplier(Number(e.target.value) || 1)}
+                    className="w-14 rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingLog}
+                    className="flex-1 rounded-lg bg-[#661c27] px-2.5 py-1.5 text-xs font-bold text-white"
                   >
                     + Add
                   </button>
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
+              </form>
+
+              <div className="max-h-48 divide-y divide-[#f2e6d6] overflow-y-auto rounded-lg border border-[#f2e6d6] px-2.5">
+                {logs.map((log) => (
+                  <div
+                    key={log.id}
+                    className="flex items-center justify-between gap-2 py-1.5 text-xs"
+                  >
+                    <div className="truncate">
+                      <span className="font-bold">
+                        {log.customName || `Food #${log.foodId ?? ""}`}
+                      </span>
+                      <span className="ml-1.5 text-[#6e5a52]">· {log.mealSlot}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-[#661c27]">{log.calculatedCalories}</span>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteLog(log.id)}
+                        className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
+                      >
+                        Del
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {logs.length === 0 && (
+                  <div className="py-3 text-center text-xs text-[#6e5a52]">No meals logged.</div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#661c27] px-3 py-2.5 text-xs font-bold text-white">
+                  <svg
+                    className="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                  </svg>
+                  <span>{scanningPhoto ? "Scanning..." : "Capture Photo"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="hidden"
+                  />
+                </label>
+                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#d9be9d] bg-[#fbf5ec] px-3 py-2.5 text-xs font-bold text-[#2a1b17]">
+                  <span>Upload Meal Photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => void handlePhotoChange(e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {photoSummary && (
+                <p className="text-[11px] font-semibold text-[#661c27]">{photoSummary}</p>
+              )}
+              {photoItems.length > 0 && (
+                <div className="space-y-1">
+                  {photoItems.map((item, idx) => (
+                    <div
+                      key={`${item.name}-${idx}`}
+                      className="flex items-center justify-between rounded-lg border border-[#eadbc8] bg-[#fffcf7] px-2.5 py-1.5 text-xs"
+                    >
+                      <span className="truncate font-semibold">
+                        {item.name} ({item.portion}) · {item.calories} kcal
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void handleLogPhotoItem(item)}
+                        className="rounded bg-[#661c27] px-2 py-0.5 text-[11px] font-bold text-white"
+                      >
+                        + Add
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
 
       {/* Compact Footer */}
