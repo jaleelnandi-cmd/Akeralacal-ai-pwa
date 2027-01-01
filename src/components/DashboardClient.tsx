@@ -97,7 +97,7 @@ const MEAL_SLOTS: {
   { id: "breakfast", label: "Breakfast", ml: "പ്രഭാതഭക്ഷണം" },
   { id: "lunch", label: "Lunch", ml: "ഉച്ചഭക്ഷണം" },
   { id: "dinner", label: "Dinner", ml: "രാത്രിഭക്ഷണം" },
-  { id: "snacks", label: "Snacks & Cool Drinks", ml: "ലഘുഭക്ഷണം / പാനീയങ്ങൾ" },
+  { id: "snacks", label: "Snacks", ml: "ലഘുഭക്ഷണം / പാനീയങ്ങൾ" },
 ];
 
 const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
@@ -1453,7 +1453,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   <div className="mb-1 text-[10px] font-black text-emerald-900">
                     3. Daily Nutrition &amp; Water Guide ({w} kg)
                   </div>
-                  <div className="grid grid-cols-2 gap-1.5 text-center text-[11px] leading-tight sm:grid-cols-4">
+                  <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] leading-tight sm:grid-cols-4">
                     <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
                       <div className="text-[10px] font-bold text-[#661c27]">Protein</div>
                       <div className="font-black">~{nut.proteinG} g/day</div>
@@ -1730,7 +1730,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         </span>
                       ) : (
                         <span className="inline-block rounded-md bg-[#fbf5ec] px-2 py-0.5 text-[11px] font-semibold text-[#6e5a52]">
-                          Empty · Tap to add
+                          + Add
                         </span>
                       )}
                     </div>
