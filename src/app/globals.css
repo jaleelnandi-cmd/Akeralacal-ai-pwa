@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Kaushan+Script&display=swap');
 @import "tailwindcss";
 
@@ -80,4 +81,8 @@ body {
 
 .font-tagline {
   font-family: "Kaushan Script", cursive;
+}
+
+.font-habit {
+  font-family: "Patrick Hand", "Kaushan Script", cursive;
 }

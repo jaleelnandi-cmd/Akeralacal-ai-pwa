@@ -484,20 +484,21 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
       {/* Header: White box + Red script text + thin black outline */}
       <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2">
-          <div className="leading-tight">
-            <div className="flex items-center gap-1.5">
-              <span className="text-lg font-black text-[#2a1b17]">Kerala Cal</span>
-              <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
-                PWA
-              </span>
-            </div>
-            <span className="font-tagline mt-0.5 inline-block rounded-md bg-[#dc2626] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-base font-black text-[#2a1b17] sm:text-lg">Kerala Cal</span>
+            <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
+              PWA
+            </span>
+          </div>
+
+          <div className="flex-1 text-center px-1">
+            <span className="font-habit inline-block rounded-lg border border-[#d6c2a8] bg-white px-3 py-0.5 text-sm font-normal tracking-wide text-[#dc2626] shadow-xs sm:text-lg">
               Food is a habit, not a &apos;have it&apos;.
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <input
               type="date"
               value={loggedDate}
@@ -530,7 +531,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         {/* Hero Banner (keep as-is) */}
         <section className="flex items-center justify-between rounded-2xl border border-[#e2ceb5] bg-[#1e3a8a] px-4 py-2.5 text-white">
           <div className="leading-snug">
-            <h1 className="text-base font-black">Daily Food Tracker</h1>
+            <h1 className="text-base font-black sm:text-lg">Daily Food Tracker</h1>
             <p className="text-xs text-blue-100">
               Active profile: <strong>{activeMember ? activeMember.name : "Guest"}</strong>
             </p>
