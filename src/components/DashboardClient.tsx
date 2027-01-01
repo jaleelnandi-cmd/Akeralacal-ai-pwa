@@ -82,6 +82,22 @@ const SHOWCASE_TILES: ShowcaseTile[] = [
   { id: "dosa", title: "Dosa & Idli", src: "/images/showcase/dosa.jpg", fallbackBg: "#eff6ff" },
 ];
 
+const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
+  sedentary: { label: "Desk / Sedentary", factor: 1.2 },
+  light: { label: "Light / Teacher / Shop", factor: 1.375 },
+  moderate: { label: "Moderate / Field Work", factor: 1.55 },
+  active: { label: "Active / Daily Exercise", factor: 1.725 },
+  very_active: { label: "Heavy Labor / Athlete", factor: 1.9 },
+};
+
+function todayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
 export function DashboardClient(_props: { initialData?: unknown }) {
   const [loggedDate, setLoggedDate] = useState<string>(todayIso);
   const [foods, setFoods] = useState<FoodItem[]>([]);
