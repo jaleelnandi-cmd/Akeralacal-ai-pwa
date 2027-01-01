@@ -145,6 +145,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
   // Login modal
   const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [showAboutModal, setShowAboutModal] = useState(false);
   const [loginMobile, setLoginMobile] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
@@ -1180,11 +1182,26 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       {/* Footer */}
       <footer className="border-t border-[#e2ceb5] bg-[#fbf5ec] px-3 py-2.5 text-xs text-[#5a463f]">
         {!authenticated ? (
-          <div className="mx-auto flex max-w-5xl items-center justify-between">
-            <span className="font-bold text-[#2a1b17]">Kerala Cal · 9961895075</span>
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowContactModal(true)}
+                className="rounded border border-[#e2ceb5] bg-white px-2.5 py-1 font-bold text-[#2a1b17] hover:border-[#661c27]"
+              >
+                Contact Us
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowAboutModal(true)}
+                className="rounded border border-[#e2ceb5] bg-white px-2.5 py-1 font-bold text-[#2a1b17] hover:border-[#661c27]"
+              >
+                About
+              </button>
+            </div>
             <Link
               href="/admin"
-              className="rounded border border-[#661c27]/30 bg-white px-2.5 py-0.5 font-bold text-[#661c27]"
+              className="rounded border border-[#661c27]/30 bg-white px-2.5 py-1 font-bold text-[#661c27]"
             >
               Admin
             </Link>
@@ -1248,6 +1265,95 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               Login
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Contact Us Modal */}
+      {showContactModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#f2e6d6] pb-2">
+              <h2 className="text-base font-black text-[#661c27]">Contact Us</h2>
+              <button
+                type="button"
+                onClick={() => setShowContactModal(false)}
+                className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-bold text-[#2a1b17]"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-2 text-xs leading-relaxed text-[#2a1b17]">
+              <div>
+                <div className="text-[10px] font-bold uppercase text-[#6e5a52]">Address</div>
+                <p className="font-bold">
+                  STARTECNANDI, KATALUR POST, KOYILANDY, KOZHIKODE, KERALA, PIN 673529
+                </p>
+              </div>
+              <div>
+                <div className="text-[10px] font-bold uppercase text-[#6e5a52]">Email</div>
+                <a
+                  href="mailto:startechnandi@gmail.com"
+                  className="font-bold text-[#1e3a8a] underline"
+                >
+                  startechnandi@gmail.com
+                </a>
+              </div>
+              <div>
+                <div className="text-[10px] font-bold uppercase text-[#6e5a52]">Mobile</div>
+                <a href="tel:+919961895075" className="font-bold text-[#1e3a8a] underline">
+                  +91 9961895075
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowContactModal(false)}
+              className="h-10 w-full rounded-xl bg-[#661c27] text-xs font-extrabold text-white"
+            >
+              Close &amp; Back to Home
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* About Modal */}
+      {showAboutModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-md space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-5 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#f2e6d6] pb-2">
+              <h2 className="text-base font-black text-[#1e3a8a]">About Kerala Cal</h2>
+              <button
+                type="button"
+                onClick={() => setShowAboutModal(false)}
+                className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-bold text-[#2a1b17]"
+              >
+                Close
+              </button>
+            </div>
+            <div className="space-y-3 text-xs leading-relaxed text-[#2a1b17]">
+              <p>
+                <strong>Kerala Cal</strong> is a simple daily food and calorie tracker designed
+                for Kerala families. Check your ideal weight, track daily meals (Breakfast, Lunch,
+                Dinner, Snacks), and download 30/90-day calorie summary charts. Photos are never
+                stored on our server, and data older than 100 days is automatically removed.
+              </p>
+              <p className="border-t border-[#f2e6d6] pt-2.5">
+                കേരളത്തിലെ കുടുംബങ്ങൾക്കായി തയ്യാറാക്കിയ ലളിതമായ ഒരു ഡെയിലി ഫുഡ് &amp; കലോറി
+                ട്രാക്കറാണ് <strong>കേരള കാൽ</strong>. നിങ്ങളുടെ ഉയരത്തിനനുസരിച്ചുള്ള ശരിയായ
+                തൂക്കം പരിശോധിക്കാനും, ദിവസേനയുള്ള ഭക്ഷണം (പ്രഭാതഭക്ഷണം, ഉച്ചഭക്ഷണം,
+                രാത്രിഭക്ഷണം, സ്നാക്സ്) രേഖപ്പെടുത്താനും, 30/90 ദിവസത്തെ കലോറി ചാർട്ട് PDF ആയി
+                ഡൗൺലോഡ് ചെയ്യാനും ഇതിലൂടെ സാധിക്കും. ഫോട്ടോകൾ സെർവറിൽ സേവ് ചെയ്യാറില്ല, 100
+                ദിവസത്തിലധികം പഴക്കമുള്ള വിവരങ്ങൾ ഓട്ടോമാറ്റിക് ആയി ഡിലീറ്റ് ആകും.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowAboutModal(false)}
+              className="h-10 w-full rounded-xl bg-[#1e3a8a] text-xs font-extrabold text-white"
+            >
+              Close &amp; Back to Home
+            </button>
+          </div>
         </div>
       )}
     </div>
