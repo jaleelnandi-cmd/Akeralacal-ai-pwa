@@ -959,12 +959,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 >
                   &larr; Family
                 </button>
-                <Link
-                  href="/statement"
-                  className="rounded-lg border border-[#1e3a8a]/30 bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1e3a8a]"
-                >
-                  Statement (PDF)
-                </Link>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f2e6d6] pt-2">
@@ -1185,15 +1179,32 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
       {/* Footer */}
       <footer className="border-t border-[#e2ceb5] bg-[#fbf5ec] px-3 py-2.5 text-xs text-[#5a463f]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <span className="font-bold text-[#2a1b17]">Kerala Cal · 9961895075</span>
-          <Link
-            href="/admin"
-            className="rounded border border-[#661c27]/30 bg-white px-2.5 py-0.5 font-bold text-[#661c27]"
-          >
-            Admin
-          </Link>
-        </div>
+        {!authenticated ? (
+          <div className="mx-auto flex max-w-5xl items-center justify-between">
+            <span className="font-bold text-[#2a1b17]">Kerala Cal · 9961895075</span>
+            <Link
+              href="/admin"
+              className="rounded border border-[#661c27]/30 bg-white px-2.5 py-0.5 font-bold text-[#661c27]"
+            >
+              Admin
+            </Link>
+          </div>
+        ) : (
+          <div className="mx-auto flex max-w-5xl items-center justify-center gap-2">
+            <Link
+              href="/statement"
+              className="rounded-lg border border-[#e2ceb5] bg-white px-3 py-1.5 font-bold text-[#2a1b17] shadow-xs"
+            >
+              Previous Activities
+            </Link>
+            <Link
+              href="/statement"
+              className="rounded-lg bg-[#1e3a8a] px-3 py-1.5 font-bold text-white shadow-xs"
+            >
+              30 / 90 Days Chart (PDF)
+            </Link>
+          </div>
+        )}
       </footer>
 
       {/* Login Modal */}
