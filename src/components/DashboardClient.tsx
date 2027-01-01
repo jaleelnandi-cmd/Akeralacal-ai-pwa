@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
-import { ThirtyDayClock } from "./HealthClockAndChart";
+import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart } from "./HealthClockAndChart";
 import Link from "next/link";
 
 interface FoodItem {
@@ -1868,6 +1868,23 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
             {/* Compact Function / Feast Balance Planner */}
             <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
+              {/* Individual 30-Day Radial Clock with NutriTrack Logo */}
+              <div className="mb-3 flex flex-col items-center rounded-2xl border border-[#e2ceb5] bg-white p-3">
+                <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
+                  30-Day Food Tracking Clock
+                </h4>
+                <ThirtyDayClock
+                  size={148}
+                  days={Array.from({ length: 30 }, (_, di) => ({
+                    date: "",
+                    calories: logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0),
+                    status:
+                      di === 29 && logs.length > 0
+                        ? "good"
+                        : "empty",
+                  }))}
+                />
+              </div>
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#1e3a8a]">
                   🎉 Function / Feast Planner
