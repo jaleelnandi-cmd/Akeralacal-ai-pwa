@@ -168,6 +168,20 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     };
   }, [age, gender, heightCm, weightKg, activity]);
 
+
+  const idealWeight = useMemo(() => {
+    const hMeters = Math.max(1.2, heightCm / 100);
+    // Healthy BMI range with slight male/female framing
+    const lowBmi = gender === "female" ? 18.5 : 19.0;
+    const highBmi = gender === "female" ? 24.0 : 24.9;
+    return {
+      under: Math.round(lowBmi * hMeters * hMeters),
+      normalMin: Math.round(lowBmi * hMeters * hMeters),
+      normalMax: Math.round(highBmi * hMeters * hMeters),
+      over: Math.round(highBmi * hMeters * hMeters),
+    };
+  }, [heightCm, gender]);
+
   const totals = useMemo(() => {
     return logs.reduce(
       (acc, item) => ({
@@ -574,26 +588,98 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </span>
         </section>
 
-        {/* Normal Range Strip (keep as-is) */}
-        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded bg-amber-50 px-2 py-0.5 font-bold text-amber-900">
-              Under &lt;{tdeeResult.under}
-            </span>
-            <span className="rounded bg-emerald-50 px-2 py-0.5 font-bold text-emerald-900">
-              Normal {tdeeResult.normal}
-            </span>
-            <span className="rounded bg-rose-50 px-2 py-0.5 font-bold text-rose-900">
-              Over &gt;{tdeeResult.over}
-            </span>
+        {/* Two Matched Checkers: 1) Height -> Weight, 2) Details -> Calorie */}
+        <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {/* Slab 1: Ideal Weight Checker */}
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="font-extrabold text-[#2a1b17]">Height &rarr; Normal Weight</span>
+              <div className="flex items-center gap-1">
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value as "male" | "female")}
+                  className="rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1.5 py-0.5 text-[11px] font-bold"
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <input
+                  type="number"
+                  min="120"
+                  max="220"
+                  value={heightCm}
+                  onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                  className="w-16 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1.5 py-0.5 text-[11px] font-bold"
+                  title="Height in cm"
+                />
+                <span className="text-[10px] font-semibold text-[#6e5a52]">cm</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-center">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-amber-800">Under</div>
+                <div className="text-xs font-black text-amber-950">&lt; {idealWeight.under} kg</div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
+                <div className="text-xs font-black text-emerald-950">
+                  {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
+                </div>
+              </div>
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-rose-800">Over</div>
+                <div className="text-xs font-black text-rose-950">&gt; {idealWeight.over} kg</div>
+              </div>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={() => void handleApplyTdeeGoal()}
-            className="rounded-lg bg-[#1e3a8a] px-2.5 py-1 font-bold text-white"
-          >
-            Set {tdeeResult.normal}
-          </button>
+
+          {/* Slab 2: Daily Calorie Checker */}
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs">
+            <div className="mb-1.5 flex items-center justify-between gap-1.5">
+              <span className="font-extrabold text-[#2a1b17]">Daily Calorie Check</span>
+              <div className="flex items-center gap-1">
+                <input
+                  type="number"
+                  min="10"
+                  max="100"
+                  value={age}
+                  onChange={(e) => setAge(Number(e.target.value) || 25)}
+                  className="w-11 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1 py-0.5 text-[11px] font-bold"
+                  title="Age"
+                />
+                <input
+                  type="number"
+                  min="20"
+                  max="200"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                  className="w-12 rounded border border-[#e2ceb5] bg-[#fbf5ec] px-1 py-0.5 text-[11px] font-bold"
+                  title="Weight kg"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleApplyTdeeGoal()}
+                  className="rounded-md bg-[#1e3a8a] px-2 py-0.5 text-[11px] font-bold text-white"
+                >
+                  Set
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5 text-center">
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-amber-800">Under</div>
+                <div className="text-xs font-black text-amber-950">&lt; {tdeeResult.under}</div>
+              </div>
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
+                <div className="text-xs font-black text-emerald-950">{tdeeResult.normal}</div>
+              </div>
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1.5 py-1">
+                <div className="text-[10px] font-semibold text-rose-800">Over</div>
+                <div className="text-xs font-black text-rose-950">&gt; {tdeeResult.over}</div>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Guest Showcase: 3x3 Kerala Food & Ingredients Grid (no camera/diary for outsiders) */}
