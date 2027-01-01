@@ -38,7 +38,6 @@ const CHART_SECTIONS = [
       { name: "Malabar Porotta (പൊറോട്ട)", unit: "1 piece", kcal: 280 },
       { name: "Kanji (കഞ്ഞി)", unit: "1 bowl", kcal: 190 },
       { name: "Oats / Wheat Upma (ഓട്സ് ഉപ്പുമാവ്)", unit: "1 cup", kcal: 180 },
-      { name: "Shawarma Roll (ഷവർമ)", unit: "1 roll", kcal: 350 },
       { name: "Kuboos (കുബ്ബൂസ്)", unit: "1 piece", kcal: 160 },
       { name: "Boiled Tapioca (കപ്പ പുഴുങ്ങിയത്)", unit: "1 cup", kcal: 220 },
     ],
@@ -56,18 +55,56 @@ const CHART_SECTIONS = [
     ],
   },
   {
-    title: "5. Snacks & Cool Drinks (ലഘുഭക്ഷണം / പാനീയങ്ങൾ)",
+    title: "5. Snacks, Tea & Bakery (ലഘുഭക്ഷണം & ബേക്കറി)",
     items: [
       { name: "Milk Tea / Chaya (പാൽച്ചായ)", unit: "1 cup", kcal: 80 },
       { name: "Black Tea / Sulaimani (കട്ടൻ ചായ)", unit: "1 cup", kcal: 20 },
       { name: "Milk Coffee (കാപ്പി)", unit: "1 cup", kcal: 90 },
-      { name: "Lime Juice (ലൈം ജ്യൂസ്)", unit: "1 glass (250 ml)", kcal: 90 },
       { name: "Pazham Pori (പഴംപൊരി)", unit: "1 piece", kcal: 160 },
       { name: "Uzhunnu / Parippu Vada (വട)", unit: "1 piece", kcal: 140 },
       { name: "Egg Puffs (എഗ്ഗ് പഫ്സ്)", unit: "1 piece", kcal: 260 },
       { name: "Chicken Puffs (ചിക്കൻ പഫ്സ്)", unit: "1 piece", kcal: 290 },
       { name: "Samosa (സമൂസ)", unit: "1 piece", kcal: 180 },
       { name: "Cutlet (കട്ട്‌ലറ്റ്)", unit: "1 piece", kcal: 150 },
+      { name: "Cake / Pastry (കേക്ക്)", unit: "1 slice (60g)", kcal: 250 },
+    ],
+  },
+  {
+    title: "6. Fast Food / New Gen Foods (ജങ്ക് / ഫാസ്റ്റ് ഫുഡ്)",
+    items: [
+      { name: "Chicken / Veg Burger (ബർഗർ)", unit: "1 piece", kcal: 320 },
+      { name: "Pizza Slice (പിസ്സ)", unit: "1 medium slice", kcal: 270 },
+      { name: "Shawarma Roll (ഷവർമ)", unit: "1 roll", kcal: 350 },
+      { name: "French Fries (ഫ്രഞ്ച് ഫ്രൈസ്)", unit: "100 g (1 small pack)", kcal: 310 },
+      { name: "Broasted Chicken (ബ്രോസ്റ്റഡ്)", unit: "1 piece", kcal: 280 },
+      { name: "Alfaham / Grilled Chicken", unit: "1 quarter piece", kcal: 290 },
+      { name: "Momos (മോമോസ് - Steamed)", unit: "6 pieces", kcal: 210 },
+      { name: "Chicken Nuggets (നഗറ്റ്സ്)", unit: "4 pieces", kcal: 220 },
+    ],
+  },
+  {
+    title: "7. Soft Drinks & Cool Drinks (100 ml കണക്ക്)",
+    items: [
+      { name: "Coca-Cola / Pepsi / Soft Drink", unit: "100 ml", kcal: 42 },
+      { name: "Coca-Cola / Pepsi (1 Can / Glass)", unit: "250 ml", kcal: 105 },
+      { name: "Coca-Cola / Pepsi (1 Bottle)", unit: "500 ml", kcal: 210 },
+      { name: "Sprite / 7UP / Clear Soda", unit: "100 ml", kcal: 40 },
+      { name: "Fanta / Mirinda (Orange Drink)", unit: "100 ml", kcal: 45 },
+      { name: "Packaged Fruit Juice (Tetra Pack)", unit: "100 ml", kcal: 54 },
+      { name: "Fresh Lime Juice (ലൈം ജ്യൂസ്)", unit: "1 glass (250 ml)", kcal: 90 },
+      { name: "Cold Coffee / Milkshake", unit: "1 glass (250 ml)", kcal: 220 },
+      { name: "Energy Drink (Red Bull style)", unit: "250 ml can", kcal: 112 },
+    ],
+  },
+  {
+    title: "8. Biscuits, Chips & Chocolates (ബിസ്ക്കറ്റ് & ചിപ്സ്)",
+    items: [
+      { name: "Marie / Glucose Biscuit", unit: "2 biscuits", kcal: 60 },
+      { name: "Cream Biscuit (Oreo / Bourbon style)", unit: "2 biscuits", kcal: 110 },
+      { name: "Butter Cookies", unit: "2 pieces", kcal: 120 },
+      { name: "Potato Chips / Lays style", unit: "1 small pack (30g)", kcal: 160 },
+      { name: "Mixture / Murukku (മിക്സ്ചർ)", unit: "1 handful (30g)", kcal: 155 },
+      { name: "Milk Chocolate (Dairy Milk style)", unit: "1 small bar (25g)", kcal: 135 },
     ],
   },
 ];
@@ -80,7 +117,7 @@ export default function FoodChartPage() {
           <div>
             <h1 className="text-lg font-black text-[#1e3a8a]">Kerala Food Calorie Chart</h1>
             <p className="text-xs text-[#6e5a52]">
-              കേരളത്തിലെ സാധാരണ ഭക്ഷണങ്ങളുടെ ഏകദേശ കലോറി വിവരങ്ങൾ
+              കേരള ഭക്ഷണങ്ങളും ഫാസ്റ്റ് ഫുഡ് / സോഫ്റ്റ് ഡ്രിങ്ക്സ് / ബിസ്ക്കറ്റ് കലോറി വിവരങ്ങളും
             </p>
           </div>
           <div className="flex items-center gap-1.5 print:hidden">
@@ -110,7 +147,7 @@ export default function FoodChartPage() {
                 <thead>
                   <tr className="border-b border-[#e2ceb5] bg-[#1e3a8a] text-white">
                     <th className="px-2.5 py-1.5">Food Item</th>
-                    <th className="px-2.5 py-1.5">Serving</th>
+                    <th className="px-2.5 py-1.5">Serving / Measure</th>
                     <th className="px-2.5 py-1.5 text-right">kcal</th>
                   </tr>
                 </thead>
@@ -131,8 +168,8 @@ export default function FoodChartPage() {
         </div>
 
         <p className="rounded-lg border-l-4 border-[#1e3a8a] bg-blue-50 px-3 py-2 text-[11px] text-[#1e3a8a]">
-          ശ്രദ്ധിക്കുക: പാചകത്തിന് ഉപയോഗിക്കുന്ന എണ്ണ, നെയ്യ്, തേങ്ങ, പഞ്ചസാര എന്നിവയുടെ അളവ്
-          അനുസരിച്ച് കലോറിയിൽ 15–20% വരെ വ്യത്യാസം വരാം.
+          ശ്രദ്ധിക്കുക: ബ്രാൻഡുകളും പാചകത്തിന് ഉപയോഗിക്കുന്ന എണ്ണ, നെയ്യ്, തേങ്ങ, പഞ്ചസാര എന്നിവയുടെ
+          അളവും അനുസരിച്ച് കലോറിയിൽ 15–20% വരെ വ്യത്യാസം വരാം.
         </p>
       </div>
     </div>

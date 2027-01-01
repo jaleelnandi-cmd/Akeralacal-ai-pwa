@@ -259,6 +259,25 @@ const SIDE_COMBOS = [
   { name: "Chutney / Sambar", unit: "1 small cup", kcal: 80 },
 ];
 
+
+const EXTRA_KERALA_FOODS: FoodItem[] = [
+  { id: 9001, slug: "veg-oonu", nameEn: "Kerala Vegetable Oonu", nameMl: "വെജിറ്റബിൾ ഊണ്", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 420, proteinG: 10, carbsG: 72, fatG: 10, oilLevel: "medium", notesMl: "" },
+  { id: 9002, slug: "fish-meals", nameEn: "Fish Curry Meals (Oonu)", nameMl: "മീൻകറി ഊണ്", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 480, proteinG: 20, carbsG: 72, fatG: 12, oilLevel: "medium", notesMl: "" },
+  { id: 9003, slug: "chicken-biryani", nameEn: "Chicken Biryani", nameMl: "ചിക്കൻ ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 520, proteinG: 24, carbsG: 65, fatG: 18, oilLevel: "high", notesMl: "" },
+  { id: 9004, slug: "beef-biryani", nameEn: "Beef Biryani", nameMl: "ബീഫ് ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 590, proteinG: 26, carbsG: 65, fatG: 24, oilLevel: "high", notesMl: "" },
+  { id: 9005, slug: "mutton-biryani", nameEn: "Mutton Biryani", nameMl: "മട്ടൺ ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 620, proteinG: 25, carbsG: 65, fatG: 26, oilLevel: "high", notesMl: "" },
+  { id: 9006, slug: "veg-biryani", nameEn: "Vegetable Biryani", nameMl: "വെജ് ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 390, proteinG: 8, carbsG: 64, fatG: 11, oilLevel: "medium", notesMl: "" },
+  { id: 9007, slug: "ghee-rice", nameEn: "Ghee Rice (Neychoru)", nameMl: "നെയ്‌ച്ചോറ്", category: "lunch", servingUnit: "1 cup", servingUnitMl: "1 കപ്പ്", calories: 310, proteinG: 5, carbsG: 48, fatG: 11, oilLevel: "high", notesMl: "" },
+  { id: 9008, slug: "mandi", nameEn: "Alfaham / Kuzhimandi", nameMl: "കുഴിമന്തി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 600, proteinG: 28, carbsG: 68, fatG: 22, oilLevel: "high", notesMl: "" },
+  { id: 9009, slug: "burger", nameEn: "Burger (Chicken/Veg)", nameMl: "ബർഗർ", category: "snacks", servingUnit: "1 piece", servingUnitMl: "1 എണ്ണം", calories: 320, proteinG: 14, carbsG: 34, fatG: 14, oilLevel: "high", notesMl: "" },
+  { id: 9010, slug: "pizza", nameEn: "Pizza Slice", nameMl: "പിസ്സ", category: "snacks", servingUnit: "1 slice", servingUnitMl: "1 കഷ്ണം", calories: 270, proteinG: 11, carbsG: 32, fatG: 11, oilLevel: "high", notesMl: "" },
+  { id: 9011, slug: "shawarma", nameEn: "Shawarma Roll", nameMl: "ഷവർമ", category: "dinner", servingUnit: "1 roll", servingUnitMl: "1 റോൾ", calories: 350, proteinG: 18, carbsG: 36, fatG: 15, oilLevel: "high", notesMl: "" },
+  { id: 9012, slug: "soft-drink-100", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "സോഫ്റ്റ് ഡ്രിങ്ക്", category: "snacks", servingUnit: "100 ml", servingUnitMl: "100 മില്ലി", calories: 42, proteinG: 0, carbsG: 10.6, fatG: 0, oilLevel: "low", notesMl: "" },
+  { id: 9013, slug: "soft-drink-250", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "സോഫ്റ്റ് ഡ്രിങ്ക്", category: "snacks", servingUnit: "250 ml glass", servingUnitMl: "250 മില്ലി", calories: 105, proteinG: 0, carbsG: 26, fatG: 0, oilLevel: "low", notesMl: "" },
+  { id: 9014, slug: "cream-biscuit", nameEn: "Cream Biscuit", nameMl: "ക്രീം ബിസ്ക്കറ്റ്", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 എണ്ണം", calories: 110, proteinG: 1, carbsG: 15, fatG: 5, oilLevel: "medium", notesMl: "" },
+  { id: 9015, slug: "marie-biscuit", nameEn: "Marie / Glucose Biscuit", nameMl: "മേരി ബിസ്ക്കറ്റ്", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 എണ്ണം", calories: 60, proteinG: 1, carbsG: 11, fatG: 1.5, oilLevel: "low", notesMl: "" },
+];
+
 function todayIso(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -471,7 +490,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     const res = await fetch("/api/foods", { cache: "no-store" });
     if (!res.ok) return;
     const data = (await res.json()) as { foods?: FoodItem[] } | FoodItem[];
-    const list = Array.isArray(data) ? data : data.foods ?? [];
+    const apiList = Array.isArray(data) ? data : data.foods ?? [];
+    const existingNames = new Set(apiList.map((f) => f.nameEn.toLowerCase()));
+    const extras = EXTRA_KERALA_FOODS.filter((f) => !existingNames.has(f.nameEn.toLowerCase()));
+    const list = [...apiList, ...extras];
     setFoods(list);
     if (list[0] && selectedFoodId === 0) setSelectedFoodId(list[0].id);
   }
@@ -830,17 +852,35 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       } else {
         const food = foods.find((f) => f.id === selectedFoodId) ?? foods[0];
         if (!food) return;
+        const isExtraLocal = food.id >= 9000;
         const res = await fetch("/api/logs", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userKey: selectedMember.memberKey,
-            foodId: food.id,
-            loggedDate,
-            mealSlot: activeSlot,
-            multiplier,
-            oilAdjustment: 0,
-          }),
+          body: JSON.stringify(
+            isExtraLocal
+              ? {
+                  userKey: selectedMember.memberKey,
+                  customName: food.nameEn,
+                  servingUnit: food.servingUnit,
+                  servingUnitMl: food.servingUnitMl,
+                  baseCalories: food.calories,
+                  baseProteinG: food.proteinG,
+                  baseCarbsG: food.carbsG,
+                  baseFatG: food.fatG,
+                  multiplier,
+                  oilAdjustment: 0,
+                  loggedDate,
+                  mealSlot: activeSlot,
+                }
+              : {
+                  userKey: selectedMember.memberKey,
+                  foodId: food.id,
+                  loggedDate,
+                  mealSlot: activeSlot,
+                  multiplier,
+                  oilAdjustment: 0,
+                }
+          ),
         });
         if (res.ok) {
           await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
