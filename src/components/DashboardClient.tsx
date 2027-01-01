@@ -1547,6 +1547,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     <div className="text-right">
                       <div className="text-[10px] font-semibold text-[#6e5a52]">Yesterday</div>
                       {hasYesterday ? (
+                        <div className="flex items-center">
                         <div className="mr-2 flex shrink-0 items-center">
                           <ThirtyDayClock
                             size={42}
@@ -1575,6 +1576,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         >
                           {yStat.eaten} kcal · {isOver ? `Over +${yStat.diff}` : "Balanced"}
                         </span>
+                        </div>
                       ) : (
                         <span className="inline-block rounded-lg bg-[#fbf5ec] px-2 py-0.5 text-xs font-semibold text-[#6e5a52]">
                           No log
