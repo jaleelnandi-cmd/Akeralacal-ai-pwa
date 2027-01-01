@@ -1,20 +1,32 @@
-import type { MetadataRoute } from "next";
+﻿import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kerala Cal AI",
-    short_name: "Kerala Cal",
-    description: "Food is a habit, not a 'have it'. Kerala family meal & calorie tracker PWA.",
+    name: "NutriTrack",
+    short_name: "NutriTrack",
+    description: "NutriTrack - ഭക്ഷണ ട്രാക്കിംഗ് ആപ്പ് (മെഡിക്കൽ ഉപദേശമല്ല)",
     start_url: "/",
     display: "standalone",
-    theme_color: "#5b1721",
     background_color: "#f7efe4",
+    theme_color: "#1e3a8a",
     icons: [
       {
-        src: "/icons/kerala-cal-icon.svg",
+        src: "/nutritrack-logo.svg",
         sizes: "any",
         type: "image/svg+xml",
         purpose: "any",
+      },
+      {
+        src: "/nutritrack-logo.svg",
+        sizes: "192x192",
+        type: "image/svg+xml",
+        purpose: "maskable",
+      },
+      {
+        src: "/nutritrack-logo.svg",
+        sizes: "512x512",
+        type: "image/svg+xml",
+        purpose: "maskable",
       },
     ],
   };
