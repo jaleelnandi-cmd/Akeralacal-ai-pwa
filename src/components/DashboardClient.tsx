@@ -1106,217 +1106,178 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         {/* GUEST VIEW: Calculators + 3x3 Food Grid */}
         {!authenticated ? (
           <>
-            <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
-                <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
-                <div className="grid grid-cols-12 items-end gap-1.5">
-                  <div className="col-span-5">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Gender
-                    </label>
-                    <select
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value as "male" | "female")}
-                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                    >
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                    </select>
-                  </div>
-                  <div className="col-span-4">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Height
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="120"
-                        max="220"
-                        value={heightCm}
-                        onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                        className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] pl-3 pr-8 text-sm font-bold sm:h-10"
-                      />
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
-                        cm
-                      </span>
-                    </div>
-                  </div>
-                  <div className="col-span-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCheckedHeight(heightCm);
-                        setCheckedGender(gender);
-                      }}
-                      className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white shadow-sm sm:h-10"
-                    >
-                      Check
-                    </button>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 text-center">
-                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1">
-                    <div className="text-[10px] font-semibold text-amber-800">Under</div>
-                    <div className="text-xs font-black text-amber-950">
-                      &lt; {idealWeight.under} kg
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1">
-                    <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
-                    <div className="text-xs font-black text-emerald-950">
-                      {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
-                    </div>
-                  </div>
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1">
-                    <div className="text-[10px] font-semibold text-rose-800">Over</div>
-                    <div className="text-xs font-black text-rose-950">
-                      &gt; {idealWeight.over} kg
-                    </div>
-                  </div>
-                </div>
-              </div>
+                    {/* Unified All-in-One Health, Calorie & Nutrition Calculator */}
+        <section className="space-y-2.5 rounded-2xl border border-[#e2ceb5] bg-white p-3 shadow-xs sm:p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-black text-[#1e3a8a]">
+              Health, Calorie &amp; Nutrition Calculator
+            </h2>
+            <span className="text-[11px] font-semibold text-[#6e5a52]">
+              ഒരു തവണ വിവരങ്ങൾ നൽകിയാൽ 3 റിസൾട്ടും താഴെ കാണാം
+            </span>
+          </div>
 
-              <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
-                <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
-                <div className="grid grid-cols-12 items-end gap-1.5">
-                  <div className="col-span-3">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Age
-                    </label>
-                    <input
-                      type="number"
-                      min="10"
-                      max="100"
-                      value={age}
-                      onChange={(e) => setAge(Number(e.target.value) || 25)}
-                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                    />
-                  </div>
-                  <div className="col-span-4">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Weight
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="20"
-                        max="200"
-                        value={weightKg}
-                        onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                        className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] pl-3 pr-7 text-sm font-bold sm:h-10"
-                      />
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
-                        kg
-                      </span>
-                    </div>
-                  </div>
-                  <div className="col-span-5">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Gender
-                    </label>
-                    <select
-                      value={gender}
-                      onChange={(e) => setGender(e.target.value as "male" | "female")}
-                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                    >
-                      <option value="male">Male</option>
-                      <option value="female">Female</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid grid-cols-12 items-end gap-1.5">
-                  <div className="col-span-9">
-                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                      Work / Activity Level
-                    </label>
-                    <select
-                      value={activity}
-                      onChange={(e) => setActivity(e.target.value)}
-                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                    >
-                      {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
-                        <option key={key} value={key}>
-                          {info.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="col-span-3">
-                    <button
-                      type="button"
-                      onClick={() => setShowCalorieResult(true)}
-                      className="h-11 w-full rounded-xl bg-[#1e3a8a] text-sm font-extrabold text-white shadow-sm sm:h-10"
-                    >
-                      Set
-                    </button>
-                  </div>
-                </div>
-                {showCalorieResult && (
-                  <div className="grid grid-cols-3 gap-1.5 text-center">
-                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1">
-                      <div className="text-[10px] font-semibold text-amber-800">Under</div>
-                      <div className="text-xs font-black text-amber-950">
-                        &lt; {tdeeResult.under}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1">
-                      <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
-                      <div className="text-xs font-black text-emerald-950">
-                        {tdeeResult.normal}
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1">
-                      <div className="text-[10px] font-semibold text-rose-800">Over</div>
-                      <div className="text-xs font-black text-rose-950">
-                        &gt; {tdeeResult.over}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            
-          {/* Personalized Daily Nutrition & Water Guide */}
+          {/* Single Input Row */}
+          <div className="grid grid-cols-12 items-end gap-2 rounded-xl border border-[#e2ceb5] bg-[#fbf5ec] p-2.5">
+            <div className="col-span-3 sm:col-span-2">
+              <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">Age</label>
+              <input
+                type="number"
+                min="10"
+                max="100"
+                value={age}
+                onChange={(e) => setAge(Number(e.target.value) || 25)}
+                className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
+              />
+            </div>
+            <div className="col-span-4 sm:col-span-2">
+              <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">Gender</label>
+              <select
+                value={gender}
+                onChange={(e) => setGender(e.target.value as "male" | "female")}
+                className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
+              >
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+            <div className="col-span-5 sm:col-span-2">
+              <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">Height (cm)</label>
+              <input
+                type="number"
+                min="100"
+                max="230"
+                value={heightCm}
+                onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
+              />
+            </div>
+            <div className="col-span-5 sm:col-span-2">
+              <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">Weight (kg)</label>
+              <input
+                type="number"
+                min="20"
+                max="200"
+                value={weightKg}
+                onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
+              />
+            </div>
+            <div className="col-span-7 sm:col-span-4">
+              <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                Work / Activity Level
+              </label>
+              <select
+                value={activityLevel}
+                onChange={(e) => setActivityLevel(e.target.value)}
+                className="h-10 w-full rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold"
+              >
+                <option value="sedentary">Sedentary / Desk Work</option>
+                <option value="light">Light Exercise / Walking</option>
+                <option value="moderate">Moderate / Field Work</option>
+                <option value="active">Heavy Work / Gym</option>
+              </select>
+            </div>
+          </div>
+
+          {/* 3 Color-Coded Result Rows */}
           {(() => {
-            const w = Number(weightKg) || 68;
-            const estCal = Math.round(w * 30);
-            const nut = calcDailyNutrition(w, estCal);
+            const hM = Math.max(1, (Number(heightCm) || 165) / 100);
+            const minIdeal = Math.round(18.5 * hM * hM);
+            const maxIdeal = Math.round(24.9 * hM * hM);
+            const w = Number(weightKg) || 60;
+            const a = Number(age) || 30;
+            const bmr =
+              gender === "male"
+                ? 10 * w + 6.25 * (Number(heightCm) || 165) - 5 * a + 5
+                : 10 * w + 6.25 * (Number(heightCm) || 165) - 5 * a - 161;
+            const multMap: Record<string, number> = {
+              sedentary: 1.2,
+              light: 1.375,
+              moderate: 1.55,
+              active: 1.725,
+            };
+            const normalCal = Math.max(1200, Math.round(bmr * (multMap[activityLevel] || 1.55)));
+            const underCal = Math.round(normalCal * 0.85);
+            const overCal = Math.round(normalCal * 1.15);
+            const nut = calcDailyNutrition(w, normalCal);
+
             return (
-              <div className="rounded-xl border border-[#e2ceb5] bg-[#fbf5ec] p-2.5 text-left sm:p-3">
-                <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-xs font-black text-[#1e3a8a]">
-                    Daily Nutrition &amp; Water Guide
-                  </span>
-                  <span className="text-[10px] font-bold text-[#6e5a52]">
-                    Based on {w} kg
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-1.5 text-[11px] sm:grid-cols-4">
-                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
-                    <div className="text-[10px] font-bold text-[#661c27]">Protein (പ്രോട്ടീൻ)</div>
-                    <div className="font-black text-[#2a1b17]">~{nut.proteinG} g / day</div>
+              <div className="space-y-2">
+                {/* Row 1: White Theme - Height / Weight */}
+                <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5">
+                  <div className="mb-1.5 text-[11px] font-black text-[#2a1b17]">
+                    1. Ideal Weight Range ({Number(heightCm) || 165} cm)
                   </div>
-                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
-                    <div className="text-[10px] font-bold text-[#1e3a8a]">Fat (ഫാറ്റ്)</div>
-                    <div className="font-black text-[#2a1b17]">~{nut.fatG} g / day</div>
-                  </div>
-                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
-                    <div className="text-[10px] font-bold text-[#1e3a8a]">Water (വെള്ളം)</div>
-                    <div className="font-black text-[#2a1b17]">
-                      {nut.waterLiters} L ({nut.waterGlasses} gl)
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/70 py-1.5">
+                      <div className="text-[10px] font-bold text-amber-800">Under</div>
+                      <div className="font-black">&lt; {minIdeal} kg</div>
+                    </div>
+                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 py-1.5">
+                      <div className="text-[10px] font-bold text-emerald-800">Normal</div>
+                      <div className="font-black text-emerald-900">
+                        {minIdeal}–{maxIdeal} kg
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-rose-200 bg-rose-50/70 py-1.5">
+                      <div className="text-[10px] font-bold text-rose-800">Over</div>
+                      <div className="font-black">&gt; {maxIdeal} kg</div>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-[#e2ceb5] bg-white px-2.5 py-1.5">
-                    <div className="text-[10px] font-bold text-emerald-800">Vitamins &amp; Fiber</div>
-                    <div className="text-[10px] font-bold text-[#2a1b17]">
-                      25–30g Fiber · C, D, B12, Fe
+                </div>
+
+                {/* Row 2: Light Blue Theme - Daily Calorie Check */}
+                <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-2.5">
+                  <div className="mb-1.5 text-[11px] font-black text-[#1e3a8a]">
+                    2. Daily Calorie Target (kcal / day)
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/80 py-1.5">
+                      <div className="text-[10px] font-bold text-amber-800">Under</div>
+                      <div className="font-black">&lt; {underCal}</div>
+                    </div>
+                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 py-1.5">
+                      <div className="text-[10px] font-bold text-emerald-800">Normal</div>
+                      <div className="font-black text-emerald-900">{normalCal}</div>
+                    </div>
+                    <div className="rounded-lg border border-rose-200 bg-rose-50/80 py-1.5">
+                      <div className="text-[10px] font-bold text-rose-800">Over</div>
+                      <div className="font-black">&gt; {overCal}</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Row 3: Light Green Theme - Daily Nutrition & Water Guide */}
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5">
+                  <div className="mb-1.5 text-[11px] font-black text-emerald-900">
+                    3. Daily Nutrition &amp; Water Guide ({w} kg)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
+                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1.5 px-2">
+                      <div className="text-[10px] font-bold text-[#661c27]">Protein</div>
+                      <div className="font-black">~{nut.proteinG} g/day</div>
+                    </div>
+                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1.5 px-2">
+                      <div className="text-[10px] font-bold text-[#1e3a8a]">Fat</div>
+                      <div className="font-black">~{nut.fatG} g/day</div>
+                    </div>
+                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1.5 px-2">
+                      <div className="text-[10px] font-bold text-[#1e3a8a]">Water</div>
+                      <div className="font-black">
+                        {nut.waterLiters} L ({nut.waterGlasses} gl)
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1.5 px-2">
+                      <div className="text-[10px] font-bold text-emerald-800">Vitamins &amp; Fiber</div>
+                      <div className="text-[10px] font-bold">25–30g · C, D, B12, Fe</div>
                     </div>
                   </div>
                 </div>
               </div>
             );
           })()}
-
-          </section>
+        </section>
 
             <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
               <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
