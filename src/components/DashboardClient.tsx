@@ -159,6 +159,36 @@ const WORKOUT_ACTIVITIES: { id: string; label: string; unit: "min" | "reps"; kca
   { id: "sports", label: "Football / Badminton", unit: "min", kcalPerUnit: 8 },
 ];
 
+
+function buildFeastPlanReply(query: string, dailyTarget: number, eatenToday: number): string[] {
+  const lower = query.toLowerCase();
+  const controlTarget = Math.max(1200, dailyTarget - 350);
+  const recoveryTarget = Math.max(1200, dailyTarget - 400);
+  const isAlreadyOver =
+    eatenToday > dailyTarget ||
+    lower.includes("over") ||
+    lower.includes("ഓവർ") ||
+    lower.includes("കൂടി") ||
+    lower.includes("കഴിച്ചു") ||
+    lower.includes("ഇന്നലെ");
+
+  if (isAlreadyOver) {
+    return [
+      `📌 ഇന്ന്/ഇന്നലെ ഭക്ഷണം ഓവർ ആയതിനാൽ, അടുത്ത 2 ദിവസം ${recoveryTarget} kcal-ൽ നിർത്തി ബാലൻസ് ചെയ്യാം:`,
+      `• ദിവസം 1 (Recovery Day): രാവിലെ ചായ/കാപ്പി (പഞ്ചസാര കുറച്ച്) + 2 ഇഡ്ഡലി അല്ലെങ്കിൽ പുഴുങ്ങിയ മുട്ട. ഉച്ചയ്ക്ക് 1 കപ്പ് ചോറ് + മീൻകറി/പച്ചക്കറി. രാത്രി കഞ്ഞി, ഓട്സ് അല്ലെങ്കിൽ ഫ്രൂട്ട്സ് മാത്രം.`,
+      `• ദിവസം 2 (Normal Control): വറുത്തവയും മധുരവും ഒഴിവാക്കി ധാരാളം വെള്ളം (8–10 ഗ്ലാസ്) കുടിക്കുക.`,
+      `• വ്യായാമം: 30–40 മിനിറ്റ് വേഗത്തിലുള്ള നടത്തം (Walking) കൂടി ചേർത്താൽ എക്സ്ട്രാ കലോറി വേഗം ബാലൻസ് ആകും.`,
+    ];
+  }
+
+  return [
+    `🎉 3-ദിവസത്തെ Function / Feast Balance Plan (Target: ${dailyTarget} kcal):`,
+    `• ഇന്ന് (Pre-Function Control - ${controlTarget} kcal): അരിഭക്ഷണവും പഞ്ചസാരയും കുറയ്ക്കുക. പ്രഭാതത്തിന് 2 ഇഡ്ഡലി/മുട്ട, ഉച്ചയ്ക്ക് കുറഞ്ഞ ചോറ് + കൂടുതൽ പച്ചക്കറി, രാത്രി ലഘുവായ ഭക്ഷണം.`,
+    `• നാളെ (Function Day): പോകുന്നതിന് മുൻപ് 1 ഗ്ലാസ് വെള്ളം കുടിക്കുക. ഫങ്ഷനിൽ സാലഡും കറികളും ആദ്യം എടുക്കുക; പൊറോട്ട, ബിരിയാണി, പായസം എന്നിവ ചെറിയ അളവിൽ ആസ്വദിക്കുക.`,
+    `• മറ്റന്നാൾ (Recovery Day - ${recoveryTarget} kcal): ഫുൾ ലൈറ്റ് ഫുഡ് (വെള്ളം 8–10 ഗ്ലാസ് + കഞ്ഞി/ഫ്രൂട്ട്സ്) + 30 മിനിറ്റ് നടത്തം.`,
+  ];
+}
+
 function guessCalories(name: string): number | null {
   const lower = name.trim().toLowerCase();
   if (lower.length < 3) return null;
@@ -260,6 +290,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [showWorkoutPanel, setShowWorkoutPanel] = useState<boolean>(false);
   const [selectedWorkoutId, setSelectedWorkoutId] = useState<string>("walking");
   const [workoutAmount, setWorkoutAmount] = useState<string>("30");
+  const [showFeastPlanner, setShowFeastPlanner] = useState<boolean>(false);
+  const [feastQuestion, setFeastQuestion] = useState<string>("");
+  const [feastReply, setFeastReply] = useState<string[]>([]);
+  const [listeningFeast, setListeningFeast] = useState<boolean>(false);
 
   const activeMemberKey = selectedMember?.memberKey ?? "guest";
 
@@ -521,6 +555,47 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     };
     recognition.onend = () => setListeningVoice(false);
     recognition.onerror = () => setListeningVoice(false);
+    recognition.start();
+  }
+
+  
+  function handleFeastVoice(lang: "ml-IN" | "en-IN") {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        onend: () => void;
+        onerror: () => void;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        onend: () => void;
+        onerror: () => void;
+        start: () => void;
+      };
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) {
+      alert("Voice input is not supported in this browser. Please use Chrome.");
+      return;
+    }
+    const recognition = new Rec();
+    recognition.lang = lang;
+    recognition.interimResults = false;
+    setListeningFeast(true);
+    recognition.onresult = (event) => {
+      const text = event.results[0]?.[0]?.transcript || "";
+      if (text) {
+        setFeastQuestion(text);
+        setFeastReply(buildFeastPlanReply(text, goals.calorieTarget, totals.calories));
+      }
+    };
+    recognition.onend = () => setListeningFeast(false);
+    recognition.onerror = () => setListeningFeast(false);
     recognition.start();
   }
 
@@ -1403,6 +1478,106 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                             </button>
                           </div>
                         </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Compact Function / Feast Balance Planner */}
+            <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#1e3a8a]">
+                  🎉 Function / Feast Planner
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowFeastPlanner((v) => !v)}
+                  className="rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 py-1 text-[11px] font-bold text-[#2a1b17]"
+                >
+                  {showFeastPlanner ? "Close" : "Ask Plan"}
+                </button>
+              </div>
+
+              {showFeastPlanner && (
+                <div className="space-y-2 border-t border-[#f2e6d6] pt-2">
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={feastQuestion}
+                      onChange={(e) => setFeastQuestion(e.target.value)}
+                      placeholder="നാളെ ഫങ്ഷൻ ഉണ്ട് / ഇന്ന് ഓവർ ആയി..."
+                      className="h-9 flex-1 rounded-lg border border-[#d6c2a8] px-2 text-[11px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleFeastVoice("ml-IN")}
+                      className={`h-9 rounded-lg border px-2 text-[11px] font-bold ${
+                        listeningFeast
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-[#d6c2a8] bg-[#fbf5ec]"
+                      }`}
+                      title="Ask in Malayalam"
+                    >
+                      🎤ML
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleFeastVoice("en-IN")}
+                      className={`h-9 rounded-lg border px-2 text-[11px] font-bold ${
+                        listeningFeast
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-[#d6c2a8] bg-[#fbf5ec]"
+                      }`}
+                      title="Ask in English"
+                    >
+                      🎤EN
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFeastReply(
+                          buildFeastPlanReply("നാളെ ഫങ്ഷൻ ഉണ്ട്", goals.calorieTarget, totals.calories)
+                        )
+                      }
+                      className="rounded-md bg-[#1e3a8a] px-2.5 py-1 text-[10px] font-bold text-white"
+                    >
+                      നാളെ ഫങ്ഷൻ (3-Day Plan)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFeastReply(
+                          buildFeastPlanReply("ഇന്ന് ഭക്ഷണം ഓവർ ആയി", goals.calorieTarget, totals.calories)
+                        )
+                      }
+                      className="rounded-md bg-[#661c27] px-2.5 py-1 text-[10px] font-bold text-white"
+                    >
+                      ഇന്ന് ഓവർ ആയി (Recovery)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setFeastReply(
+                          buildFeastPlanReply(feastQuestion || "function", goals.calorieTarget, totals.calories)
+                        )
+                      }
+                      className="rounded-md border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 py-1 text-[10px] font-bold text-[#2a1b17]"
+                    >
+                      Get Reply
+                    </button>
+                  </div>
+
+                  {feastReply.length > 0 && (
+                    <div className="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-[11px] leading-relaxed text-[#2a1b17]">
+                      {feastReply.map((line, i) => (
+                        <p key={i} className={i === 0 ? "font-bold text-emerald-950" : ""}>
+                          {line}
+                        </p>
                       ))}
                     </div>
                   )}
