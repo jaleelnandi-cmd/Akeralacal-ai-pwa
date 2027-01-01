@@ -2285,7 +2285,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 onClick={() => setShowWeightReminder(false)}
                 className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-3 py-1.5 text-xs font-bold text-[#2a1b17]"
               >
-                Later
+                Skip / Later
               </button>
               <button
                 type="button"
