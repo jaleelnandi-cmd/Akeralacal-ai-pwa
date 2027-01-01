@@ -107,6 +107,49 @@ const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = 
   very_active: { label: "Heavy Labor / Athlete", factor: 1.9 },
 };
 
+
+const QUICK_CALORIE_LIST: { keywords: string[]; kcal: number }[] = [
+  { keywords: ["lime juice", "lemon juice", "naranga vellam", "fresh lime"], kcal: 90 },
+  { keywords: ["egg puff", "egg puffs", "mutta puffs", "puffs"], kcal: 260 },
+  { keywords: ["chicken puff", "chicken puffs"], kcal: 290 },
+  { keywords: ["veg puff", "veg puffs"], kcal: 230 },
+  { keywords: ["porotta", "parotta", "malabar porotta"], kcal: 280 },
+  { keywords: ["dosa", "masala dosa"], kcal: 150 },
+  { keywords: ["idli", "iddli"], kcal: 50 },
+  { keywords: ["appam", "palappam"], kcal: 110 },
+  { keywords: ["puttu"], kcal: 180 },
+  { keywords: ["chapati", "chappathi", "roti"], kcal: 100 },
+  { keywords: ["pazham pori", "banana fry", "ethakkappam"], kcal: 160 },
+  { keywords: ["uzhunnu vada", "vada", "parippu vada"], kcal: 140 },
+  { keywords: ["tea", "chaya", "milk tea"], kcal: 80 },
+  { keywords: ["coffee", "kappi"], kcal: 90 },
+  { keywords: ["black tea", "kattan chaya", "sulaimani"], kcal: 20 },
+  { keywords: ["biryani", "biriyani", "chicken biryani"], kcal: 480 },
+  { keywords: ["beef biryani", "mutton biryani"], kcal: 550 },
+  { keywords: ["meals", "oonu", "sadya", "rice"], kcal: 380 },
+  { keywords: ["shawarma"], kcal: 350 },
+  { keywords: ["burger"], kcal: 320 },
+  { keywords: ["ice cream"], kcal: 210 },
+  { keywords: ["cool drink", "pepsi", "coke", "sprite", "soda", "juice"], kcal: 140 },
+  { keywords: ["cake", "pastry"], kcal: 250 },
+  { keywords: ["samosa"], kcal: 180 },
+  { keywords: ["cutlet"], kcal: 150 },
+  { keywords: ["egg", "boiled egg", "mutta"], kcal: 75 },
+  { keywords: ["omelette", "omlette"], kcal: 120 },
+  { keywords: ["banana", "pazham"], kcal: 100 },
+];
+
+function guessCalories(name: string): number | null {
+  const lower = name.trim().toLowerCase();
+  if (lower.length < 3) return null;
+  for (const item of QUICK_CALORIE_LIST) {
+    if (item.keywords.some((k) => lower.includes(k))) {
+      return item.kcal;
+    }
+  }
+  return null;
+}
+
 function todayIso(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -168,6 +211,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [selectedFoodId, setSelectedFoodId] = useState<number>(0);
   const [customFoodName, setCustomFoodName] = useState("");
   const [customFoodCalories, setCustomFoodCalories] = useState("");
+  const [customBaseKcal, setCustomBaseKcal] = useState<number>(0);
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
 
@@ -408,7 +452,14 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     setListeningVoice(true);
     recognition.onresult = (event) => {
       const text = event.results[0]?.[0]?.transcript || "";
-      if (text) setCustomFoodName(text);
+      if (text) {
+        setCustomFoodName(text);
+        const guessed = guessCalories(text);
+        if (guessed !== null) {
+          setCustomBaseKcal(guessed);
+          setCustomFoodCalories(String(guessed));
+        }
+      }
     };
     recognition.onend = () => setListeningVoice(false);
     recognition.onerror = () => setListeningVoice(false);
@@ -1296,7 +1347,15 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     <input
                       type="text"
                       value={customFoodName}
-                      onChange={(e) => setCustomFoodName(e.target.value)}
+                      onChange={(e) => {
+                      const val = e.target.value;
+                      setCustomFoodName(val);
+                      const guessed = guessCalories(val);
+                      if (guessed !== null) {
+                        setCustomBaseKcal(guessed);
+                        setCustomFoodCalories(String(guessed));
+                      }
+                    }}
                       placeholder="Or type food name (e.g. Lime Juice)"
                       className="col-span-7 h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs"
                     />
