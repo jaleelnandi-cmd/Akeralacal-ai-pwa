@@ -189,6 +189,55 @@ function buildFeastPlanReply(query: string, dailyTarget: number, eatenToday: num
   ];
 }
 
+
+function getFoodSlotGroup(food: FoodItem): "breakfast" | "lunch" | "dinner" | "snacks" | "other" {
+  const text = `${food.nameEn} ${food.nameMl} ${food.category}`.toLowerCase();
+  if (
+    /tea|chaya|coffee|kappi|juice|lime|soda|drink|shake|puff|puffs|samosa|vada|pazham pori|cutlet|cake|ice cream|snack|biscuit|bakery|banana fry/.test(
+      text
+    )
+  ) {
+    return "snacks";
+  }
+  if (
+    /biryani|biriyani|oonu|meals|sadya|matta rice|rice|fish curry|beef|chicken curry|avial|thoran|sambar|parippu|puliyinchi|pachadi/.test(
+      text
+    )
+  ) {
+    return "lunch";
+  }
+  if (/chapati|chappathi|porotta|parotta|kanji|oats|roti|dosa|appam/.test(text)) {
+    return "dinner";
+  }
+  if (/idli|iddli|dosa|appam|puttu|upma|idiyappam|pathiri|poori|bread|egg|omelette/.test(text)) {
+    return "breakfast";
+  }
+  return "other";
+}
+
+function getSlotPriorityFoods(
+  allFoods: FoodItem[],
+  slot: "breakfast" | "lunch" | "dinner" | "snacks"
+): { recommended: FoodItem[]; others: FoodItem[] } {
+  const recommended: FoodItem[] = [];
+  const others: FoodItem[] = [];
+  for (const f of allFoods) {
+    const grp = getFoodSlotGroup(f);
+    const name = `${f.nameEn} ${f.category}`.toLowerCase();
+    const isMatch =
+      grp === slot ||
+      (slot === "breakfast" && /idli|dosa|appam|puttu|idiyappam|upma|pathiri|egg|omelette/.test(name)) ||
+      (slot === "dinner" && /chapati|porotta|dosa|appam|kanji|oats|pathiri|idiyappam/.test(name)) ||
+      (slot === "lunch" && /rice|oonu|meals|biryani|sadya|fish|chicken|beef|sambar|avial|thoran/.test(name));
+    if (isMatch) {
+      recommended.push(f);
+    } else {
+      others.push(f);
+    }
+  }
+  return { recommended, others };
+}
+
 function guessCalories(name: string): number | null {
   const lower = name.trim().toLowerCase();
   if (lower.length < 3) return null;
@@ -1638,7 +1687,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         className="flex items-center justify-between py-1.5 text-xs"
                       >
                         <span className="font-bold">
-                          {getLogDisplayName(log)}
+                          {getLogDisplayName(log)}{log.servingUnit ? ` · ${log.servingUnit}` : ""}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-[#661c27]">
@@ -1672,11 +1721,32 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       onChange={(e) => setSelectedFoodId(Number(e.target.value))}
                       className="col-span-9 h-10 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-xs font-bold"
                     >
-                      {foods.map((f) => (
-                        <option key={f.id} value={f.id}>
-                          {f.nameEn} ({f.calories} kcal)
-                        </option>
-                      ))}
+                      {(() => {
+                        const { recommended, others } = getSlotPriorityFoods(foods, activeSlot);
+                        const slotLabel = MEAL_SLOTS.find((ms) => ms.id === activeSlot)?.label || activeSlot;
+                        return (
+                          <>
+                            {recommended.length > 0 && (
+                              <optgroup label={`★ Recommended for ${slotLabel}`}>
+                                {recommended.map((f) => (
+                                  <option key={f.id} value={f.id}>
+                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                  </option>
+                                ))}
+                              </optgroup>
+                            )}
+                            {others.length > 0 && (
+                              <optgroup label="Other Foods">
+                                {others.map((f) => (
+                                  <option key={f.id} value={f.id}>
+                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                  </option>
+                                ))}
+                              </optgroup>
+                            )}
+                          </>
+                        );
+                      })()}
                     </select>
                     <input
                       type="number"
