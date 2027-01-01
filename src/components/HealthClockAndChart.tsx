@@ -179,99 +179,129 @@ export function ThreeColorWeightChart({
   idealMin: number;
   idealMax: number;
 }) {
-  const minScale = Math.max(25, idealMin - 18);
+  const minScale = Math.max(20, idealMin - 18);
   const maxScale = idealMax + 22;
   const clamped = Math.min(maxScale, Math.max(minScale, weightKg));
-  const pct = ((clamped - minScale) / Math.max(1, maxScale - minScale)) * 100;
+
+  // Angle from -90 deg (left, minScale) to +90 deg (right, maxScale)
+  const valToAngle = (val: number) => {
+    const ratio = (val - minScale) / Math.max(1, maxScale - minScale);
+    return -90 + ratio * 180;
+  };
+
+  const cx = 130;
+  const cy = 112;
+  const r = 82;
+
+  const toXY = (radius: number, degFromTop: number) => {
+    const rad = ((degFromTop - 90) * Math.PI) / 180;
+    return {
+      x: cx + radius * Math.cos(rad),
+      y: cy + radius * Math.sin(rad),
+    };
+  };
+
+  const arcPath = (startVal: number, endVal: number) => {
+    const a1 = valToAngle(startVal);
+    const a2 = valToAngle(endVal);
+    const p1 = toXY(r, a1);
+    const p2 = toXY(r, a2);
+    const largeArc = a2 - a1 > 180 ? 1 : 0;
+    return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  };
+
+  const needleAngle = valToAngle(clamped);
+  const needleTip = toXY(r - 6, needleAngle);
+  const labelPosMin = toXY(r + 18, valToAngle(idealMin));
+  const labelPosMax = toXY(r + 18, valToAngle(idealMax));
+  const labelStart = toXY(r + 16, -86);
+  const labelEnd = toXY(r + 16, 86);
 
   const isUnder = weightKg < idealMin;
   const isOver = weightKg > idealMax;
   const zone = isUnder
-    ? { label: "Under", dotColor: "#d97706", topPct: 76, badge: "bg-amber-100 border-amber-300 text-amber-900" }
+    ? { label: "Under", badge: "bg-amber-100 border-amber-300 text-amber-900" }
     : isOver
-      ? { label: "Over", dotColor: "#dc2626", topPct: 24, badge: "bg-rose-100 border-rose-300 text-rose-900" }
-      : { label: "Normal", dotColor: "#059669", topPct: 50, badge: "bg-emerald-100 border-emerald-300 text-emerald-900" };
-
-  // Place badge to the left if dot is too far right
-  const badgeOnLeft = pct > 68;
+      ? { label: "Over", badge: "bg-rose-100 border-rose-300 text-rose-900" }
+      : { label: "Normal", badge: "bg-emerald-100 border-emerald-300 text-emerald-900" };
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-xl border border-[#e2ceb5] bg-white p-2.5">
-      <div className="mb-1.5 flex items-center justify-between text-xs">
-        <span className="font-black text-[#1e3a8a]">Weight Zone Chart</span>
+    <div className="flex h-full flex-col items-center justify-between rounded-xl border border-[#e2ceb5] bg-white p-2.5">
+      <div className="mb-1 flex w-full items-center justify-between text-xs">
+        <span className="font-black text-[#1e3a8a]">Weight Meter</span>
         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${zone.badge}`}>
           {zone.label}
         </span>
       </div>
 
-      <div className="relative h-28 w-full overflow-hidden rounded-lg border border-[#e2ceb5] bg-[#faf7f2] shadow-inner">
-        <svg viewBox="0 0 360 120" preserveAspectRatio="none" className="h-full w-full">
-          <defs>
-            {/* Soft Glossy Gradients: Dark to Light */}
-            <linearGradient id="ntGradOver" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#ef4444" />
-              <stop offset="60%" stopColor="#f87171" />
-              <stop offset="100%" stopColor="#fecaca" />
-            </linearGradient>
-            <linearGradient id="ntGradNormal" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#059669" />
-              <stop offset="60%" stopColor="#34d399" />
-              <stop offset="100%" stopColor="#a7f3d0" />
-            </linearGradient>
-            <linearGradient id="ntGradUnder" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#d97706" />
-              <stop offset="60%" stopColor="#fbbf24" />
-              <stop offset="100%" stopColor="#fef08a" />
-            </linearGradient>
-          </defs>
+      <svg viewBox="0 0 260 132" className="w-full max-w-[260px]">
+        {/* Yellow: Under (Left) */}
+        <path
+          d={arcPath(minScale, idealMin)}
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth="22"
+          strokeLinecap="butt"
+        />
+        {/* Green: Normal (Center) */}
+        <path
+          d={arcPath(idealMin, idealMax)}
+          fill="none"
+          stroke="#10b981"
+          strokeWidth="22"
+          strokeLinecap="butt"
+        />
+        {/* Red: Over (Right) */}
+        <path
+          d={arcPath(idealMax, maxScale)}
+          fill="none"
+          stroke="#ef4444"
+          strokeWidth="22"
+          strokeLinecap="butt"
+        />
 
-          {/* Top Zone: Over (Red glossy wave) */}
-          <path
-            d="M0,0 L360,0 L360,40 C300,32 240,48 180,38 C120,28 60,46 0,36 Z"
-            fill="url(#ntGradOver)"
-          />
-          {/* Middle Zone: Normal (Green glossy wave) */}
-          <path
-            d="M0,36 C60,46 120,28 180,38 C240,48 300,32 360,40 L360,82 C300,74 240,88 180,78 C120,68 60,86 0,76 Z"
-            fill="url(#ntGradNormal)"
-          />
-          {/* Bottom Zone: Under (Yellow glossy wave) */}
-          <path
-            d="M0,76 C60,86 120,68 180,78 C240,88 300,74 360,82 L360,120 L0,120 Z"
-            fill="url(#ntGradUnder)"
-          />
-        </svg>
+        {/* Tick labels in kg */}
+        <text x={labelStart.x} y={labelStart.y + 4} textAnchor="middle" className="fill-[#6e5a52] text-[9px] font-bold">
+          {minScale}
+        </text>
+        <text x={labelPosMin.x} y={labelPosMin.y + 2} textAnchor="middle" className="fill-[#2a1b17] text-[10px] font-black">
+          {idealMin} kg
+        </text>
+        <text x={labelPosMax.x} y={labelPosMax.y + 2} textAnchor="middle" className="fill-[#2a1b17] text-[10px] font-black">
+          {idealMax} kg
+        </text>
+        <text x={labelEnd.x} y={labelEnd.y + 4} textAnchor="middle" className="fill-[#6e5a52] text-[9px] font-bold">
+          {maxScale}
+        </text>
 
-        {/* Clean Glowing Dot + Bold Weight Badge right beside it (NO vertical stick) */}
-        <div
-          className="absolute flex items-center gap-1.5"
-          style={{
-            left: `${Math.min(92, Math.max(8, pct))}%`,
-            top: `${zone.topPct}%`,
-            transform: "translate(-50%, -50%)",
-          }}
+        {/* Needle */}
+        <line
+          x1={cx}
+          y1={cy}
+          x2={needleTip.x}
+          y2={needleTip.y}
+          stroke="#1e3a8a"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <circle cx={cx} cy={cy} r="6" fill="#1e3a8a" />
+        <circle cx={cx} cy={cy} r="2.5" fill="#ffffff" />
+
+        {/* Current Weight Display below pivot */}
+        <text
+          x={cx}
+          y={cy + 16}
+          textAnchor="middle"
+          className="fill-[#1e3a8a] text-[13px] font-black"
         >
-          {badgeOnLeft && (
-            <span className="whitespace-nowrap rounded-md bg-[#1e3a8a] px-2 py-0.5 text-[11px] font-black text-white shadow-md">
-              {weightKg} kg
-            </span>
-          )}
-          <div
-            className="h-4 w-4 shrink-0 rounded-full border-2 border-white shadow-lg ring-2 ring-[#1e3a8a]/30"
-            style={{ backgroundColor: "#1e3a8a" }}
-          />
-          {!badgeOnLeft && (
-            <span className="whitespace-nowrap rounded-md bg-[#1e3a8a] px-2 py-0.5 text-[11px] font-black text-white shadow-md">
-              {weightKg} kg
-            </span>
-          )}
-        </div>
-      </div>
+          {weightKg} kg
+        </text>
+      </svg>
 
-      <div className="mt-1.5 flex justify-between text-[9.5px] font-bold">
-        <span className="text-amber-700">● Under (&lt;{idealMin} kg)</span>
-        <span className="text-emerald-700">● Normal ({idealMin}–{idealMax} kg)</span>
-        <span className="text-rose-700">● Over (&gt;{idealMax} kg)</span>
+      <div className="mt-0.5 flex w-full justify-between text-[9.5px] font-bold">
+        <span className="text-amber-700">● Under (&lt;{idealMin})</span>
+        <span className="text-emerald-700">● Normal ({idealMin}–{idealMax})</span>
+        <span className="text-rose-700">● Over (&gt;{idealMax})</span>
       </div>
     </div>
   );
