@@ -306,3 +306,157 @@ export function ThreeColorWeightChart({
     </div>
   );
 }
+
+/**
+ * 4. Home Page Card 2: Daily Calorie Target (Under / Normal / Over) Bar + Curve Chart
+ */
+export function CalorieBarCurveChart({
+  underCal,
+  normalCal,
+  overCal,
+}: {
+  underCal: number;
+  normalCal: number;
+  overCal: number;
+}) {
+  const maxVal = Math.max(overCal, 2500);
+  const hUnder = Math.round((underCal / maxVal) * 76);
+  const hNormal = Math.round((normalCal / maxVal) * 76);
+  const hOver = Math.round((overCal / maxVal) * 76);
+
+  return (
+    <div className="flex h-full flex-col justify-between rounded-xl border border-[#bfdbfe] bg-white p-2.5">
+      <div className="mb-1 flex items-center justify-between text-xs">
+        <span className="font-black text-[#1e3a8a]">2. Daily Calorie Target</span>
+        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800">
+          {normalCal} kcal
+        </span>
+      </div>
+
+      <svg viewBox="0 0 240 108" className="w-full max-w-[260px] self-center">
+        <defs>
+          <linearGradient id="ntCalArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.3" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+
+        {/* Soft connecting area curve */}
+        <path
+          d={`M 45 ${90 - hUnder} Q 120 ${78 - hNormal} 195 ${90 - hOver} L 195 90 L 45 90 Z`}
+          fill="url(#ntCalArea)"
+        />
+        <path
+          d={`M 45 ${90 - hUnder} Q 120 ${78 - hNormal} 195 ${90 - hOver}`}
+          fill="none"
+          stroke="#10b981"
+          strokeWidth="2.2"
+        />
+
+        {/* Bar 1: Under (Yellow) */}
+        <rect x="29" y={90 - hUnder} width="32" height={hUnder} rx="5" fill="#f59e0b" />
+        <circle cx="45" cy={90 - hUnder} r="3.5" fill="#ffffff" stroke="#d97706" strokeWidth="2" />
+        <text x="45" y={84 - hUnder} textAnchor="middle" className="fill-amber-800 text-[9.5px] font-black">
+          &lt;{underCal}
+        </text>
+        <text x="45" y="103" textAnchor="middle" className="fill-[#6e5a52] text-[9px] font-bold">
+          Under
+        </text>
+
+        {/* Bar 2: Normal (Green) */}
+        <rect x="104" y={90 - hNormal} width="32" height={hNormal} rx="5" fill="#10b981" />
+        <circle cx="120" cy={90 - hNormal} r="4" fill="#ffffff" stroke="#059669" strokeWidth="2.2" />
+        <text x="120" y={83 - hNormal} textAnchor="middle" className="fill-emerald-800 text-[10.5px] font-black">
+          {normalCal}
+        </text>
+        <text x="120" y="103" textAnchor="middle" className="fill-emerald-800 text-[9px] font-black">
+          Normal
+        </text>
+
+        {/* Bar 3: Over (Red) */}
+        <rect x="179" y={90 - hOver} width="32" height={hOver} rx="5" fill="#ef4444" />
+        <circle cx="195" cy={90 - hOver} r="3.5" fill="#ffffff" stroke="#dc2626" strokeWidth="2" />
+        <text x="195" y={84 - hOver} textAnchor="middle" className="fill-rose-800 text-[9.5px] font-black">
+          &gt;{overCal}
+        </text>
+        <text x="195" y="103" textAnchor="middle" className="fill-[#6e5a52] text-[9px] font-bold">
+          Over
+        </text>
+      </svg>
+
+      <div className="mt-0.5 text-center text-[9.5px] font-bold text-[#6e5a52]">
+        Daily kcal range for your activity level
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 5. Home Page Card 3: Daily Nutrition & Water Guide (Smooth Area Chart + 4 compact badges)
+ */
+export function NutritionAreaCard({
+  proteinG,
+  fatG,
+  waterL,
+  waterGlasses,
+}: {
+  proteinG: number;
+  fatG: number;
+  waterL: number;
+  waterGlasses: number;
+}) {
+  return (
+    <div className="flex h-full flex-col justify-between rounded-xl border border-emerald-200 bg-white p-2.5">
+      <div className="mb-1 flex items-center justify-between text-xs">
+        <span className="font-black text-[#065f46]">3. Nutrition & Water</span>
+        <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-black text-sky-800">
+          {waterL} L ({waterGlasses} gl)
+        </span>
+      </div>
+
+      {/* Smooth green area curve */}
+      <svg viewBox="0 0 240 52" className="h-12 w-full">
+        <defs>
+          <linearGradient id="ntNutGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#10b981" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 10 42 C 45 14, 80 34, 120 20 C 160 8, 195 28, 230 16 L 230 48 L 10 48 Z"
+          fill="url(#ntNutGrad)"
+        />
+        <path
+          d="M 10 42 C 45 14, 80 34, 120 20 C 160 8, 195 28, 230 16"
+          fill="none"
+          stroke="#10b981"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="10" cy="42" r="3" fill="#ffffff" stroke="#10b981" strokeWidth="1.8" />
+        <circle cx="120" cy="20" r="3" fill="#ffffff" stroke="#10b981" strokeWidth="1.8" />
+        <circle cx="230" cy="16" r="3" fill="#ffffff" stroke="#10b981" strokeWidth="1.8" />
+      </svg>
+
+      {/* 4 compact mini nutrition pills */}
+      <div className="mt-1 grid grid-cols-2 gap-1.5 text-center">
+        <div className="rounded-lg border border-rose-100 bg-rose-50/70 px-1.5 py-1">
+          <div className="text-[9px] font-bold text-rose-800">Protein</div>
+          <div className="text-[11px] font-black text-rose-950">~{proteinG} g</div>
+        </div>
+        <div className="rounded-lg border border-amber-100 bg-amber-50/70 px-1.5 py-1">
+          <div className="text-[9px] font-bold text-amber-800">Fat</div>
+          <div className="text-[11px] font-black text-amber-950">~{fatG} g</div>
+        </div>
+        <div className="rounded-lg border border-sky-100 bg-sky-50/70 px-1.5 py-1">
+          <div className="text-[9px] font-bold text-sky-800">Water</div>
+          <div className="text-[11px] font-black text-sky-950">{waterL} L ({waterGlasses} gl)</div>
+        </div>
+        <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 px-1.5 py-1">
+          <div className="text-[9px] font-bold text-emerald-800">Vitamins & Fiber</div>
+          <div className="text-[10px] font-black text-emerald-950">25–30g · C,D,Fe</div>
+        </div>
+      </div>
+    </div>
+  );
+}
