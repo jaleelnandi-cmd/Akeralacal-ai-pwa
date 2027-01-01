@@ -264,6 +264,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [customBaseKcal, setCustomBaseKcal] = useState<number>(0);
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
+  const [editingLogId, setEditingLogId] = useState<number | null>(null);
 
   // Guest home calculators
   const [age, setAge] = useState<number>(32);
@@ -738,6 +739,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     e.preventDefault();
     if (!selectedMember || !activeSlot) return;
     setSavingLog(true);
+    if (editingLogId !== null) {
+      await fetch(`/api/logs/${editingLogId}`, { method: "DELETE" });
+      setEditingLogId(null);
+    }
     try {
       if (customFoodName.trim() && Number(customFoodCalories) > 0) {
         const res = await fetch("/api/logs", {
@@ -840,6 +845,26 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     });
     if (res.ok) {
       await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+    }
+  }
+
+  
+  function getLogDisplayName(log: MealLogItem): string {
+    if (log.customName) return log.customName;
+    const found = foods.find((f) => f.id === log.foodId);
+    return found ? found.nameEn : `Food #${log.foodId ?? ""}`;
+  }
+
+  function handleStartEditLog(log: MealLogItem) {
+    setEditingLogId(log.id);
+    if (log.foodId && !log.customName) {
+      setSelectedFoodId(log.foodId);
+      setCustomFoodName("");
+      setCustomFoodCalories("");
+    } else {
+      setCustomFoodName(log.customName || getLogDisplayName(log));
+      setCustomBaseKcal(log.calculatedCalories);
+      setCustomFoodCalories(String(log.calculatedCalories));
     }
   }
 
@@ -1597,7 +1622,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </h3>
                   <button
                     type="button"
-                    onClick={() => setActiveSlot(null)}
+                    onClick={() => { setActiveSlot(null); setEditingLogId(null); }}
                     className="text-xs font-bold text-[#6e5a52]"
                   >
                     Close
@@ -1613,12 +1638,19 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         className="flex items-center justify-between py-1.5 text-xs"
                       >
                         <span className="font-bold">
-                          {log.customName || `Food #${log.foodId ?? ""}`}
+                          {getLogDisplayName(log)}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                           <span className="font-bold text-[#661c27]">
                             {log.calculatedCalories} kcal
                           </span>
+                          <button
+                            type="button"
+                            onClick={() => handleStartEditLog(log)}
+                            className="rounded border border-[#1e3a8a]/40 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1e3a8a]"
+                          >
+                            Edit
+                          </button>
                           <button
                             type="button"
                             onClick={() => void handleDeleteLog(log.id)}
@@ -1711,7 +1743,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     disabled={savingLog}
                     className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white"
                   >
-                    + Save to {MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}
+                    {editingLogId !== null ? "Update Entry" : `+ Save to ${MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}`}
                   </button>
                 </form>
 
