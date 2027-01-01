@@ -76,19 +76,6 @@ interface YesterdaySummary {
   target: number;
   diff: number;
 }
-
-const SHOWCASE_TILES: ShowcaseTile[] = [
-  { id: "veggies", title: "Veggies", src: "/images/showcase/veggies.jpg", fallbackBg: "#ecfdf5" },
-  { id: "fruits", title: "Fruits", src: "/images/showcase/fruits.jpg", fallbackBg: "#fff7ed" },
-  { id: "nuts", title: "Nuts", src: "/images/showcase/nuts.jpg", fallbackBg: "#fefce8" },
-  { id: "icecream", title: "Ice Cream", src: "/images/showcase/icecream.jpg", fallbackBg: "#fdf2f8" },
-  { id: "bakery", title: "Bakery", src: "/images/showcase/bakery.jpg", fallbackBg: "#fffbeb" },
-  { id: "meatfish", title: "Meat & Fish", src: "/images/showcase/meatfish.jpg", fallbackBg: "#fef2f2" },
-  { id: "meals", title: "Banana Leaf", src: "/images/showcase/meals.jpg", fallbackBg: "#f0fdf4" },
-  { id: "porotta", title: "Porotta", src: "/images/showcase/porotta.jpg", fallbackBg: "#fef3c7" },
-  { id: "dosa", title: "Dosa & Idli", src: "/images/showcase/dosa.jpg", fallbackBg: "#eff6ff" },
-];
-
 const MEAL_SLOTS: {
   id: "breakfast" | "lunch" | "dinner" | "snacks";
   label: string;
@@ -1424,35 +1411,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             );
           })()}
         </section>
-
-            <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
-              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-                {SHOWCASE_TILES.map((tile) => (
-                  <button
-                    key={tile.id}
-                    type="button"
-                    onClick={() => setShowLoginModal(true)}
-                    style={{ backgroundColor: tile.fallbackBg }}
-                    className="group relative overflow-hidden rounded-xl border border-[#e2ceb5] text-left shadow-sm"
-                  >
-                    <img
-                      src={tile.src}
-                      alt={tile.title}
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                      className="h-[74px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
-                      <span className="text-[11px] font-bold text-white drop-shadow">
-                        {tile.title}
-                      </span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </section>
           </>
         ) : !selectedMember ? (
           /* LOGGED-IN VIEW 1: FAMILY HUB (Welcome + Member Rows with Yesterday Status) */
