@@ -139,6 +139,26 @@ const QUICK_CALORIE_LIST: { keywords: string[]; kcal: number }[] = [
   { keywords: ["banana", "pazham"], kcal: 100 },
 ];
 
+
+interface WorkoutEntry {
+  id: string;
+  label: string;
+  amount: number;
+  unit: "min" | "reps";
+  burned: number;
+}
+
+const WORKOUT_ACTIVITIES: { id: string; label: string; unit: "min" | "reps"; kcalPerUnit: number }[] = [
+  { id: "walking", label: "Walking (നടത്തം)", unit: "min", kcalPerUnit: 4 },
+  { id: "running", label: "Running / Jogging", unit: "min", kcalPerUnit: 9 },
+  { id: "pushups", label: "Push-ups", unit: "reps", kcalPerUnit: 0.5 },
+  { id: "squats", label: "Squats", unit: "reps", kcalPerUnit: 0.4 },
+  { id: "cycling", label: "Cycling", unit: "min", kcalPerUnit: 7 },
+  { id: "gym", label: "Gym / Weight Training", unit: "min", kcalPerUnit: 6 },
+  { id: "yoga", label: "Yoga / Stretching", unit: "min", kcalPerUnit: 3 },
+  { id: "sports", label: "Football / Badminton", unit: "min", kcalPerUnit: 8 },
+];
+
 function guessCalories(name: string): number | null {
   const lower = name.trim().toLowerCase();
   if (lower.length < 3) return null;
@@ -236,6 +256,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [weightLogInput, setWeightLogInput] = useState<string>("");
   const [weightHistory, setWeightHistory] = useState<{ date: string; kg: number }[]>([]);
   const [reminderEnabled, setReminderEnabled] = useState<boolean>(false);
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
+  const [showWorkoutPanel, setShowWorkoutPanel] = useState<boolean>(false);
+  const [selectedWorkoutId, setSelectedWorkoutId] = useState<string>("walking");
+  const [workoutAmount, setWorkoutAmount] = useState<string>("30");
 
   const activeMemberKey = selectedMember?.memberKey ?? "guest";
 
@@ -277,7 +301,11 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     );
   }, [logs]);
 
-  const balanceCalories = goals.calorieTarget - totals.calories;
+  const burnedCalories = useMemo(
+    () => workouts.reduce((sum, w) => sum + w.burned, 0),
+    [workouts]
+  );
+  const balanceCalories = goals.calorieTarget - totals.calories + burnedCalories;
 
   const logsBySlot = useMemo(() => {
     const grouped: Record<"breakfast" | "lunch" | "dinner" | "snacks", MealLogItem[]> = {
@@ -394,6 +422,36 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   function waterStorageKey(memberKey: string, dateStr: string) {
     return `kerala_cal_water_${memberKey}_${dateStr}`;
   }
+  function workoutStorageKey(memberKey: string, dateStr: string) {
+    return `kerala_cal_workout_${memberKey}_${dateStr}`;
+  }
+  function handleAddWorkout() {
+    if (!selectedMember) return;
+    const act = WORKOUT_ACTIVITIES.find((a) => a.id === selectedWorkoutId);
+    const amt = Number(workoutAmount);
+    if (!act || !amt || amt <= 0) return;
+    const burned = Math.max(1, Math.round(amt * act.kcalPerUnit));
+    const entry: WorkoutEntry = {
+      id: `${Date.now()}`,
+      label: act.label,
+      amount: amt,
+      unit: act.unit,
+      burned,
+    };
+    const next = [...workouts, entry];
+    setWorkouts(next);
+    try {
+      localStorage.setItem(workoutStorageKey(selectedMember.memberKey, loggedDate), JSON.stringify(next));
+    } catch {}
+  }
+  function handleDeleteWorkout(id: string) {
+    if (!selectedMember) return;
+    const next = workouts.filter((w) => w.id !== id);
+    setWorkouts(next);
+    try {
+      localStorage.setItem(workoutStorageKey(selectedMember.memberKey, loggedDate), JSON.stringify(next));
+    } catch {}
+  }
   function weightStorageKey(memberKey: string) {
     return `kerala_cal_weights_${memberKey}`;
   }
@@ -497,6 +555,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       `Date: ${loggedDate}`,
       `Target: ${goals.calorieTarget} kcal`,
       `Eaten: ${totals.calories} kcal`,
+      `Burned: ${burnedCalories} kcal`,
       `Balance: ${balanceCalories} kcal`,
       `Water: ${waterGlasses} / 8 glasses`,
     ].join("\n");
@@ -1272,6 +1331,83 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* Compact Workout / Calorie Burn Bar */}
+            <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#661c27]">
+                  🔥 Workout Burned: {burnedCalories} kcal ({workouts.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowWorkoutPanel((v) => !v)}
+                  className="rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 py-1 text-[11px] font-bold text-[#2a1b17]"
+                >
+                  {showWorkoutPanel ? "Close" : "+ Log Workout"}
+                </button>
+              </div>
+
+              {showWorkoutPanel && (
+                <div className="space-y-2 border-t border-[#f2e6d6] pt-2">
+                  <div className="grid grid-cols-12 gap-1.5">
+                    <select
+                      value={selectedWorkoutId}
+                      onChange={(e) => {
+                        const nextId = e.target.value;
+                        setSelectedWorkoutId(nextId);
+                        const act = WORKOUT_ACTIVITIES.find((a) => a.id === nextId);
+                        setWorkoutAmount(act?.unit === "reps" ? "20" : "30");
+                      }}
+                      className="col-span-6 h-9 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-[11px] font-bold"
+                    >
+                      {WORKOUT_ACTIVITIES.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.label}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      min="1"
+                      max="500"
+                      value={workoutAmount}
+                      onChange={(e) => setWorkoutAmount(e.target.value)}
+                      placeholder="Qty"
+                      className="col-span-3 h-9 rounded-lg border border-[#d6c2a8] px-2 text-[11px] font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddWorkout}
+                      className="col-span-3 h-9 rounded-lg bg-[#661c27] text-[11px] font-bold text-white"
+                    >
+                      + Add
+                    </button>
+                  </div>
+
+                  {workouts.length > 0 && (
+                    <div className="divide-y divide-[#f2e6d6] rounded-lg border border-[#f2e6d6] px-2">
+                      {workouts.map((w) => (
+                        <div key={w.id} className="flex items-center justify-between py-1 text-[11px]">
+                          <span className="font-semibold">
+                            {w.label} · {w.amount} {w.unit}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-emerald-700">-{w.burned} kcal</span>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteWorkout(w.id)}
+                              className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
+                            >
+                              Del
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Add Food / Photo Panel for Selected Slot */}
