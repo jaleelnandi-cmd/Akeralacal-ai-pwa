@@ -70,6 +70,12 @@ interface ShowcaseTile {
   fallbackBg: string;
 }
 
+interface YesterdaySummary {
+  eaten: number;
+  target: number;
+  diff: number;
+}
+
 const SHOWCASE_TILES: ShowcaseTile[] = [
   { id: "veggies", title: "Veggies", src: "/images/showcase/veggies.jpg", fallbackBg: "#ecfdf5" },
   { id: "fruits", title: "Fruits", src: "/images/showcase/fruits.jpg", fallbackBg: "#fff7ed" },
@@ -80,6 +86,17 @@ const SHOWCASE_TILES: ShowcaseTile[] = [
   { id: "meals", title: "Banana Leaf", src: "/images/showcase/meals.jpg", fallbackBg: "#f0fdf4" },
   { id: "porotta", title: "Porotta", src: "/images/showcase/porotta.jpg", fallbackBg: "#fef3c7" },
   { id: "dosa", title: "Dosa & Idli", src: "/images/showcase/dosa.jpg", fallbackBg: "#eff6ff" },
+];
+
+const MEAL_SLOTS: {
+  id: "breakfast" | "lunch" | "dinner" | "snacks";
+  label: string;
+  ml: string;
+}[] = [
+  { id: "breakfast", label: "Breakfast", ml: "പ്രഭാതഭക്ഷണം" },
+  { id: "lunch", label: "Lunch", ml: "ഉച്ചഭക്ഷണം" },
+  { id: "dinner", label: "Dinner", ml: "രാത്രിഭക്ഷണം" },
+  { id: "snacks", label: "Snacks & Cool Drinks", ml: "ലഘുഭക്ഷണം / പാനീയങ്ങൾ" },
 ];
 
 const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
@@ -98,6 +115,15 @@ function todayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
+function yesterdayIso(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 export function DashboardClient(_props: { initialData?: unknown }) {
   const [loggedDate, setLoggedDate] = useState<string>(todayIso);
   const [foods, setFoods] = useState<FoodItem[]>([]);
@@ -109,35 +135,41 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     fatTargetG: 65,
   });
 
-  // Auth & family members (1-5)
+  // Auth & Family Hub state
   const [authenticated, setAuthenticated] = useState(false);
   const [accountMobile, setAccountMobile] = useState("");
   const [householdName, setHouseholdName] = useState("");
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [activeMemberKey, setActiveMemberKey] = useState<string>("guest");
+  const [selectedMember, setSelectedMember] = useState<FamilyMember | null>(null);
+  const [yesterdayMap, setYesterdayMap] = useState<Record<string, YesterdaySummary>>({});
+
+  // Login modal
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [loginMobile, setLoginMobile] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
-  const [memberCountChoice, setMemberCountChoice] = useState<number>(3);
-  const [newMemberName, setNewMemberName] = useState("");
-  const [newMemberRelation, setNewMemberRelation] = useState("Self");
-  const [newMemberAge, setNewMemberAge] = useState<number>(32);
-  const [newMemberGender, setNewMemberGender] = useState<"male" | "female">("male");
-  const [newMemberHeight, setNewMemberHeight] = useState<number>(170);
-  const [newMemberWeight, setNewMemberWeight] = useState<number>(68);
-  const [newMemberActivity, setNewMemberActivity] = useState<string>("moderate");
-  const [editingMember, setEditingMember] = useState(false);
-  const [showAddMember, setShowAddMember] = useState(false);
-  const [memberSaveMsg, setMemberSaveMsg] = useState("");
 
-  // Quick add food
+  // Add/Edit member
+  const [showAddMember, setShowAddMember] = useState(false);
+  const [newMemberName, setNewMemberName] = useState("");
+  const [newMemberRelation, setNewMemberRelation] = useState("Family");
+  const [newMemberAge, setNewMemberAge] = useState<number>(30);
+  const [newMemberGender, setNewMemberGender] = useState<"male" | "female">("male");
+  const [newMemberHeight, setNewMemberHeight] = useState<number>(168);
+  const [newMemberWeight, setNewMemberWeight] = useState<number>(65);
+  const [newMemberActivity, setNewMemberActivity] = useState<string>("moderate");
+
+  // Active meal slot panel inside Member Page
+  const [activeSlot, setActiveSlot] = useState<"breakfast" | "lunch" | "dinner" | "snacks" | null>(
+    null
+  );
   const [selectedFoodId, setSelectedFoodId] = useState<number>(0);
-  const [mealSlot, setMealSlot] = useState<"breakfast" | "lunch" | "snacks" | "dinner">("lunch");
+  const [customFoodName, setCustomFoodName] = useState("");
+  const [customFoodCalories, setCustomFoodCalories] = useState("");
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
 
-  // TDEE / Calorie Chart Calculator
+  // Guest home calculators
   const [age, setAge] = useState<number>(32);
   const [gender, setGender] = useState<"male" | "female">("male");
   const [heightCm, setHeightCm] = useState<number>(170);
@@ -152,10 +184,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [photoSummary, setPhotoSummary] = useState<string>("");
   const [scanningPhoto, setScanningPhoto] = useState(false);
 
-  const activeMember = useMemo(
-    () => members.find((m) => m.memberKey === activeMemberKey) ?? null,
-    [members, activeMemberKey],
-  );
+  const activeMemberKey = selectedMember?.memberKey ?? "guest";
 
   const tdeeResult = useMemo(() => {
     const baseBmr =
@@ -170,7 +199,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       over: Math.round(maintenance * 1.15),
     };
   }, [age, gender, heightCm, weightKg, activity]);
-
 
   const idealWeight = useMemo(() => {
     const hMeters = Math.max(1.2, checkedHeight / 100);
@@ -192,11 +220,55 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         carbs: acc.carbs + item.calculatedCarbsG,
         fat: acc.fat + item.calculatedFatG,
       }),
-      { calories: 0, protein: 0, carbs: 0, fat: 0 },
+      { calories: 0, protein: 0, carbs: 0, fat: 0 }
     );
   }, [logs]);
 
-  const leftCalories = goals.calorieTarget - totals.calories;
+  const balanceCalories = goals.calorieTarget - totals.calories;
+
+  const logsBySlot = useMemo(() => {
+    const grouped: Record<"breakfast" | "lunch" | "dinner" | "snacks", MealLogItem[]> = {
+      breakfast: [],
+      lunch: [],
+      dinner: [],
+      snacks: [],
+    };
+    for (const l of logs) {
+      grouped[l.mealSlot].push(l);
+    }
+    return grouped;
+  }, [logs]);
+
+  async function loadYesterdaySummaries(list: FamilyMember[], currentDate: string) {
+    const yDate = yesterdayIso(currentDate);
+    const entries = await Promise.all(
+      list.map(async (m) => {
+        const [logsRes, goalsRes] = await Promise.all([
+          fetch(`/api/logs?userKey=${encodeURIComponent(m.memberKey)}&date=${encodeURIComponent(yDate)}`, {
+            cache: "no-store",
+          }),
+          fetch(`/api/goals?userKey=${encodeURIComponent(m.memberKey)}`, { cache: "no-store" }),
+        ]);
+        let eaten = 0;
+        let target = 2000;
+        if (logsRes.ok) {
+          const ld = (await logsRes.json()) as { logs?: MealLogItem[] } | MealLogItem[];
+          const arr = Array.isArray(ld) ? ld : ld.logs ?? [];
+          eaten = arr.reduce((sum, item) => sum + (item.calculatedCalories || 0), 0);
+        }
+        if (goalsRes.ok) {
+          const gd = (await goalsRes.json()) as Partial<GoalsState>;
+          if (gd.calorieTarget) target = gd.calorieTarget;
+        }
+        return [m.memberKey, { eaten, target, diff: eaten - target }] as const;
+      })
+    );
+    const map: Record<string, YesterdaySummary> = {};
+    for (const [k, v] of entries) {
+      map[k] = v;
+    }
+    setYesterdayMap(map);
+  }
 
   async function loadSessionAndMembers() {
     const res = await fetch("/api/auth/login", { cache: "no-store" });
@@ -209,22 +281,14 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     if (data.authenticated && data.account) {
       setAuthenticated(true);
       setAccountMobile(data.account.mobile);
-      setHouseholdName(data.account.householdName);
+      setHouseholdName(data.account.householdName || "Family Account");
       const list = data.members ?? [];
       setMembers(list);
-      const cookieMatch = document.cookie
-        .split("; ")
-        .find((row) => row.startsWith("kerala_cal_member="))
-        ?.split("=")[1];
-      if (cookieMatch && list.some((m) => m.memberKey === cookieMatch)) {
-        setActiveMemberKey(cookieMatch);
-      } else if (list[0]) {
-        setActiveMemberKey(list[0].memberKey);
-      }
+      void loadYesterdaySummaries(list, loggedDate);
     } else {
       setAuthenticated(false);
       setMembers([]);
-      setActiveMemberKey("guest");
+      setSelectedMember(null);
     }
   }
 
@@ -268,17 +332,16 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   }, []);
 
   useEffect(() => {
-    void loadLogsAndGoals(activeMemberKey, loggedDate);
-    if (activeMember) {
-      if (activeMember.age) setAge(activeMember.age);
-      if (activeMember.gender === "female" || activeMember.gender === "male") {
-        setGender(activeMember.gender);
-      }
-      if (activeMember.heightCm) setHeightCm(activeMember.heightCm);
-      if (activeMember.weightKg) setWeightKg(activeMember.weightKg);
-      if (activeMember.activityLevel) setActivity(activeMember.activityLevel);
+    if (authenticated && members.length > 0) {
+      void loadYesterdaySummaries(members, loggedDate);
     }
-  }, [activeMemberKey, loggedDate, activeMember]);
+  }, [loggedDate, authenticated, members.length]);
+
+  useEffect(() => {
+    if (selectedMember) {
+      void loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+    }
+  }, [selectedMember, loggedDate]);
 
   async function handleLoginSubmit(e: FormEvent) {
     e.preventDefault();
@@ -299,33 +362,34 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     }
     setAuthenticated(true);
     setAccountMobile(data.account.mobile);
-    setHouseholdName(data.account.householdName);
+    setHouseholdName(data.account.householdName || "Family Account");
     const list = data.members ?? [];
     setMembers(list);
-    if (list[0]) setActiveMemberKey(list[0].memberKey);
+    setSelectedMember(null);
     setShowLoginModal(false);
     setLoginPassword("");
+    void loadYesterdaySummaries(list, loggedDate);
   }
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setAuthenticated(false);
     setMembers([]);
-    setActiveMemberKey("guest");
+    setSelectedMember(null);
+    setActiveSlot(null);
   }
 
-  async function handleSetupMemberCount() {
-    const res = await fetch("/api/auth/members", {
+  async function handleOpenMember(member: FamilyMember) {
+    setSelectedMember(member);
+    setActiveSlot(null);
+    setPhotoItems([]);
+    setPhotoSummary("");
+    document.cookie = `kerala_cal_member=${encodeURIComponent(member.memberKey)}; path=/; max-age=2592000`;
+    await fetch("/api/auth/members", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "setup-count", count: memberCountChoice }),
+      body: JSON.stringify({ action: "select-member", memberId: member.id }),
     });
-    if (res.ok) {
-      const data = (await res.json()) as { members?: FamilyMember[] };
-      const list = data.members ?? [];
-      setMembers(list);
-      if (list[0]) setActiveMemberKey(list[0].memberKey);
-    }
   }
 
   async function handleAddMember(e: FormEvent) {
@@ -337,7 +401,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       body: JSON.stringify({
         action: "add-member",
         name: newMemberName.trim(),
-        relation: newMemberRelation.trim() || "Self",
+        relation: newMemberRelation.trim() || "Family",
         age: newMemberAge,
         gender: newMemberGender,
         heightCm: newMemberHeight,
@@ -346,91 +410,62 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       }),
     });
     if (res.ok) {
-      const data = (await res.json()) as { members?: FamilyMember[]; member?: FamilyMember };
-      setMembers(data.members ?? []);
+      const data = (await res.json()) as { members?: FamilyMember[] };
+      const list = data.members ?? [];
+      setMembers(list);
       setNewMemberName("");
       setShowAddMember(false);
-      setMemberSaveMsg("Added.");
-      if (data.member) setActiveMemberKey(data.member.memberKey);
+      void loadYesterdaySummaries(list, loggedDate);
     }
-  }
-
-  async function handleSaveActiveMemberStats(e: FormEvent) {
-    e.preventDefault();
-    if (!activeMember) return;
-    setMemberSaveMsg("");
-    const res = await fetch("/api/auth/members", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "update-member",
-        memberId: activeMember.id,
-        name: activeMember.name,
-        relation: activeMember.relation,
-        age,
-        gender,
-        heightCm,
-        weightKg,
-        activityLevel: activity,
-      }),
-    });
-    if (res.ok) {
-      const data = (await res.json()) as { members?: FamilyMember[] };
-      setMembers(data.members ?? []);
-      setEditingMember(false);
-      setMemberSaveMsg("Saved.");
-      await loadLogsAndGoals(activeMember.memberKey, loggedDate);
-    }
-  }
-
-  async function handleSelectMemberKey(nextKey: string) {
-    setActiveMemberKey(nextKey);
-    const found = members.find((m) => m.memberKey === nextKey);
-    if (found) {
-      await fetch("/api/auth/members", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "select-member", memberId: found.id }),
-      });
-    }
-  }
-
-  async function handleApplyTdeeGoal() {
-    const target = tdeeResult.normal;
-    const nextGoals: GoalsState = {
-      calorieTarget: target,
-      proteinTargetG: Math.round((target * 0.2) / 4),
-      carbsTargetG: Math.round((target * 0.5) / 4),
-      fatTargetG: Math.round((target * 0.3) / 9),
-    };
-    setGoals(nextGoals);
-    await fetch("/api/goals", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userKey: activeMemberKey, ...nextGoals }),
-    });
   }
 
   async function handleAddFoodLog(e: FormEvent) {
     e.preventDefault();
-    const food = foods.find((f) => f.id === selectedFoodId) ?? foods[0];
-    if (!food) return;
+    if (!selectedMember || !activeSlot) return;
     setSavingLog(true);
     try {
-      const res = await fetch("/api/logs", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          userKey: activeMemberKey,
-          foodId: food.id,
-          loggedDate,
-          mealSlot,
-          multiplier,
-          oilAdjustment: 0,
-        }),
-      });
-      if (res.ok) {
-        await loadLogsAndGoals(activeMemberKey, loggedDate);
+      if (customFoodName.trim() && Number(customFoodCalories) > 0) {
+        const res = await fetch("/api/logs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userKey: selectedMember.memberKey,
+            customName: customFoodName.trim(),
+            servingUnit: "1 serving",
+            servingUnitMl: "1 സെർവിംഗ്",
+            baseCalories: Number(customFoodCalories),
+            baseProteinG: 0,
+            baseCarbsG: 0,
+            baseFatG: 0,
+            multiplier: 1,
+            oilAdjustment: 0,
+            loggedDate,
+            mealSlot: activeSlot,
+          }),
+        });
+        if (res.ok) {
+          setCustomFoodName("");
+          setCustomFoodCalories("");
+          await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+        }
+      } else {
+        const food = foods.find((f) => f.id === selectedFoodId) ?? foods[0];
+        if (!food) return;
+        const res = await fetch("/api/logs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userKey: selectedMember.memberKey,
+            foodId: food.id,
+            loggedDate,
+            mealSlot: activeSlot,
+            multiplier,
+            oilAdjustment: 0,
+          }),
+        });
+        if (res.ok) {
+          await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+        }
       }
     } finally {
       setSavingLog(false);
@@ -439,7 +474,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
   async function handlePhotoChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (!file || !selectedMember || !activeSlot) return;
     setScanningPhoto(true);
     setPhotoItems([]);
     setPhotoSummary("");
@@ -466,11 +501,12 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   }
 
   async function handleLogPhotoItem(item: PhotoItem) {
+    if (!selectedMember || !activeSlot) return;
     const res = await fetch("/api/logs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        userKey: activeMemberKey,
+        userKey: selectedMember.memberKey,
         customName: `${item.name} (${item.portion})`,
         servingUnit: item.portion,
         servingUnitMl: item.portion,
@@ -481,11 +517,11 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         multiplier: 1,
         oilAdjustment: 0,
         loggedDate,
-        mealSlot,
+        mealSlot: activeSlot,
       }),
     });
     if (res.ok) {
-      await loadLogsAndGoals(activeMemberKey, loggedDate);
+      await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
     }
   }
 
@@ -498,7 +534,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
   return (
     <div className="min-h-screen bg-[#f7efe4] text-[#2a1b17]">
-      {/* Header: White box + Red script text + thin black outline */}
+      {/* Header */}
       <header className="sticky top-0 z-20 border-b border-[#e2ceb5] bg-[#fbf5ec]/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:px-3 sm:py-2">
           <div className="flex items-center justify-between gap-2 sm:justify-start">
@@ -521,7 +557,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   type="button"
                   onClick={handleLogout}
                   className="rounded-lg border border-[#661c27]/30 bg-white px-2 py-1 text-[11px] font-bold text-[#661c27]"
-                  title={householdName || accountMobile}
                 >
                   Logout
                 </button>
@@ -555,7 +590,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 type="button"
                 onClick={handleLogout}
                 className="rounded-lg border border-[#661c27]/30 bg-white px-2.5 py-1 text-xs font-bold text-[#661c27]"
-                title={householdName || accountMobile}
               >
                 Logout
               </button>
@@ -572,362 +606,284 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl space-y-1.5 px-2.5 py-1.5 sm:space-y-2.5 sm:px-3 sm:py-2.5">
-        {/* Hero Banner (keep as-is) */}
-        <section className="flex items-center justify-between rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-1.5 text-white sm:rounded-2xl sm:px-4 sm:py-2.5">
-          <div className="leading-snug">
-            <h1 className="text-base font-black sm:text-lg">Daily Food Tracker</h1>
-            <p className="text-xs text-blue-100">
-              Active profile: <strong>{activeMember ? activeMember.name : "Guest"}</strong>
-            </p>
-          </div>
-          <span
-            className={`rounded-lg px-2.5 py-1 text-xs font-black ${
-              leftCalories < 0 ? "bg-rose-500 text-white" : "bg-amber-300 text-[#1e3a8a]"
-            }`}
-          >
-            {totals.calories} / {goals.calorieTarget} ({leftCalories})
-          </span>
+      <main className="mx-auto max-w-5xl space-y-2 px-2.5 py-2 sm:px-3 sm:py-2.5">
+        {/* Default Blue Heading Only (no member name or numbers here) */}
+        <section className="rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-2 text-center text-white sm:rounded-2xl sm:py-2.5">
+          <h1 className="text-base font-black tracking-wide sm:text-lg">Daily Food Tracker</h1>
         </section>
 
-        {/* Two Matched Checkers: 1) Height Weight Calculator, 2) Daily Calorie Check */}
-        <section className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5">
-          {/* Slab 1: Height Weight Calculator */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
-            <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
-
-            <div className="grid grid-cols-12 items-end gap-1.5">
-              <div className="col-span-5">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Gender
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </select>
-              </div>
-
-              <div className="col-span-4">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Height
-                </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min="120"
-                    max="220"
-                    value={heightCm}
-                    onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1 pl-2 pr-7 sm:py-1.5 text-xs font-bold"
-                  />
-                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
-                    cm
-                  </span>
-                </div>
-              </div>
-
-              <div className="col-span-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCheckedHeight(heightCm);
-                    setCheckedGender(gender);
-                  }}
-                  className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white shadow-sm sm:h-10"
-                >
-                  Check
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                <div className="text-[10px] font-semibold text-amber-800">Under</div>
-                <div className="text-xs font-black text-amber-950">&lt; {idealWeight.under} kg</div>
-              </div>
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
-                <div className="text-xs font-black text-emerald-950">
-                  {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
-                </div>
-              </div>
-              <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                <div className="text-[10px] font-semibold text-rose-800">Over</div>
-                <div className="text-xs font-black text-rose-950">&gt; {idealWeight.over} kg</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Slab 2: Daily Calorie Check */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
-            <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
-
-            <div className="grid grid-cols-12 items-end gap-1.5">
-              <div className="col-span-3">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Age
-                </label>
-                <input
-                  type="number"
-                  min="10"
-                  max="100"
-                  value={age}
-                  onChange={(e) => setAge(Number(e.target.value) || 25)}
-                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                />
-              </div>
-
-              <div className="col-span-4">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Weight
-                </label>
-                <div className="relative">
-                  <input
-                    type="number"
-                    min="20"
-                    max="200"
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                    className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] py-1 pl-2 pr-6 sm:py-1.5 text-xs font-bold"
-                  />
-                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
-                    kg
-                  </span>
-                </div>
-              </div>
-
-              <div className="col-span-5">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Gender
-                </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                >
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-12 items-end gap-1.5">
-              <div className="col-span-9">
-                <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
-                  Work / Activity Level
-                </label>
-                <select
-                  value={activity}
-                  onChange={(e) => setActivity(e.target.value)}
-                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
-                >
-                  {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
-                    <option key={key} value={key}>
-                      {info.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="col-span-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowCalorieResult(true);
-                    void handleApplyTdeeGoal();
-                  }}
-                  className="h-11 w-full rounded-xl bg-[#1e3a8a] text-sm font-extrabold text-white shadow-sm sm:h-10"
-                >
-                  Set
-                </button>
-              </div>
-            </div>
-
-            {showCalorieResult && (
-              <div className="grid grid-cols-3 gap-1.5 text-center">
-                <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                  <div className="text-[10px] font-semibold text-amber-800">Under</div>
-                  <div className="text-xs font-black text-amber-950">&lt; {tdeeResult.under}</div>
-                </div>
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                  <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
-                  <div className="text-xs font-black text-emerald-950">{tdeeResult.normal}</div>
-                </div>
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1 sm:px-1.5 sm:py-1.5">
-                  <div className="text-[10px] font-semibold text-rose-800">Over</div>
-                  <div className="text-xs font-black text-rose-950">&gt; {tdeeResult.over}</div>
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* Guest Showcase: 3x3 Kerala Food & Ingredients Grid (no camera/diary for outsiders) */}
+        {/* GUEST VIEW: Calculators + 3x3 Food Grid */}
         {!authenticated ? (
-          <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-              {SHOWCASE_TILES.map((tile) => (
-                <button
-                  key={tile.id}
-                  type="button"
-                  onClick={() => setShowLoginModal(true)}
-                  style={{ backgroundColor: tile.fallbackBg }}
-                  className="group relative overflow-hidden rounded-xl border border-[#e2ceb5] text-left shadow-sm"
-                >
-                  <img
-                    src={tile.src}
-                    alt={tile.title}
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                    className="h-[74px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
-                    <span className="text-[11px] font-bold text-white drop-shadow">
-                      {tile.title}
-                    </span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
           <>
-            {/* Single-line Family Selector */}
-            <section className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#661c27]">Family</span>
-                  {members.length > 0 ? (
+            <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
+                <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
+                <div className="grid grid-cols-12 items-end gap-1.5">
+                  <div className="col-span-5">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Gender
+                    </label>
                     <select
-                      value={activeMemberKey}
-                      onChange={(e) => void handleSelectMemberKey(e.target.value)}
-                      className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1 text-xs font-bold"
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value as "male" | "female")}
+                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
                     >
-                      {members.map((m) => (
-                        <option key={m.id} value={m.memberKey}>
-                          {m.name}
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                  </div>
+                  <div className="col-span-4">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Height
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="120"
+                        max="220"
+                        value={heightCm}
+                        onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
+                        className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] pl-3 pr-8 text-sm font-bold sm:h-10"
+                      />
+                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
+                        cm
+                      </span>
+                    </div>
+                  </div>
+                  <div className="col-span-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCheckedHeight(heightCm);
+                        setCheckedGender(gender);
+                      }}
+                      className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white shadow-sm sm:h-10"
+                    >
+                      Check
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1">
+                    <div className="text-[10px] font-semibold text-amber-800">Under</div>
+                    <div className="text-xs font-black text-amber-950">
+                      &lt; {idealWeight.under} kg
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1">
+                    <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
+                    <div className="text-xs font-black text-emerald-950">
+                      {idealWeight.normalMin}&ndash;{idealWeight.normalMax} kg
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1">
+                    <div className="text-[10px] font-semibold text-rose-800">Over</div>
+                    <div className="text-xs font-black text-rose-950">
+                      &gt; {idealWeight.over} kg
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
+                <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
+                <div className="grid grid-cols-12 items-end gap-1.5">
+                  <div className="col-span-3">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Age
+                    </label>
+                    <input
+                      type="number"
+                      min="10"
+                      max="100"
+                      value={age}
+                      onChange={(e) => setAge(Number(e.target.value) || 25)}
+                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
+                    />
+                  </div>
+                  <div className="col-span-4">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Weight
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        min="20"
+                        max="200"
+                        value={weightKg}
+                        onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
+                        className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] pl-3 pr-7 text-sm font-bold sm:h-10"
+                      />
+                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#6e5a52]">
+                        kg
+                      </span>
+                    </div>
+                  </div>
+                  <div className="col-span-5">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Gender
+                    </label>
+                    <select
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value as "male" | "female")}
+                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-12 items-end gap-1.5">
+                  <div className="col-span-9">
+                    <label className="mb-0.5 block text-[10px] font-bold text-[#6e5a52]">
+                      Work / Activity Level
+                    </label>
+                    <select
+                      value={activity}
+                      onChange={(e) => setActivity(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
+                    >
+                      {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
+                        <option key={key} value={key}>
+                          {info.label}
                         </option>
                       ))}
                     </select>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <select
-                        value={memberCountChoice}
-                        onChange={(e) => setMemberCountChoice(Number(e.target.value))}
-                        className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                      >
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <option key={n} value={n}>
-                            {n}
-                          </option>
-                        ))}
-                      </select>
-                      <button
-                        type="button"
-                        onClick={handleSetupMemberCount}
-                        className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
-                      >
-                        Create
-                      </button>
+                  </div>
+                  <div className="col-span-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowCalorieResult(true)}
+                      className="h-11 w-full rounded-xl bg-[#1e3a8a] text-sm font-extrabold text-white shadow-sm sm:h-10"
+                    >
+                      Set
+                    </button>
+                  </div>
+                </div>
+                {showCalorieResult && (
+                  <div className="grid grid-cols-3 gap-1.5 text-center">
+                    <div className="rounded-lg border border-amber-200 bg-amber-50 px-1 py-1">
+                      <div className="text-[10px] font-semibold text-amber-800">Under</div>
+                      <div className="text-xs font-black text-amber-950">
+                        &lt; {tdeeResult.under}
+                      </div>
                     </div>
-                  )}
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  {activeMember && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingMember((v) => !v);
-                        setShowAddMember(false);
-                      }}
-                      className="rounded-lg border border-[#e2ceb5] px-2.5 py-1 text-xs font-semibold"
-                    >
-                      Edit Stats
-                    </button>
-                  )}
-                  {members.length < 5 && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowAddMember((v) => !v);
-                        setEditingMember(false);
-                      }}
-                      className="rounded-lg bg-[#2a1b17] px-2.5 py-1 text-xs font-semibold text-white"
-                    >
-                      + Add
-                    </button>
-                  )}
-                  {memberSaveMsg && (
-                    <span className="text-[11px] font-bold text-emerald-700">{memberSaveMsg}</span>
-                  )}
-                </div>
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-1 py-1">
+                      <div className="text-[10px] font-semibold text-emerald-800">Normal</div>
+                      <div className="text-xs font-black text-emerald-950">
+                        {tdeeResult.normal}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 px-1 py-1">
+                      <div className="text-[10px] font-semibold text-rose-800">Over</div>
+                      <div className="text-xs font-black text-rose-950">
+                        &gt; {tdeeResult.over}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
+            </section>
 
-              {editingMember && activeMember && (
-                <form
-                  onSubmit={handleSaveActiveMemberStats}
-                  className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-6"
-                >
-                  <input
-                    type="number"
-                    value={age}
-                    onChange={(e) => setAge(Number(e.target.value) || 25)}
-                    placeholder="Age"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  />
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value as "male" | "female")}
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  >
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                  </select>
-                  <input
-                    type="number"
-                    value={heightCm}
-                    onChange={(e) => setHeightCm(Number(e.target.value) || 165)}
-                    placeholder="cm"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  />
-                  <input
-                    type="number"
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(Number(e.target.value) || 60)}
-                    placeholder="kg"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  />
-                  <select
-                    value={activity}
-                    onChange={(e) => setActivity(e.target.value)}
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  >
-                    {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
-                      <option key={key} value={key}>
-                        {info.label}
-                      </option>
-                    ))}
-                  </select>
+            <section className="rounded-xl border border-[#e2ceb5] bg-white p-1.5 sm:rounded-2xl sm:p-2.5">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                {SHOWCASE_TILES.map((tile) => (
                   <button
-                    type="submit"
-                    className="rounded bg-[#661c27] px-2.5 py-1 text-xs font-bold text-white"
+                    key={tile.id}
+                    type="button"
+                    onClick={() => setShowLoginModal(true)}
+                    style={{ backgroundColor: tile.fallbackBg }}
+                    className="group relative overflow-hidden rounded-xl border border-[#e2ceb5] text-left shadow-sm"
                   >
-                    Save
+                    <img
+                      src={tile.src}
+                      alt={tile.title}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="h-[74px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
+                      <span className="text-[11px] font-bold text-white drop-shadow">
+                        {tile.title}
+                      </span>
+                    </div>
                   </button>
-                </form>
+                ))}
+              </div>
+            </section>
+          </>
+        ) : !selectedMember ? (
+          /* LOGGED-IN VIEW 1: FAMILY HUB (Welcome + Member Rows with Yesterday Status) */
+          <section className="space-y-2.5">
+            <div className="rounded-2xl border border-[#e2ceb5] bg-white p-4 text-center shadow-xs">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6e5a52]">
+                Welcome
+              </p>
+              <h2 className="mt-0.5 text-xl font-black text-[#661c27]">
+                {householdName || accountMobile}
+              </h2>
+              <p className="mt-1 text-[11px] text-[#6e5a52]">
+                Tap a family member to open today&apos;s meal diary.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              {members.map((m) => {
+                const yStat = yesterdayMap[m.memberKey];
+                const hasYesterday = yStat && yStat.eaten > 0;
+                const isOver = hasYesterday && yStat.diff > 0;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => void handleOpenMember(m)}
+                    className="flex w-full items-center justify-between rounded-2xl border border-[#e2ceb5] bg-white px-4 py-3 text-left shadow-xs transition hover:border-[#661c27]"
+                  >
+                    <div>
+                      <div className="text-sm font-black text-[#2a1b17]">{m.name}</div>
+                      <div className="text-xs font-semibold text-[#6e5a52]">
+                        Age: {m.age ?? "-"} · {m.gender ?? "-"}
+                      </div>
+                    </div>
+
+                    <div className="text-right">
+                      <div className="text-[10px] font-semibold text-[#6e5a52]">Yesterday</div>
+                      {hasYesterday ? (
+                        <span
+                          className={`inline-block rounded-lg px-2 py-0.5 text-xs font-extrabold ${
+                            isOver
+                              ? "bg-rose-50 text-rose-700"
+                              : "bg-emerald-50 text-emerald-700"
+                          }`}
+                        >
+                          {yStat.eaten} kcal · {isOver ? `Over +${yStat.diff}` : "Balanced"}
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded-lg bg-[#fbf5ec] px-2 py-0.5 text-xs font-semibold text-[#6e5a52]">
+                          No log
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+
+              {members.length < 5 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddMember((v) => !v)}
+                  className="w-full rounded-xl border border-dashed border-[#661c27]/50 bg-[#fbf5ec] py-2.5 text-xs font-bold text-[#661c27]"
+                >
+                  + Add Family Member ({members.length}/5)
+                </button>
               )}
 
-              {showAddMember && members.length < 5 && (
+              {showAddMember && (
                 <form
                   onSubmit={handleAddMember}
-                  className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#f1e5d6] pt-2 sm:grid-cols-7"
+                  className="grid grid-cols-2 gap-2 rounded-2xl border border-[#e2ceb5] bg-white p-3"
                 >
                   <input
                     type="text"
@@ -935,26 +891,19 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     onChange={(e) => setNewMemberName(e.target.value)}
                     placeholder="Name"
                     required
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={newMemberRelation}
-                    onChange={(e) => setNewMemberRelation(e.target.value)}
-                    placeholder="Relation"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   />
                   <input
                     type="number"
                     value={newMemberAge}
                     onChange={(e) => setNewMemberAge(Number(e.target.value) || 25)}
                     placeholder="Age"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   />
                   <select
                     value={newMemberGender}
                     onChange={(e) => setNewMemberGender(e.target.value as "male" | "female")}
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   >
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -963,26 +912,20 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     type="number"
                     value={newMemberHeight}
                     onChange={(e) => setNewMemberHeight(Number(e.target.value) || 165)}
-                    placeholder="cm"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                    placeholder="Height (cm)"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   />
                   <input
                     type="number"
                     value={newMemberWeight}
                     onChange={(e) => setNewMemberWeight(Number(e.target.value) || 60)}
-                    placeholder="kg"
-                    className="rounded border border-[#e2ceb5] px-2 py-1 text-xs"
+                    placeholder="Weight (kg)"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   />
-                  <button
-                    type="submit"
-                    className="rounded bg-[#2a1b17] px-2.5 py-1 text-xs font-bold text-white"
-                  >
-                    Add
-                  </button>
                   <select
                     value={newMemberActivity}
                     onChange={(e) => setNewMemberActivity(e.target.value)}
-                    className="col-span-2 rounded border border-[#e2ceb5] px-2 py-1 text-xs sm:col-span-7"
+                    className="h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs font-bold"
                   >
                     {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
                       <option key={key} value={key}>
@@ -990,164 +933,257 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       </option>
                     ))}
                   </select>
+                  <button
+                    type="submit"
+                    className="col-span-2 h-10 rounded-lg bg-[#661c27] text-xs font-extrabold text-white"
+                  >
+                    Save Member
+                  </button>
                 </form>
               )}
-            </section>
-
-            {/* Logged-in Diary + Camera Capture/Upload */}
-            <section className="space-y-2.5 rounded-xl border border-[#e2ceb5] bg-white p-3">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold">
-                    Diary ({logs.length}) · {totals.calories} kcal
-                  </span>
-                  <Link
-                    href="/statement"
-                    className="rounded border border-[#1e3a8a]/30 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1e3a8a]"
-                  >
-                    Statement (PDF)
-                  </Link>
-                </div>
-                <span className="text-[#6e5a52]">
-                  P {Math.round(totals.protein)}g · C {Math.round(totals.carbs)}g · F{" "}
-                  {Math.round(totals.fat)}g
-                </span>
+            </div>
+          </section>
+        ) : (
+          /* LOGGED-IN VIEW 2: INDIVIDUAL MEMBER PAGE (Stats + 4 Meal Slot Cards) */
+          <section className="space-y-2.5">
+            {/* Back + Member Profile Card */}
+            <div className="rounded-2xl border border-[#e2ceb5] bg-white p-3 shadow-xs space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedMember(null);
+                    setActiveSlot(null);
+                  }}
+                  className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1 text-xs font-bold text-[#661c27]"
+                >
+                  &larr; Family
+                </button>
+                <Link
+                  href="/statement"
+                  className="rounded-lg border border-[#1e3a8a]/30 bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1e3a8a]"
+                >
+                  Statement (PDF)
+                </Link>
               </div>
 
-              <form onSubmit={handleAddFoodLog} className="grid grid-cols-1 gap-1.5 sm:grid-cols-12">
-                <select
-                  value={selectedFoodId}
-                  onChange={(e) => setSelectedFoodId(Number(e.target.value))}
-                  className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2.5 py-1.5 text-xs sm:col-span-6"
-                >
-                  {foods.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.nameEn} ({f.calories})
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={mealSlot}
-                  onChange={(e) =>
-                    setMealSlot(e.target.value as "breakfast" | "lunch" | "snacks" | "dinner")
-                  }
-                  className="rounded-lg border border-[#e2ceb5] bg-white px-2 py-1.5 text-xs sm:col-span-3"
-                >
-                  <option value="breakfast">Breakfast</option>
-                  <option value="lunch">Lunch</option>
-                  <option value="snacks">Snacks</option>
-                  <option value="dinner">Dinner</option>
-                </select>
-                <div className="flex gap-1.5 sm:col-span-3">
-                  <input
-                    type="number"
-                    step="0.5"
-                    min="0.5"
-                    value={multiplier}
-                    onChange={(e) => setMultiplier(Number(e.target.value) || 1)}
-                    className="w-14 rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
-                  />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f2e6d6] pt-2">
+                <div>
+                  <h2 className="text-lg font-black text-[#2a1b17]">{selectedMember.name}</h2>
+                  <p className="text-xs font-semibold text-[#6e5a52]">
+                    Age {selectedMember.age ?? "-"} · {selectedMember.weightKg ?? "-"} kg ·{" "}
+                    {selectedMember.heightCm ?? "-"} cm · {selectedMember.gender ?? "-"}
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
+                  <div className="rounded-lg bg-[#fbf5ec] px-2 py-1">
+                    <div className="text-[10px] text-[#6e5a52]">Target</div>
+                    <div className="font-black">{goals.calorieTarget}</div>
+                  </div>
+                  <div className="rounded-lg bg-blue-50 px-2 py-1">
+                    <div className="text-[10px] text-[#1e3a8a]">Eaten</div>
+                    <div className="font-black text-[#1e3a8a]">{totals.calories}</div>
+                  </div>
+                  <div
+                    className={`rounded-lg px-2 py-1 ${
+                      balanceCalories < 0 ? "bg-rose-50 text-rose-700" : "bg-emerald-50 text-emerald-700"
+                    }`}
+                  >
+                    <div className="text-[10px]">Balance</div>
+                    <div className="font-black">{balanceCalories}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Meal Slot Cards */}
+            <div className="grid grid-cols-2 gap-2">
+              {MEAL_SLOTS.map((slot) => {
+                const items = logsBySlot[slot.id];
+                const slotCalories = items.reduce((s, x) => s + x.calculatedCalories, 0);
+                const isSelected = activeSlot === slot.id;
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSlot(slot.id);
+                      setPhotoItems([]);
+                      setPhotoSummary("");
+                    }}
+                    className={`rounded-2xl border p-3 text-left shadow-xs transition ${
+                      isSelected
+                        ? "border-[#661c27] bg-[#fff7f0] ring-2 ring-[#661c27]/20"
+                        : "border-[#e2ceb5] bg-white"
+                    }`}
+                  >
+                    <div className="text-sm font-black text-[#2a1b17]">{slot.label}</div>
+                    <div className="text-[10px] font-medium text-[#6e5a52]">{slot.ml}</div>
+                    <div className="mt-2">
+                      {slotCalories > 0 ? (
+                        <span className="inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-800">
+                          {slotCalories} kcal ({items.length})
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded-md bg-[#fbf5ec] px-2 py-0.5 text-[11px] font-semibold text-[#6e5a52]">
+                          Empty · Tap to add
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Add Food / Photo Panel for Selected Slot */}
+            {activeSlot && (
+              <div className="space-y-2.5 rounded-2xl border border-[#661c27]/30 bg-white p-3 shadow-sm">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-black text-[#661c27]">
+                    Add to {MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSlot(null)}
+                    className="text-xs font-bold text-[#6e5a52]"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {/* Items already added in this slot */}
+                {logsBySlot[activeSlot].length > 0 && (
+                  <div className="divide-y divide-[#f2e6d6] rounded-xl border border-[#f2e6d6] px-2.5">
+                    {logsBySlot[activeSlot].map((log) => (
+                      <div
+                        key={log.id}
+                        className="flex items-center justify-between py-1.5 text-xs"
+                      >
+                        <span className="font-bold">
+                          {log.customName || `Food #${log.foodId ?? ""}`}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#661c27]">
+                            {log.calculatedCalories} kcal
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteLog(log.id)}
+                            className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
+                          >
+                            Del
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Quick Add from list OR custom type */}
+                <form onSubmit={handleAddFoodLog} className="space-y-2">
+                  <div className="grid grid-cols-12 gap-1.5">
+                    <select
+                      value={selectedFoodId}
+                      onChange={(e) => setSelectedFoodId(Number(e.target.value))}
+                      className="col-span-9 h-10 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-xs font-bold"
+                    >
+                      {foods.map((f) => (
+                        <option key={f.id} value={f.id}>
+                          {f.nameEn} ({f.calories} kcal)
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      step="0.5"
+                      min="0.5"
+                      value={multiplier}
+                      onChange={(e) => setMultiplier(Number(e.target.value) || 1)}
+                      className="col-span-3 h-10 rounded-lg border border-[#d6c2a8] px-2 text-xs font-bold"
+                      title="Portion"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-12 gap-1.5">
+                    <input
+                      type="text"
+                      value={customFoodName}
+                      onChange={(e) => setCustomFoodName(e.target.value)}
+                      placeholder="Or type food name (e.g. Lime Juice)"
+                      className="col-span-7 h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs"
+                    />
+                    <input
+                      type="number"
+                      value={customFoodCalories}
+                      onChange={(e) => setCustomFoodCalories(e.target.value)}
+                      placeholder="kcal"
+                      className="col-span-5 h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs"
+                    />
+                  </div>
+
                   <button
                     type="submit"
                     disabled={savingLog}
-                    className="flex-1 rounded-lg bg-[#661c27] px-2.5 py-1.5 text-xs font-bold text-white"
+                    className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white"
                   >
-                    + Add
+                    + Save to {MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}
                   </button>
-                </div>
-              </form>
+                </form>
 
-              <div className="max-h-48 divide-y divide-[#f2e6d6] overflow-y-auto rounded-lg border border-[#f2e6d6] px-2.5">
-                {logs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex items-center justify-between gap-2 py-1.5 text-xs"
-                  >
-                    <div className="truncate">
-                      <span className="font-bold">
-                        {log.customName || `Food #${log.foodId ?? ""}`}
-                      </span>
-                      <span className="ml-1.5 text-[#6e5a52]">· {log.mealSlot}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[#661c27]">{log.calculatedCalories}</span>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteLog(log.id)}
-                        className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
+                {/* Camera Capture / Upload */}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <label className="flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[#1e3a8a] text-xs font-bold text-white">
+                    <span>{scanningPhoto ? "Scanning..." : "Capture Photo"}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={(e) => void handlePhotoChange(e)}
+                      className="hidden"
+                    />
+                  </label>
+                  <label className="flex h-11 cursor-pointer items-center justify-center rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] text-xs font-bold text-[#2a1b17]">
+                    <span>Upload Photo</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => void handlePhotoChange(e)}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {photoSummary && (
+                  <p className="text-[11px] font-semibold text-[#661c27]">{photoSummary}</p>
+                )}
+                {photoItems.length > 0 && (
+                  <div className="space-y-1">
+                    {photoItems.map((item, idx) => (
+                      <div
+                        key={`${item.name}-${idx}`}
+                        className="flex items-center justify-between rounded-lg border border-[#eadbc8] bg-[#fffcf7] px-2.5 py-1.5 text-xs"
                       >
-                        Del
-                      </button>
-                    </div>
+                        <span className="truncate font-semibold">
+                          {item.name} ({item.portion}) · {item.calories} kcal
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handleLogPhotoItem(item)}
+                          className="rounded bg-[#661c27] px-2 py-1 text-[11px] font-bold text-white"
+                        >
+                          + Add
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
-                {logs.length === 0 && (
-                  <div className="py-3 text-center text-xs text-[#6e5a52]">No meals logged.</div>
                 )}
               </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#661c27] px-3 py-2.5 text-xs font-bold text-white">
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                    <circle cx="12" cy="13" r="4" />
-                  </svg>
-                  <span>{scanningPhoto ? "Scanning..." : "Capture Photo"}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    onChange={(e) => void handlePhotoChange(e)}
-                    className="hidden"
-                  />
-                </label>
-                <label className="flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#d9be9d] bg-[#fbf5ec] px-3 py-2.5 text-xs font-bold text-[#2a1b17]">
-                  <span>Upload Meal Photo</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => void handlePhotoChange(e)}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              {photoSummary && (
-                <p className="text-[11px] font-semibold text-[#661c27]">{photoSummary}</p>
-              )}
-              {photoItems.length > 0 && (
-                <div className="space-y-1">
-                  {photoItems.map((item, idx) => (
-                    <div
-                      key={`${item.name}-${idx}`}
-                      className="flex items-center justify-between rounded-lg border border-[#eadbc8] bg-[#fffcf7] px-2.5 py-1.5 text-xs"
-                    >
-                      <span className="truncate font-semibold">
-                        {item.name} ({item.portion}) · {item.calories} kcal
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void handleLogPhotoItem(item)}
-                        className="rounded bg-[#661c27] px-2 py-0.5 text-[11px] font-bold text-white"
-                      >
-                        + Add
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </>
+            )}
+          </section>
         )}
       </main>
 
-      {/* Compact Footer */}
+      {/* Footer */}
       <footer className="border-t border-[#e2ceb5] bg-[#fbf5ec] px-3 py-2.5 text-xs text-[#5a463f]">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <span className="font-bold text-[#2a1b17]">Kerala Cal · 9961895075</span>
@@ -1183,7 +1219,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               onChange={(e) => setLoginMobile(e.target.value)}
               placeholder="Mobile number"
               required
-              className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+              className="h-11 w-full rounded-xl border border-[#e2ceb5] px-3 text-sm"
             />
             <input
               type="password"
@@ -1191,12 +1227,12 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               onChange={(e) => setLoginPassword(e.target.value)}
               placeholder="OTP / Password"
               required
-              className="w-full rounded-xl border border-[#e2ceb5] px-3 py-2 text-sm"
+              className="h-11 w-full rounded-xl border border-[#e2ceb5] px-3 text-sm"
             />
             {loginError && <p className="text-xs font-semibold text-red-700">{loginError}</p>}
             <button
               type="submit"
-              className="w-full rounded-xl bg-[#661c27] py-2 text-sm font-bold text-white"
+              className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-bold text-white"
             >
               Login
             </button>
