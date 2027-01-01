@@ -354,6 +354,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [customBaseKcal, setCustomBaseKcal] = useState<number>(0);
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
+  const [showWeightReminder, setShowWeightReminder] = useState(false);
+  const [reminderWeight, setReminderWeight] = useState("");
+  const [lastSavedWeight, setLastSavedWeight] = useState<number | null>(null);
+  const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [editingLogId, setEditingLogId] = useState<number | null>(null);
 
   // Guest home calculators
@@ -1010,6 +1014,84 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     }
   }
 
+  
+  useEffect(() => {
+    if (!selectedMember) return;
+    try {
+      const tsKey = `nutritrack_weight_ts_${selectedMember.memberKey}`;
+      const valKey = `nutritrack_weight_val_${selectedMember.memberKey}`;
+      const prevKey = `nutritrack_weight_prev_${selectedMember.memberKey}`;
+      const lastTs = Number(localStorage.getItem(tsKey) || "0");
+      const savedVal = Number(localStorage.getItem(valKey) || "0");
+      if (savedVal > 0) setLastSavedWeight(savedVal);
+      else if (localStorage.getItem(prevKey)) setLastSavedWeight(Number(localStorage.getItem(prevKey)));
+
+      const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;
+      if (daysPassed >= 7) {
+        setReminderWeight(String(weightKg || savedVal || 60));
+        setShowWeightReminder(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [selectedMember?.memberKey]);
+
+  function handleSaveReminderWeight() {
+    if (!selectedMember) return;
+    const newW = Number(reminderWeight);
+    if (!newW || newW < 20 || newW > 200) return;
+    try {
+      const tsKey = `nutritrack_weight_ts_${selectedMember.memberKey}`;
+      const valKey = `nutritrack_weight_val_${selectedMember.memberKey}`;
+      const prevKey = `nutritrack_weight_prev_${selectedMember.memberKey}`;
+      const oldW = Number(localStorage.getItem(valKey) || weightKg || 0);
+      if (oldW > 0 && oldW !== newW) {
+        localStorage.setItem(prevKey, String(oldW));
+        setLastSavedWeight(oldW);
+      }
+      localStorage.setItem(valKey, String(newW));
+      localStorage.setItem(tsKey, String(Date.now()));
+    } catch {
+      // ignore
+    }
+    setWeightKg(newW);
+    setShowWeightReminder(false);
+  }
+
+  function getGentleSuggestion(): { title: string; message: string; tip: string } {
+    const curW = Number(weightKg) || 60;
+    const prevW = lastSavedWeight;
+    const diff = prevW && prevW > 0 ? Number((curW - prevW).toFixed(1)) : 0;
+    const eaten = logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0);
+
+    if (diff >= 0.8) {
+      return {
+        title: "ചെറിയൊരു കരുതൽ (Gentle Suggestion)",
+        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റിൽ ചെറിയ വർദ്ധനവ് (${curW} kg) കാണുന്നുണ്ട്.`,
+        tip: "ഭക്ഷണം ഒറ്റയടിക്ക് കുറയ്ക്കേണ്ടതില്ല — ഇപ്പോഴത്തെ ഭക്ഷണത്തിന് അനുസരിച്ച് ദിവസവും 20–30 മിനിറ്റ് ചെറിയൊരു നടത്തമോ വ്യായാമമോ ചേർത്താൽ വളരെ നല്ല ബാലൻസ് ലഭിക്കും.",
+      };
+    }
+    if (diff <= -0.8) {
+      return {
+        title: "നല്ല മാറ്റം (Gentle Suggestion)",
+        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റ് കുറഞ്ഞിട്ടുണ്ട് (${curW} kg).`,
+        tip: "ശരീരത്തിന് വേണ്ട പ്രോട്ടീനും വെള്ളവും വിറ്റാമിനുകളും (പച്ചക്കറി, പഴങ്ങൾ, മുട്ട/പരിപ്പ്) കൃത്യമായി ഉൾപ്പെടുത്താൻ ശ്രദ്ധിച്ചാൽ ആരോഗ്യം നിലനിർത്താം.",
+      };
+    }
+    if (eaten > 2200) {
+      return {
+        title: "ഇന്നത്തെ ബാലൻസ് (Gentle Suggestion)",
+        message: `ഇന്നത്തെ കലോറി ഏകദേശം ${eaten} kcal ആണ്.`,
+        tip: "നിങ്ങൾ ഭക്ഷണം ആസ്വദിച്ച് കഴിച്ചോളൂ — ഒപ്പം വൈകുന്നേരം അല്പം നടക്കുകയോ ധാരാളം വെള്ളം കുടിക്കുകയോ ചെയ്താൽ കൂടുതൽ ഉന്മേഷം തോന്നും.",
+      };
+    }
+    return {
+      title: "നല്ല തുടക്കം! (Gentle Suggestion)",
+      message: "നിങ്ങളുടെ ഇപ്പോഴത്തെ ഭക്ഷണരീതിയും വെയിറ്റും നല്ല ബാലൻസിലാണ്.",
+      tip: "മാസത്തിൽ ഒരിക്കലെങ്കിലും വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുകയും, ദിവസവും 8 ഗ്ലാസ് വെള്ളവും അല്പം പച്ചക്കറിയും ഉൾപ്പെടുത്താൻ ശ്രമിക്കുകയും ചെയ്യുക.",
+    };
+  }
+
   async function handleDeleteLog(id: number) {
     const res = await fetch(`/api/logs/${id}`, { method: "DELETE" });
     if (res.ok) {
@@ -1050,9 +1132,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   type="button"
                   onClick={() => setShowLoginModal(true)}
                   className="rounded-lg bg-[#661c27] px-2.5 py-1 text-[11px] font-bold text-white"
-                >
-                  Login
-                </button>
+                >Family Login</button>
               )}
             </div>
           </div>
@@ -1083,9 +1163,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 type="button"
                 onClick={() => setShowLoginModal(true)}
                 className="rounded-lg bg-[#661c27] px-3 py-1 text-xs font-bold text-white"
-              >
-                Login
-              </button>
+              >Family Login</button>
             )}
           </div>
         </div>
@@ -1095,12 +1173,21 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         {/* Default Blue Heading Only (no member name or numbers here) */}
         <section className="flex items-center justify-between gap-2 rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-2 text-white sm:rounded-2xl sm:py-2.5">
           <h1 className="text-base font-black tracking-wide sm:text-lg">Daily Food Tracker</h1>
-          <Link
-            href="/chart"
-            className="shrink-0 rounded-lg bg-[#facc15] px-2.5 py-1 text-[11px] font-black text-[#1e3a8a] shadow-xs"
-          >
-            Food Calorie Chart
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setShowSuggestionModal(true)}
+              className="shrink-0 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-900 shadow-xs"
+            >
+              Suggestion
+            </button>
+            <Link
+              href="/chart"
+              className="shrink-0 rounded-lg bg-[#facc15] px-2.5 py-1 text-[11px] font-black text-[#1e3a8a] shadow-xs"
+            >
+              Food Calorie Chart
+            </Link>
+          </div>
         </section>
 
         {/* GUEST VIEW: Calculators + 3x3 Food Grid */}
@@ -2007,6 +2094,75 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </p>
         </footer>
 
+      
+      {/* Weekly / Monthly Weight Reminder Modal */}
+      {selectedMember && showWeightReminder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-4 shadow-lg">
+            <h3 className="text-sm font-black text-[#1e3a8a]">
+              Monthly / Weekly Weight Check-in
+            </h3>
+            <p className="text-xs leading-relaxed text-[#2a1b17]">
+              നിങ്ങളുടെ പുരോഗതി കൃത്യമായി അറിയാൻ ആഴ്ചയിലോ മാസത്തിൽ ഒരിക്കലെങ്കിലുമോ പുതിയ
+              വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യാൻ ശ്രമിക്കണേ.
+            </p>
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                min="20"
+                max="200"
+                value={reminderWeight}
+                onChange={(e) => setReminderWeight(e.target.value)}
+                placeholder="Weight in kg"
+                className="h-10 flex-1 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-3 text-sm font-bold"
+              />
+              <span className="text-xs font-bold text-[#6e5a52]">kg</span>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowWeightReminder(false)}
+                className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-3 py-1.5 text-xs font-bold text-[#2a1b17]"
+              >
+                Later
+              </button>
+              <button
+                type="button"
+                onClick={handleSaveReminderWeight}
+                className="rounded-lg bg-[#661c27] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                Update Weight
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Gentle Suggestion Modal */}
+      {showSuggestionModal && (() => {
+        const sug = getGentleSuggestion();
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div className="w-full max-w-sm space-y-2.5 rounded-2xl border border-emerald-200 bg-white p-4 shadow-lg">
+              <h3 className="text-sm font-black text-emerald-900">{sug.title}</h3>
+              <p className="text-xs font-semibold text-[#2a1b17]">{sug.message}</p>
+              <p className="rounded-lg border border-emerald-100 bg-emerald-50/70 p-2.5 text-xs leading-relaxed text-emerald-950">
+                {sug.tip}
+              </p>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setShowSuggestionModal(false)}
+                  className="rounded-lg bg-[#1e3a8a] px-4 py-1.5 text-xs font-bold text-white"
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
       </main>
 
       {/* Footer */}
@@ -2091,9 +2247,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <button
               type="submit"
               className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-bold text-white"
-            >
-              Login
-            </button>
+            >Family Login</button>
           </form>
         </div>
       )}
