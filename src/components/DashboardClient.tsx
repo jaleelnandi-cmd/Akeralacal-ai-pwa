@@ -1453,7 +1453,28 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   <div className="mb-1 text-[10px] font-black text-emerald-900">
                     3. Daily Nutrition &amp; Water Guide ({w} kg)
                   </div>
-                  <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] leading-tight sm:grid-cols-4">
+                  {/* Side-by-Side: Weight Zone Chart (Left) + 30-Day Clock (Right) */}
+          <div id="ntSideBySideChartClock" className="mb-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <ThreeColorWeightChart
+              weightKg={Number(weightKg) || 56}
+              idealMin={47}
+              idealMax={64}
+            />
+            <div className="flex flex-col items-center justify-center rounded-xl border border-[#e2ceb5] bg-white p-2.5">
+              <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
+                30-Day Food Tracking Clock
+              </h4>
+              <ThirtyDayClock
+                size={128}
+                days={Array.from({ length: 30 }, (_, di) => ({
+                  date: "",
+                  calories: logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0),
+                  status: di === 29 && logs.length > 0 ? "good" : "empty",
+                }))}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] leading-tight sm:grid-cols-4">
                     <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
                       <div className="text-[10px] font-bold text-[#661c27]">Protein</div>
                       <div className="font-black">~{nut.proteinG} g/day</div>
@@ -1717,7 +1738,6 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 </div>
               </div>
-            <ThreeColorWeightChart weightKg={Number(weightKg) || 56} idealMin={47} idealMax={64} />
             </div>
 
             {/* 4 Meal Slot Cards */}
@@ -1888,168 +1908,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
             {/* Compact Function / Feast Balance Planner */}
             <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
-              {/* Individual 30-Day Radial Clock with NutriTrack Logo */}
-              <div className="mb-3 flex flex-col items-center rounded-2xl border border-[#e2ceb5] bg-white p-3">
-                <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
-                  30-Day Food Tracking Clock
-                </h4>
-                <ThirtyDayClock
-                  size={148}
-                  days={Array.from({ length: 30 }, (_, di) => ({
-                    date: "",
-                    calories: logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0),
-                    status:
-                      di === 29 && logs.length > 0
-                        ? "good"
-                        : "empty",
-                  }))}
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[#1e3a8a]">
-                  🎉 Function / Feast Planner
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowFeastPlanner((v) => !v)}
-                  className="rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 py-1 text-[11px] font-bold text-[#2a1b17]"
-                >
-                  {showFeastPlanner ? "Close" : "Ask Plan"}
-                </button>
-              </div>
-
-              {showFeastPlanner && (
-                <div className="space-y-2 border-t border-[#f2e6d6] pt-2">
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={feastQuestion}
-                      onChange={(e) => setFeastQuestion(e.target.value)}
-                      placeholder="നാളെ ഫങ്ഷൻ ഉണ്ട് / ഇന്ന് ഓവർ ആയി..."
-                      className="h-9 flex-1 rounded-lg border border-[#d6c2a8] px-2 text-[11px]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleFeastVoice("ml-IN")}
-                      className={`h-9 rounded-lg border px-2 text-[11px] font-bold ${
-                        listeningFeast
-                          ? "border-rose-400 bg-rose-50 text-rose-700"
-                          : "border-[#d6c2a8] bg-[#fbf5ec]"
-                      }`}
-                      title="Ask in Malayalam"
-                    >
-                      🎤ML
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleFeastVoice("en-IN")}
-                      className={`h-9 rounded-lg border px-2 text-[11px] font-bold ${
-                        listeningFeast
-                          ? "border-rose-400 bg-rose-50 text-rose-700"
-                          : "border-[#d6c2a8] bg-[#fbf5ec]"
-                      }`}
-                      title="Ask in English"
-                    >
-                      🎤EN
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFeastReply(
-                          buildFeastPlanReply("നാളെ ഫങ്ഷൻ ഉണ്ട്", goals.calorieTarget, totals.calories)
-                        )
-                      }
-                      className="rounded-md bg-[#1e3a8a] px-2.5 py-1 text-[10px] font-bold text-white"
-                    >
-                      നാളെ ഫങ്ഷൻ (3-Day Plan)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFeastReply(
-                          buildFeastPlanReply("ഇന്ന് ഭക്ഷണം ഓവർ ആയി", goals.calorieTarget, totals.calories)
-                        )
-                      }
-                      className="rounded-md bg-[#661c27] px-2.5 py-1 text-[10px] font-bold text-white"
-                    >
-                      ഇന്ന് ഓവർ ആയി (Recovery)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFeastReply(
-                          buildFeastPlanReply(feastQuestion || "function", goals.calorieTarget, totals.calories)
-                        )
-                      }
-                      className="rounded-md border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 py-1 text-[10px] font-bold text-[#2a1b17]"
-                    >
-                      Get Reply
-                    </button>
-                  </div>
-
-                  {feastReply.length > 0 && (
-                    <div className="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 text-[11px] leading-relaxed text-[#2a1b17]">
-                      {feastReply.map((line, i) => (
-                        <p key={i} className={i === 0 ? "font-bold text-emerald-950" : ""}>
-                          {line}
-                        </p>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Add Food / Photo Panel for Selected Slot */}
-            {activeSlot && (
-              <div className="space-y-2.5 rounded-2xl border border-[#661c27]/30 bg-white p-3 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-black text-[#661c27]">
-                    Add to {MEAL_SLOTS.find((s) => s.id === activeSlot)?.label}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => { setActiveSlot(null); setEditingLogId(null); }}
-                    className="text-xs font-bold text-[#6e5a52]"
-                  >
-                    Close
-                  </button>
-                </div>
-
-                {/* Items already added in this slot */}
-                {logsBySlot[activeSlot].length > 0 && (
-                  <div className="divide-y divide-[#f2e6d6] rounded-xl border border-[#f2e6d6] px-2.5">
-                    {logsBySlot[activeSlot].map((log) => (
-                      <div
-                        key={log.id}
-                        className="flex items-center justify-between py-1.5 text-xs"
-                      >
-                        <span className="font-bold">
-                          {getLogDisplayName(log)}{log.servingUnit ? ` · ${log.servingUnit}` : ""}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-[#661c27]">
-                            {log.calculatedCalories} kcal
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleStartEditLog(log)}
-                            className="rounded border border-[#1e3a8a]/40 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-[#1e3a8a]"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteLog(log.id)}
-                            className="rounded border border-[#e2ceb5] px-1.5 py-0.5 text-[10px]"
-                          >
-                            Del
-                          </button>
-                        </div>
-                      </div>
+              
                     ))}
                   </div>
                 )}
