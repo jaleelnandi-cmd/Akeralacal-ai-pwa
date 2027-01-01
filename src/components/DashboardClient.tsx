@@ -66,124 +66,21 @@ interface GoalsState {
 interface ShowcaseTile {
   id: string;
   title: string;
-  bg: string;
-  accent: string;
-  kind:
-    | "veggies"
-    | "fruits"
-    | "nuts"
-    | "icecream"
-    | "bakery"
-    | "meatfish"
-    | "meals"
-    | "porotta"
-    | "dosa";
+  src: string;
+  fallbackBg: string;
 }
 
 const SHOWCASE_TILES: ShowcaseTile[] = [
-  { id: "veggies", title: "Veggies", bg: "#ecfdf5", accent: "#16a34a", kind: "veggies" },
-  { id: "fruits", title: "Fruits", bg: "#fff7ed", accent: "#ea580c", kind: "fruits" },
-  { id: "nuts", title: "Nuts", bg: "#fefce8", accent: "#b45309", kind: "nuts" },
-  { id: "icecream", title: "Ice Cream", bg: "#fdf2f8", accent: "#db2777", kind: "icecream" },
-  { id: "bakery", title: "Bakery", bg: "#fffbeb", accent: "#d97706", kind: "bakery" },
-  { id: "meatfish", title: "Meat & Fish", bg: "#fef2f2", accent: "#dc2626", kind: "meatfish" },
-  { id: "meals", title: "Banana Leaf", bg: "#f0fdf4", accent: "#15803d", kind: "meals" },
-  { id: "porotta", title: "Porotta", bg: "#fef3c7", accent: "#92400e", kind: "porotta" },
-  { id: "dosa", title: "Dosa & Idli", bg: "#eff6ff", accent: "#1d4ed8", kind: "dosa" },
+  { id: "veggies", title: "Veggies", src: "/images/showcase/veggies.jpg", fallbackBg: "#ecfdf5" },
+  { id: "fruits", title: "Fruits", src: "/images/showcase/fruits.jpg", fallbackBg: "#fff7ed" },
+  { id: "nuts", title: "Nuts", src: "/images/showcase/nuts.jpg", fallbackBg: "#fefce8" },
+  { id: "icecream", title: "Ice Cream", src: "/images/showcase/icecream.jpg", fallbackBg: "#fdf2f8" },
+  { id: "bakery", title: "Bakery", src: "/images/showcase/bakery.jpg", fallbackBg: "#fffbeb" },
+  { id: "meatfish", title: "Meat & Fish", src: "/images/showcase/meatfish.jpg", fallbackBg: "#fef2f2" },
+  { id: "meals", title: "Banana Leaf", src: "/images/showcase/meals.jpg", fallbackBg: "#f0fdf4" },
+  { id: "porotta", title: "Porotta", src: "/images/showcase/porotta.jpg", fallbackBg: "#fef3c7" },
+  { id: "dosa", title: "Dosa & Idli", src: "/images/showcase/dosa.jpg", fallbackBg: "#eff6ff" },
 ];
-
-const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
-  sedentary: { label: "Desk / Sedentary", factor: 1.2 },
-  light: { label: "Light / Teacher / Shop", factor: 1.375 },
-  moderate: { label: "Moderate / Field Work", factor: 1.55 },
-  active: { label: "Active / Daily Exercise", factor: 1.725 },
-  very_active: { label: "Heavy Labor / Athlete", factor: 1.9 },
-};
-
-function todayIso(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function TileArtwork({ kind }: { kind: ShowcaseTile["kind"] }) {
-  return (
-    <svg viewBox="0 0 120 84" className="h-16 w-full sm:h-20" aria-hidden="true">
-      {kind === "veggies" && (
-        <>
-          <path d="M22 48h76l-8 24H30l-8-24z" fill="#b45309" />
-          <circle cx="42" cy="40" r="14" fill="#22c55e" />
-          <circle cx="66" cy="36" r="15" fill="#ef4444" />
-          <circle cx="84" cy="44" r="11" fill="#f97316" />
-        </>
-      )}
-      {kind === "fruits" && (
-        <>
-          <path d="M20 48h80l-9 24H29l-9-24z" fill="#92400e" />
-          <circle cx="40" cy="38" r="13" fill="#facc15" />
-          <circle cx="62" cy="35" r="14" fill="#fb7185" />
-          <circle cx="82" cy="42" r="12" fill="#f97316" />
-        </>
-      )}
-      {kind === "nuts" && (
-        <>
-          <ellipse cx="60" cy="54" rx="40" ry="18" fill="#fde68a" stroke="#b45309" strokeWidth="2.5" />
-          <ellipse cx="44" cy="52" rx="9" ry="5" fill="#78350f" />
-          <ellipse cx="61" cy="56" rx="10" ry="5" fill="#d97706" />
-          <ellipse cx="78" cy="51" rx="8" ry="5" fill="#92400e" />
-        </>
-      )}
-      {kind === "icecream" && (
-        <>
-          <path d="M44 48h32l-16 30-16-30z" fill="#d97706" />
-          <circle cx="52" cy="36" r="15" fill="#5c2c16" />
-          <circle cx="69" cy="38" r="13" fill="#fbcfe8" />
-          <circle cx="60" cy="24" r="4" fill="#ef4444" />
-        </>
-      )}
-      {kind === "bakery" && (
-        <>
-          <rect x="20" y="34" width="34" height="28" rx="6" fill="#f59e0b" />
-          <circle cx="76" cy="48" r="20" fill="#fbbf24" stroke="#b45309" strokeWidth="3" />
-          <circle cx="70" cy="44" r="4" fill="#dc2626" />
-          <circle cx="83" cy="52" r="4" fill="#16a34a" />
-        </>
-      )}
-      {kind === "meatfish" && (
-        <>
-          <ellipse cx="44" cy="48" rx="22" ry="15" fill="#b91c1c" />
-          <ellipse cx="78" cy="50" rx="22" ry="12" fill="#0284c7" />
-          <polygon points="98,50 112,41 112,59" fill="#0284c7" />
-        </>
-      )}
-      {kind === "meals" && (
-        <>
-          <rect x="14" y="22" width="92" height="44" rx="14" fill="#22c55e" />
-          <circle cx="64" cy="44" r="16" fill="#fef9c3" />
-          <circle cx="34" cy="36" r="6" fill="#eab308" />
-          <circle cx="34" cy="52" r="6" fill="#ef4444" />
-          <circle cx="92" cy="44" r="6" fill="#f97316" />
-        </>
-      )}
-      {kind === "porotta" && (
-        <>
-          <circle cx="44" cy="48" r="22" fill="#fef3c7" stroke="#d97706" strokeWidth="3" />
-          <circle cx="74" cy="44" r="20" fill="#fde68a" stroke="#b45309" strokeWidth="2.5" />
-          <circle cx="60" cy="58" r="10" fill="#991b1b" />
-        </>
-      )}
-      {kind === "dosa" && (
-        <>
-          <ellipse cx="52" cy="48" rx="34" ry="15" fill="#f59e0b" />
-          <circle cx="88" cy="38" r="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="2" />
-          <circle cx="90" cy="56" r="8" fill="#f97316" />
-        </>
-      )}
-    </svg>
-  );
-}
 
 export function DashboardClient(_props: { initialData?: unknown }) {
   const [loggedDate, setLoggedDate] = useState<string>(todayIso);
@@ -579,7 +476,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 PWA
               </span>
             </div>
-            <span className="font-tagline mt-0.5 inline-block rounded-md border border-[#d6c2a8] bg-white px-2 py-0.5 text-xs font-bold tracking-wide text-[#dc2626] [text-shadow:0_0_1px_#000,-0.6px_0_#000,0.6px_0_#000,0_-0.6px_#000,0_0.6px_#000]">
+            <span className="font-tagline mt-0.5 inline-block rounded-md bg-[#dc2626] px-2.5 py-0.5 text-xs font-semibold tracking-normal text-white">
               Food is a habit, not a &apos;have it&apos;.
             </span>
           </div>
@@ -662,16 +559,23 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   key={tile.id}
                   type="button"
                   onClick={() => setShowLoginModal(true)}
-                  style={{ backgroundColor: tile.bg }}
-                  className="flex flex-col items-center justify-between rounded-xl border border-[#eadbc8] p-1.5 text-center transition hover:scale-[1.01]"
+                  style={{ backgroundColor: tile.fallbackBg }}
+                  className="group relative overflow-hidden rounded-xl border border-[#e2ceb5] text-left shadow-sm"
                 >
-                  <TileArtwork kind={tile.kind} />
-                  <span
-                    className="mt-0.5 text-[11px] font-extrabold leading-tight"
-                    style={{ color: tile.accent }}
-                  >
-                    {tile.title}
-                  </span>
+                  <img
+                    src={tile.src}
+                    alt={tile.title}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                    className="h-24 w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
+                    <span className="text-[11px] font-bold text-white drop-shadow">
+                      {tile.title}
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
