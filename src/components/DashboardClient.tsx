@@ -186,6 +186,13 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [photoSummary, setPhotoSummary] = useState<string>("");
   const [scanningPhoto, setScanningPhoto] = useState(false);
 
+  // 5 new compact features (client-side lightweight storage)
+  const [waterGlasses, setWaterGlasses] = useState<number>(0);
+  const [listeningVoice, setListeningVoice] = useState<boolean>(false);
+  const [weightLogInput, setWeightLogInput] = useState<string>("");
+  const [weightHistory, setWeightHistory] = useState<{ date: string; kg: number }[]>([]);
+  const [reminderEnabled, setReminderEnabled] = useState<boolean>(false);
+
   const activeMemberKey = selectedMember?.memberKey ?? "guest";
 
   const tdeeResult = useMemo(() => {
@@ -339,9 +346,130 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     }
   }, [loggedDate, authenticated, members.length]);
 
+
+  function waterStorageKey(memberKey: string, dateStr: string) {
+    return `kerala_cal_water_${memberKey}_${dateStr}`;
+  }
+  function weightStorageKey(memberKey: string) {
+    return `kerala_cal_weights_${memberKey}`;
+  }
+
+  function updateWater(delta: number) {
+    if (!selectedMember) return;
+    setWaterGlasses((prev) => {
+      const next = Math.max(0, Math.min(20, prev + delta));
+      try {
+        localStorage.setItem(waterStorageKey(selectedMember.memberKey, loggedDate), String(next));
+      } catch {}
+      return next;
+    });
+  }
+
+  function handleSaveWeightLog() {
+    if (!selectedMember) return;
+    const kg = Number(weightLogInput);
+    if (!kg || kg < 20 || kg > 250) return;
+    const entry = { date: loggedDate, kg };
+    const next = [entry, ...weightHistory.filter((w) => w.date !== loggedDate)].slice(0, 12);
+    setWeightHistory(next);
+    setWeightLogInput("");
+    try {
+      localStorage.setItem(weightStorageKey(selectedMember.memberKey), JSON.stringify(next));
+    } catch {}
+  }
+
+  function handleVoiceInput(lang: "ml-IN" | "en-IN") {
+    const w = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        onend: () => void;
+        onerror: () => void;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        interimResults: boolean;
+        onresult: (e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void;
+        onend: () => void;
+        onerror: () => void;
+        start: () => void;
+      };
+    };
+    const Rec = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Rec) {
+      alert("Voice input is not supported in this browser. Please use Chrome.");
+      return;
+    }
+    const recognition = new Rec();
+    recognition.lang = lang;
+    recognition.interimResults = false;
+    setListeningVoice(true);
+    recognition.onresult = (event) => {
+      const text = event.results[0]?.[0]?.transcript || "";
+      if (text) setCustomFoodName(text);
+    };
+    recognition.onend = () => setListeningVoice(false);
+    recognition.onerror = () => setListeningVoice(false);
+    recognition.start();
+  }
+
+  async function toggleReminder() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      alert("Notifications are not supported on this device.");
+      return;
+    }
+    if (!reminderEnabled) {
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        setReminderEnabled(true);
+        try {
+          localStorage.setItem("kerala_cal_reminder_on", "1");
+        } catch {}
+        new Notification("Kerala Cal Reminder", {
+          body: "Daily 9 PM dinner reminder is now active!",
+        });
+      }
+    } else {
+      setReminderEnabled(false);
+      try {
+        localStorage.removeItem("kerala_cal_reminder_on");
+      } catch {}
+    }
+  }
+
+  function handleWhatsAppShare() {
+    if (!selectedMember) return;
+    const text = [
+      `*Kerala Cal — ${selectedMember.name}*`,
+      `Date: ${loggedDate}`,
+      `Target: ${goals.calorieTarget} kcal`,
+      `Eaten: ${totals.calories} kcal`,
+      `Balance: ${balanceCalories} kcal`,
+      `Water: ${waterGlasses} / 8 glasses`,
+    ].join("\n");
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
+
+  useEffect(() => {
+    try {
+      setReminderEnabled(localStorage.getItem("kerala_cal_reminder_on") === "1");
+    } catch {}
+  }, []);
+
   useEffect(() => {
     if (selectedMember) {
       void loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+      try {
+        const w = Number(localStorage.getItem(waterStorageKey(selectedMember.memberKey, loggedDate)) || "0");
+        setWaterGlasses(Number.isFinite(w) ? w : 0);
+        const rawWeights = localStorage.getItem(weightStorageKey(selectedMember.memberKey));
+        setWeightHistory(rawWeights ? (JSON.parse(rawWeights) as { date: string; kg: number }[]) : []);
+      } catch {
+        setWaterGlasses(0);
+        setWeightHistory([]);
+      }
     }
   }, [selectedMember, loggedDate]);
 
@@ -961,6 +1089,20 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 >
                   &larr; Family
                 </button>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void toggleReminder()}
+                    className={`rounded-lg border px-2 py-1 text-[11px] font-bold ${
+                      reminderEnabled
+                        ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                        : "border-[#e2ceb5] bg-[#fbf5ec] text-[#6e5a52]"
+                    }`}
+                    title="Daily 9 PM Dinner Reminder"
+                  >
+                    {reminderEnabled ? "🔔 Reminder ON" : "🔔 Reminder"}
+                  </button>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f2e6d6] pt-2">
@@ -1029,6 +1171,56 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </button>
                 );
               })}
+            </div>
+
+            {/* Compact Water Tracker & Weekly Weight Log */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="flex items-center justify-between rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
+                <span className="font-bold text-[#1e3a8a]">
+                  💧 Water: {waterGlasses} / 8 glasses
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => updateWater(-1)}
+                    className="h-7 w-7 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] font-black"
+                  >
+                    -
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => updateWater(1)}
+                    className="h-7 rounded-lg bg-[#1e3a8a] px-2.5 text-[11px] font-bold text-white"
+                  >
+                    +1 Glass
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
+                <span className="font-bold text-[#661c27] shrink-0">
+                  ⚖️ {weightHistory[0] ? `${weightHistory[0].kg} kg` : `${selectedMember.weightKg ?? "-"} kg`}
+                </span>
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="20"
+                    max="250"
+                    value={weightLogInput}
+                    onChange={(e) => setWeightLogInput(e.target.value)}
+                    placeholder="New kg"
+                    className="h-7 w-16 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-1.5 text-[11px] font-bold"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleSaveWeightLog}
+                    className="h-7 rounded-lg bg-[#661c27] px-2 text-[11px] font-bold text-white"
+                  >
+                    Log
+                  </button>
+                </div>
+              </div>
             </div>
 
             {/* Add Food / Photo Panel for Selected Slot */}
