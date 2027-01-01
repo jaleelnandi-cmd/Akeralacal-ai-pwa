@@ -1541,6 +1541,25 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         Age: {m.age ?? "-"} · {m.gender ?? "-"}
                       </div>
                     </div>
+                    {/* 30-Day 4-Color Vertical Bar Chart */}
+                    <div className="mx-2 flex shrink-0 items-center">
+                      <ThirtyDayBarChart
+                        height={34}
+                        days={Array.from({ length: 30 }, (_, di) => ({
+                          date: "",
+                          calories: yStat ? yStat.eaten : 0,
+                          status: !yStat
+                            ? "empty"
+                            : di === 29
+                              ? isOver
+                                ? "high"
+                                : "good"
+                              : di >= 25 && isOver
+                                ? "warn"
+                                : "empty",
+                        }))}
+                      />
+                    </div>
 
                     <div className="text-right">
                       <div className="text-[10px] font-semibold text-[#6e5a52]">Yesterday</div>
@@ -1698,10 +1717,11 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 </div>
               </div>
+            <ThreeColorWeightChart weightKg={Number(weightKg) || 56} idealMin={47} idealMax={64} />
             </div>
 
             {/* 4 Meal Slot Cards */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {MEAL_SLOTS.map((slot) => {
                 const items = logsBySlot[slot.id];
                 const slotCalories = items.reduce((s, x) => s + x.calculatedCalories, 0);
@@ -1715,7 +1735,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       setPhotoItems([]);
                       setPhotoSummary("");
                     }}
-                    className={`rounded-2xl border p-3 text-left shadow-xs transition ${
+                    className={`rounded-2xl border p-1.5 sm:p-2 text-center shadow-xs transition ${
                       isSelected
                         ? "border-[#661c27] bg-[#fff7f0] ring-2 ring-[#661c27]/20"
                         : "border-[#e2ceb5] bg-white"
