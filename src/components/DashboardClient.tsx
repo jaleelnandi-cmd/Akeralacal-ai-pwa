@@ -1403,77 +1403,23 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             const nut = calcDailyNutrition(w, normalCal);
 
             return (
-              <div className="space-y-1.5">
-                {/* Row 1: White Theme - Height / Weight */}
-                <div className="rounded-lg border border-[#e2ceb5] bg-white px-2 py-1">
-                  <div className="mb-1 text-[10px] font-black text-[#2a1b17]">
-                    1. Ideal Weight Range ({Number(heightCm) || 165} cm)
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] leading-tight">
-                    <div className="rounded-lg border border-amber-200 bg-amber-50/70 py-1">
-                      <div className="text-[10px] font-bold text-amber-800">Under</div>
-                      <div className="font-black">&lt; {minIdeal} kg</div>
-                    </div>
-                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 py-1">
-                      <div className="text-[10px] font-bold text-emerald-800">Normal</div>
-                      <div className="font-black text-emerald-900">
-                        {minIdeal}–{maxIdeal} kg
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-rose-200 bg-rose-50/70 py-1">
-                      <div className="text-[10px] font-bold text-rose-800">Over</div>
-                      <div className="font-black">&gt; {maxIdeal} kg</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 2: Light Blue Theme - Daily Calorie Check */}
-                <div className="rounded-lg border border-blue-200 bg-blue-50/60 px-2 py-1">
-                  <div className="mb-1 text-[10px] font-black text-[#1e3a8a]">
-                    2. Daily Calorie Target (kcal / day)
-                  </div>
-                  <div className="grid grid-cols-3 gap-1.5 text-center text-[11px] leading-tight">
-                    <div className="rounded-lg border border-amber-200 bg-amber-50/80 py-1">
-                      <div className="text-[10px] font-bold text-amber-800">Under</div>
-                      <div className="font-black">&lt; {underCal}</div>
-                    </div>
-                    <div className="rounded-lg border border-emerald-300 bg-emerald-50 py-1">
-                      <div className="text-[10px] font-bold text-emerald-800">Normal</div>
-                      <div className="font-black text-emerald-900">{normalCal}</div>
-                    </div>
-                    <div className="rounded-lg border border-rose-200 bg-rose-50/80 py-1">
-                      <div className="text-[10px] font-bold text-rose-800">Over</div>
-                      <div className="font-black">&gt; {overCal}</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 3: Light Green Theme - Daily Nutrition & Water Guide */}
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 px-2 py-1">
-                  <div className="mb-1 text-[10px] font-black text-emerald-900">
-                    3. Daily Nutrition &amp; Water Guide ({w} kg)
-                  </div>
-                  <div className="grid grid-cols-4 gap-1.5 text-center text-[11px] leading-tight sm:grid-cols-4">
-                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
-                      <div className="text-[10px] font-bold text-[#661c27]">Protein</div>
-                      <div className="font-black">~{nut.proteinG} g/day</div>
-                    </div>
-                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
-                      <div className="text-[10px] font-bold text-[#1e3a8a]">Fat</div>
-                      <div className="font-black">~{nut.fatG} g/day</div>
-                    </div>
-                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
-                      <div className="text-[10px] font-bold text-[#1e3a8a]">Water</div>
-                      <div className="font-black">
-                        {nut.waterLiters} L ({nut.waterGlasses} gl)
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-[#e2ceb5] bg-white py-1 px-1.5">
-                      <div className="text-[10px] font-bold text-emerald-800">Vitamins &amp; Fiber</div>
-                      <div className="text-[10px] font-bold">25–30g · C, D, B12, Fe</div>
-                    </div>
-                  </div>
-                </div>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
+                <ThreeColorWeightChart
+                  weightKg={w}
+                  idealMin={minIdeal}
+                  idealMax={maxIdeal}
+                />
+                <CalorieBarCurveChart
+                  underCal={underCal}
+                  normalCal={normalCal}
+                  overCal={overCal}
+                />
+                <NutritionAreaCard
+                  proteinG={nut.proteinG}
+                  fatG={nut.fatG}
+                  waterL={nut.waterLiters}
+                  waterGlasses={nut.waterGlasses}
+                />
               </div>
             );
           })()}
