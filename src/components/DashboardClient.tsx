@@ -1717,7 +1717,26 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 </div>
               </div>
-            <ThreeColorWeightChart weightKg={Number(weightKg) || 56} idealMin={47} idealMax={64} />
+            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <ThreeColorWeightChart
+                weightKg={Number(weightKg) || 56}
+                idealMin={47}
+                idealMax={64}
+              />
+              <div className="flex flex-col items-center justify-center rounded-xl border border-[#e2ceb5] bg-white p-2.5">
+                <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
+                  30-Day Food Tracking Clock
+                </h4>
+                <ThirtyDayClock
+                  size={128}
+                  days={Array.from({ length: 30 }, (_, di) => ({
+                    date: "",
+                    calories: logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0),
+                    status: di === 29 && logs.length > 0 ? "good" : "empty",
+                  }))}
+                />
+              </div>
+            </div>
             </div>
 
             {/* 4 Meal Slot Cards */}
@@ -1888,23 +1907,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
             {/* Compact Function / Feast Balance Planner */}
             <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
-              {/* Individual 30-Day Radial Clock with NutriTrack Logo */}
-              <div className="mb-3 flex flex-col items-center rounded-2xl border border-[#e2ceb5] bg-white p-3">
-                <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
-                  30-Day Food Tracking Clock
-                </h4>
-                <ThirtyDayClock
-                  size={148}
-                  days={Array.from({ length: 30 }, (_, di) => ({
-                    date: "",
-                    calories: logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0),
-                    status:
-                      di === 29 && logs.length > 0
-                        ? "good"
-                        : "empty",
-                  }))}
-                />
-              </div>
+              
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#1e3a8a]">
                   🎉 Function / Feast Planner
