@@ -356,6 +356,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [savingLog, setSavingLog] = useState(false);
   const [showWeightReminder, setShowWeightReminder] = useState(false);
   const [reminderWeight, setReminderWeight] = useState("");
+  const [reminderHeight, setReminderHeight] = useState("");
+  const [needsHeightUpdate, setNeedsHeightUpdate] = useState(false);
   const [lastSavedWeight, setLastSavedWeight] = useState<number | null>(null);
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [editingLogId, setEditingLogId] = useState<number | null>(null);
@@ -1026,9 +1028,17 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       if (savedVal > 0) setLastSavedWeight(savedVal);
       else if (localStorage.getItem(prevKey)) setLastSavedWeight(Number(localStorage.getItem(prevKey)));
 
+      const isChildOrTeen = (Number(age) || 30) < 20;
+      const hTsKey = `nutritrack_height_ts_${selectedMember.memberKey}`;
+      const lastHTs = Number(localStorage.getItem(hTsKey) || "0");
+      const heightDaysPassed = lastHTs ? (Date.now() - lastHTs) / (1000 * 60 * 60 * 24) : 999;
+      const shouldAskHeight = isChildOrTeen && heightDaysPassed >= 180;
+      setNeedsHeightUpdate(shouldAskHeight);
+
       const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;
-      if (daysPassed >= 7) {
+      if (daysPassed >= 7 || shouldAskHeight) {
         setReminderWeight(String(weightKg || savedVal || 60));
+        setReminderHeight(String(heightCm || 140));
         setShowWeightReminder(true);
       }
     } catch {
@@ -1055,6 +1065,17 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       // ignore
     }
     setWeightKg(newW);
+    if ((Number(age) || 30) < 20 && reminderHeight) {
+      const newH = Number(reminderHeight);
+      if (newH >= 60 && newH <= 220) {
+        setHeightCm(newH);
+        try {
+          localStorage.setItem(`nutritrack_height_ts_${selectedMember.memberKey}`, String(Date.now()));
+        } catch {
+          // ignore
+        }
+      }
+    }
     setShowWeightReminder(false);
   }
 
@@ -2118,6 +2139,27 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               />
               <span className="text-xs font-bold text-[#6e5a52]">kg</span>
             </div>
+            {(Number(age) || 30) < 20 && (
+              <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
+                <p className="text-[11px] font-semibold leading-snug text-emerald-950">
+                  🌱 20 വയസ്സിന് താഴെയുള്ള കുട്ടികൾ വളരുന്ന പ്രായമായതിനാൽ{" "}
+                  <strong>6 മാസത്തിൽ ഒരിക്കലെങ്കിലും Height (ഉയരം)</strong> അപ്‌ഡേറ്റ് ചെയ്യാൻ
+                  മറക്കല്ലേ!
+                </p>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min="60"
+                    max="220"
+                    value={reminderHeight}
+                    onChange={(e) => setReminderHeight(e.target.value)}
+                    placeholder="Height in cm"
+                    className="h-9 flex-1 rounded-lg border border-emerald-300 bg-white px-3 text-sm font-bold"
+                  />
+                  <span className="text-xs font-bold text-emerald-900">cm</span>
+                </div>
+              </div>
+            )}
             <div className="flex justify-end gap-2">
               <button
                 type="button"
