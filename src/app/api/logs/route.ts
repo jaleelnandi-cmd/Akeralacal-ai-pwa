@@ -35,7 +35,7 @@ const createLogSchema = z
     oilAdjustment: z.union([z.literal(-0.15), z.literal(0), z.literal(0.2)]),
     loggedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     mealSlot: z.enum(["breakfast", "lunch", "snacks", "dinner"]),
-    photoUrl: null,
+    photoUrl: z.string().nullable().optional(),
   })
   .superRefine((data, ctx) => {
     if (!data.foodId) {

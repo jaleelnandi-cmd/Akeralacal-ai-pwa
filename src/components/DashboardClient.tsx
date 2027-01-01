@@ -780,6 +780,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         });
         if (res.ok) {
           await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
+        } else {
+          const err = await res.json().catch(() => ({}));
+          alert(err.error || "Could not save meal log.");
         }
       }
     } finally {
@@ -1659,24 +1662,48 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       type="text"
                       value={customFoodName}
                       onChange={(e) => {
-                      const val = e.target.value;
-                      setCustomFoodName(val);
-                      const guessed = guessCalories(val);
-                      if (guessed !== null) {
-                        setCustomBaseKcal(guessed);
-                        setCustomFoodCalories(String(guessed));
-                      }
-                    }}
-                      placeholder="Or type food name (e.g. Lime Juice)"
-                      className="col-span-7 h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs"
+                        const val = e.target.value;
+                        setCustomFoodName(val);
+                        const guessed = guessCalories(val);
+                        if (guessed !== null) {
+                          setCustomBaseKcal(guessed);
+                          setCustomFoodCalories(String(guessed));
+                        }
+                      }}
+                      placeholder="Type food or use mic"
+                      className="col-span-5 h-10 rounded-lg border border-[#d6c2a8] px-2 text-xs"
                     />
                     <input
                       type="number"
                       value={customFoodCalories}
                       onChange={(e) => setCustomFoodCalories(e.target.value)}
                       placeholder="kcal"
-                      className="col-span-5 h-10 rounded-lg border border-[#d6c2a8] px-2.5 text-xs"
+                      className="col-span-3 h-10 rounded-lg border border-[#d6c2a8] px-2 text-xs font-bold"
                     />
+                    <button
+                      type="button"
+                      onClick={() => handleVoiceInput("ml-IN")}
+                      title="Speak in Malayalam"
+                      className={`col-span-2 h-10 rounded-lg border text-[11px] font-bold ${
+                        listeningVoice
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-[#d6c2a8] bg-[#fbf5ec] text-[#2a1b17]"
+                      }`}
+                    >
+                      🎤ML
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleVoiceInput("en-IN")}
+                      title="Speak in English"
+                      className={`col-span-2 h-10 rounded-lg border text-[11px] font-bold ${
+                        listeningVoice
+                          ? "border-rose-400 bg-rose-50 text-rose-700"
+                          : "border-[#d6c2a8] bg-[#fbf5ec] text-[#2a1b17]"
+                      }`}
+                    >
+                      🎤EN
+                    </button>
                   </div>
 
                   <button
