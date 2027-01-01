@@ -1039,6 +1039,22 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       const savedHealth = localStorage.getItem(`nutritrack_health_${selectedMember.memberKey}`) || "none";
       setHealthCondition(savedHealth);
       const savedSugarCtrl = localStorage.getItem(`nutritrack_sugar_ctrl_${selectedMember.memberKey}`) || "6months";
+      fetch(`/api/family/health?memberKey=${encodeURIComponent(selectedMember.memberKey)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!d) return;
+          if (d.healthCondition) {
+            setHealthCondition(d.healthCondition);
+            localStorage.setItem(`nutritrack_health_${selectedMember.memberKey}`, d.healthCondition);
+          }
+          if (d.sugarControl) {
+            setSugarControl(d.sugarControl);
+            localStorage.setItem(`nutritrack_sugar_ctrl_${selectedMember.memberKey}`, d.sugarControl);
+          }
+          if (d.weightKg) setWeightKg(d.weightKg);
+          if (d.heightCm) setHeightCm(d.heightCm);
+        })
+        .catch(() => {});
       setSugarControl(savedSugarCtrl);
 
       const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;

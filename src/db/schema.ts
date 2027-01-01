@@ -71,6 +71,10 @@ export const familyMembers = pgTable(
     heightCm: real("height_cm"),
     weightKg: real("weight_kg"),
     activityLevel: activityLevelEnum("activity_level").default("moderate"),
+    healthCondition: text("health_condition").default("none"),
+    sugarControl: text("sugar_control").default("6months"),
+    lastWeightCheckAt: timestamp("last_weight_check_at", { withTimezone: true }),
+    lastHeightCheckAt: timestamp("last_height_check_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
