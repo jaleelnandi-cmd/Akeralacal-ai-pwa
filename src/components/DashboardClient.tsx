@@ -1213,10 +1213,15 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-2.5 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:px-3 sm:py-2">
           <div className="flex items-center justify-between gap-2 sm:justify-start">
             <div className="flex items-center gap-1.5 shrink-0">
-              <span className="text-base font-black text-[#2a1b17] sm:text-lg">NutriTrack</span>
+              <div className="flex flex-col leading-tight">
+                <div className="flex items-center gap-1.5"><span className="text-base font-black text-[#2a1b17] sm:text-lg">NutriTrack</span>
               <span className="rounded bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-bold uppercase text-white">
                 PWA
-              </span>
+              </span></div>
+                <span className="mt-0.5 text-[9.5px] font-semibold text-[#6e5a52]">
+                  ഭക്ഷണ വിവരങ്ങൾ ട്രാക്ക് ചെയ്യാനുള്ള ആപ്പ് (മെഡിക്കൽ ഉപദേശമല്ല)
+                </span>
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0 sm:hidden">
@@ -1281,13 +1286,15 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <section className="flex items-center justify-between gap-2 rounded-xl border border-[#e2ceb5] bg-[#1e3a8a] px-3 py-2 text-white sm:rounded-2xl sm:py-2.5">
           <h1 className="text-base font-black tracking-wide sm:text-lg">Daily Food Tracker</h1>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowSuggestionModal(true)}
-              className="shrink-0 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-900 shadow-xs"
-            >
-              Suggestion
-            </button>
+            {selectedMember && (
+              <button
+                type="button"
+                onClick={() => setShowSuggestionModal(true)}
+                className="shrink-0 rounded-lg bg-emerald-100 px-2.5 py-1 text-[11px] font-black text-emerald-900 shadow-xs"
+              >
+                Suggestion
+              </button>
+            )}
             <Link
               href="/chart"
               className="shrink-0 rounded-lg bg-[#facc15] px-2.5 py-1 text-[11px] font-black text-[#1e3a8a] shadow-xs"
