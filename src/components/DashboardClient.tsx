@@ -593,7 +593,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         {/* Two Matched Checkers: 1) Height Weight Calculator, 2) Daily Calorie Check */}
         <section className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 sm:gap-2.5">
           {/* Slab 1: Height Weight Calculator */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2 text-xs shadow-xs space-y-1.5 sm:p-3 sm:space-y-2">
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
             <div className="font-extrabold text-[#2a1b17]">Height Weight Calculator</div>
 
             <div className="grid grid-cols-12 items-end gap-1.5">
@@ -604,7 +604,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
+                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -637,7 +637,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     setCheckedHeight(heightCm);
                     setCheckedGender(gender);
                   }}
-                  className="w-full rounded-lg bg-[#661c27] py-1 text-xs font-bold text-white sm:py-1.5"
+                  className="h-11 w-full rounded-xl bg-[#661c27] text-sm font-extrabold text-white shadow-sm sm:h-10"
                 >
                   Check
                 </button>
@@ -663,7 +663,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </div>
 
           {/* Slab 2: Daily Calorie Check */}
-          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2 text-xs shadow-xs space-y-1.5 sm:p-3 sm:space-y-2">
+          <div className="rounded-xl border border-[#e2ceb5] bg-white p-2.5 text-xs shadow-xs space-y-2 sm:p-3">
             <div className="font-extrabold text-[#2a1b17]">Daily Calorie Check</div>
 
             <div className="grid grid-cols-12 items-end gap-1.5">
@@ -677,7 +677,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   max="100"
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value) || 25)}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
+                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
                 />
               </div>
 
@@ -707,7 +707,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as "male" | "female")}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
+                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
                 >
                   <option value="male">Male</option>
                   <option value="female">Female</option>
@@ -723,7 +723,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <select
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
-                  className="w-full rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-2 py-1 text-xs font-bold sm:py-1.5"
+                  className="h-11 w-full rounded-xl border border-[#d6c2a8] bg-[#fbf5ec] px-2.5 text-sm font-bold sm:h-10"
                 >
                   {Object.entries(ACTIVITY_MULTIPLIERS).map(([key, info]) => (
                     <option key={key} value={key}>
@@ -740,7 +740,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     setShowCalorieResult(true);
                     void handleApplyTdeeGoal();
                   }}
-                  className="w-full rounded-lg bg-[#1e3a8a] py-1 text-xs font-bold text-white sm:py-1.5"
+                  className="h-11 w-full rounded-xl bg-[#1e3a8a] text-sm font-extrabold text-white shadow-sm sm:h-10"
                 >
                   Set
                 </button>
@@ -785,7 +785,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     onError={(e) => {
                       e.currentTarget.style.display = "none";
                     }}
-                    className="h-[66px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
+                    className="h-[74px] w-full object-cover transition duration-200 group-hover:scale-105 sm:h-28"
                   />
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-2 py-1">
                     <span className="text-[11px] font-bold text-white drop-shadow">
