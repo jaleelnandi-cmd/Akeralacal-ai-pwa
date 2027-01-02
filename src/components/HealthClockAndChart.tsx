@@ -460,3 +460,76 @@ export function NutritionAreaCard({
     </div>
   );
 }
+
+/**
+ * 6. Member Page 3rd Card: Daily Protein / Carbs / Fat Bars
+ */
+export function DailyNutritionBarsCard({
+  proteinG,
+  carbsG,
+  fatG,
+  targetWeightKg,
+}: {
+  proteinG: number;
+  carbsG: number;
+  fatG: number;
+  targetWeightKg: number;
+}) {
+  const pTarget = Math.max(40, Math.round((targetWeightKg || 56) * 0.9));
+  const cTarget = 220;
+  const fTarget = Math.max(45, Math.round((targetWeightKg || 56) * 1.0));
+
+  const pct = (val: number, max: number) => Math.min(100, Math.round((val / Math.max(1, max)) * 100));
+
+  return (
+    <div className="flex h-full flex-col justify-between rounded-xl border border-emerald-200 bg-white p-2.5">
+      <div className="mb-1 flex items-center justify-between text-xs">
+        <span className="font-black text-[#065f46]">Daily Nutrition</span>
+        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-800">
+          Today
+        </span>
+      </div>
+
+      <div className="space-y-2 py-1 text-[10.5px]">
+        <div>
+          <div className="mb-0.5 flex justify-between font-bold text-[#2a1b17]">
+            <span>Protein</span>
+            <span className="text-emerald-800">{Math.round(proteinG)}g / {pTarget}g</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-100">
+            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${pct(proteinG, pTarget)}%` }} />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-0.5 flex justify-between font-bold text-[#2a1b17]">
+            <span>Carbs</span>
+            <span className="text-sky-800">{Math.round(carbsG)}g / {cTarget}g</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-sky-100">
+            <div className="h-full rounded-full bg-sky-500" style={{ width: `${pct(carbsG, cTarget)}%` }} />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-0.5 flex justify-between font-bold text-[#2a1b17]">
+            <span>Fat</span>
+            <span className={fatG > fTarget ? "text-rose-700" : "text-amber-800"}>
+              {Math.round(fatG)}g / {fTarget}g
+            </span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-amber-100">
+            <div
+              className={`h-full rounded-full ${fatG > fTarget ? "bg-rose-500" : "bg-amber-500"}`}
+              style={{ width: `${pct(fatG, fTarget)}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-1 text-center text-[9.5px] font-bold text-[#6e5a52]">
+        Balanced macros from today&apos;s meals
+      </div>
+    </div>
+  );
+}

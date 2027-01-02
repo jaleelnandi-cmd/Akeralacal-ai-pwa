@@ -1,7 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
-import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard } from "./HealthClockAndChart";
+import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard, DailyNutritionBarsCard } from "./HealthClockAndChart";
 import Link from "next/link";
 import { calculateAgeFromDob, getBirthdayStatus } from "@/lib/birthday";
 
@@ -348,6 +348,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [editHeight, setEditHeight] = useState("");
   const [editWeight, setEditWeight] = useState("");
   const [savingMember, setSavingMember] = useState(false);
+  const [showPrevMonthReport, setShowPrevMonthReport] = useState(false);
 
   const openEditMember = (m: FamilyMember, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -2640,6 +2641,45 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Positive Previous Month Report Modal */}
+      {showPrevMonthReport && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
+          <div className="w-full max-w-sm space-y-3 rounded-2xl border border-emerald-200 bg-white p-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-[#1e3a8a]">Previous Month Report</h3>
+              <button
+                type="button"
+                onClick={() => setShowPrevMonthReport(false)}
+                className="rounded px-2 py-0.5 text-xs font-bold text-[#6e5a52] hover:bg-gray-100"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-1.5 rounded-xl bg-emerald-50/70 p-3 text-xs leading-relaxed text-[#2a1b17]">
+              <p className="font-bold text-emerald-900">🌟 കഴിഞ്ഞ മാസം നിങ്ങൾ വളരെ നന്നായി ശ്രമിച്ചു!</p>
+              <ul className="list-disc space-y-1 pl-4">
+                <li>ആഹാര വിവരങ്ങൾ കൃത്യമായി ട്രാക്ക് ചെയ്യാൻ നിങ്ങൾ കാണിച്ച ശ്രദ്ധ പ്രശംസനീയമാണ്.</li>
+                <li>നല്ല ശീലങ്ങൾ തുടരാൻ നിങ്ങൾ സ്ഥിരമായി ആപ്പ് ഉപയോഗിക്കുന്നത് വലിയ മാറ്റം ഉണ്ടാക്കും.</li>
+                <li>നിങ്ങളുടെ പ്രോട്ടീനും വെള്ളത്തിന്റെ അളവും ശ്രദ്ധിക്കുന്നത് ആരോഗ്യത്തിന് വലിയ കരുത്താണ്.</li>
+                <li>ഇതേ പോസിറ്റീവ് മനോഭാവം ഈ മാസവും നിലനിർത്താൻ നിങ്ങൾക്ക് കഴിയും!</li>
+              </ul>
+            </div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs font-semibold text-amber-900">
+              💡 ഒരു ചെറിയ ശ്രദ്ധ: ഈ മാസം ദിവസവും കുറഞ്ഞത് 20–30 മിനിറ്റ് നടത്തവും, എണ്ണ/മധുരം അല്പം കുറയ്ക്കലും ശീലമാക്കൂ — മാറ്റം ഉടൻ കാണാം!
+            </div>
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowPrevMonthReport(false)}
+                className="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-black text-white"
+              >
+                ശരി, നന്നായി!
+              </button>
+            </div>
+          </div>
         </div>
       )}
 </div>
