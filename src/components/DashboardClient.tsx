@@ -3,6 +3,7 @@
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard } from "./HealthClockAndChart";
 import Link from "next/link";
+import { calculateAgeFromDob, getBirthdayStatus } from "@/lib/birthday";
 
 interface FoodItem {
   id: number;
@@ -37,6 +38,7 @@ interface MealLogItem {
 
 interface FamilyMember {
   id: number;
+  dob?: string | null;
   memberKey: string;
   name: string;
   relation: string;
@@ -336,6 +338,67 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [activeSlot, setActiveSlot] = useState<"breakfast" | "lunch" | "dinner" | "snacks" | null>(
     null
   );
+
+  // Edit / Delete member modal state
+  const [editingMember, setEditingMember] = useState<FamilyMember | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editDob, setEditDob] = useState("");
+  const [editAge, setEditAge] = useState("");
+  const [editGender, setEditGender] = useState("male");
+  const [editHeight, setEditHeight] = useState("");
+  const [editWeight, setEditWeight] = useState("");
+  const [savingMember, setSavingMember] = useState(false);
+
+  const openEditMember = (m: FamilyMember, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingMember(m);
+    setEditName(m.name || "");
+    setEditDob(m.dob || "");
+    setEditAge(m.age != null ? String(m.age) : "");
+    setEditGender(m.gender || "male");
+    setEditHeight(m.heightCm != null ? String(m.heightCm) : "");
+    setEditWeight(m.weightKg != null ? String(m.weightKg) : "");
+  };
+
+  const handleSaveMemberEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingMember) return;
+    setSavingMember(true);
+    try {
+      const res = await fetch("/api/admin/members", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingMember.id,
+          name: editName,
+          dob: editDob || undefined,
+          age: !editDob && editAge ? Number(editAge) : undefined,
+          gender: editGender,
+          heightCm: editHeight ? Number(editHeight) : undefined,
+          weightKg: editWeight ? Number(editWeight) : undefined,
+        }),
+      });
+      if (res.ok) {
+        setEditingMember(null);
+        window.location.reload();
+      } else {
+        alert("Failed to update member");
+      }
+    } finally {
+      setSavingMember(false);
+    }
+  };
+
+  const handleDeleteMember = async (m: FamilyMember, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm(`Delete "${m.name}"?`)) return;
+    const res = await fetch(`/api/admin/members?id=${m.id}`, { method: "DELETE" });
+    if (res.ok) {
+      window.location.reload();
+    } else {
+      alert("Failed to delete member");
+    }
+  };
   const [selectedFoodId, setSelectedFoodId] = useState<number>(0);
   const [customFoodName, setCustomFoodName] = useState("");
   const [customFoodCalories, setCustomFoodCalories] = useState("");
@@ -1442,7 +1505,33 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     <div>
                       <div className="text-sm font-black text-[#2a1b17]">{m.name}</div>
                       <div className="text-xs font-semibold text-[#6e5a52]">
-                        Age: {m.age ?? "-"} · {m.gender ?? "-"}
+                        Age: {calculateAgeFromDob(m.dob, m.age) ?? "-"} · {m.gender ?? "-"}
+                        {getBirthdayStatus(m.dob) === "today" && (
+                          <span className="ml-1.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
+                            🎂 Happy Birthday!
+                          </span>
+                        )}
+                        {getBirthdayStatus(m.dob) === "tomorrow" && (
+                          <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
+                            🎉 Advance Happy Birthday!
+                          </span>
+                        )}
+                        <span className="mt-1 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => openEditMember(m, e)}
+                            className="rounded border border-[#bfdbfe] bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-[#1e3a8a] hover:bg-blue-100"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteMember(m, e)}
+                            className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100"
+                          >
+                            🗑️ Delete
+                          </button>
+                        </span>
                       </div>
                     </div>
                     {/* 30-Day 4-Color Vertical Bar Chart */}
@@ -2453,7 +2542,107 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </div>
         </div>
       )}
-    </div>
+    
+      {/* Edit Member (DOB / Auto-Age / Details) Modal */}
+      {editingMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
+          <form
+            onSubmit={handleSaveMemberEdit}
+            className="w-full max-w-sm space-y-2.5 rounded-2xl border border-[#e2ceb5] bg-white p-4 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-black text-[#1e3a8a]">Edit Member Details</h3>
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                className="rounded px-2 py-0.5 text-xs font-bold text-[#6e5a52] hover:bg-gray-100"
+              >
+                ✕
+              </button>
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-[#6e5a52]">Name</label>
+              <input
+                required
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-[#6e5a52]">Date of Birth (Auto Age)</label>
+                <input
+                  type="date"
+                  value={editDob}
+                  onChange={(e) => setEditDob(e.target.value)}
+                  className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-[#6e5a52]">Age (fallback)</label>
+                <input
+                  type="number"
+                  value={editAge}
+                  onChange={(e) => setEditAge(e.target.value)}
+                  disabled={Boolean(editDob)}
+                  placeholder={editDob ? "Auto" : "Age"}
+                  className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs disabled:bg-gray-100"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="text-[11px] font-bold text-[#6e5a52]">Gender</label>
+                <select
+                  value={editGender}
+                  onChange={(e) => setEditGender(e.target.value)}
+                  className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-1.5 py-1.5 text-xs"
+                >
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-[#6e5a52]">Height (cm)</label>
+                <input
+                  type="number"
+                  value={editHeight}
+                  onChange={(e) => setEditHeight(e.target.value)}
+                  className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] font-bold text-[#6e5a52]">Weight (kg)</label>
+                <input
+                  type="number"
+                  value={editWeight}
+                  onChange={(e) => setEditWeight(e.target.value)}
+                  className="mt-0.5 w-full rounded-lg border border-[#e2ceb5] px-2 py-1.5 text-xs"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditingMember(null)}
+                className="rounded-lg border border-[#e2ceb5] px-3 py-1.5 text-xs font-bold text-[#6e5a52]"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingMember}
+                className="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-black text-white disabled:opacity-60"
+              >
+                {savingMember ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+</div>
   );
 }
 
