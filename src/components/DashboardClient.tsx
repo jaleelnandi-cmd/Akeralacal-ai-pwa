@@ -1144,7 +1144,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       const daysPassed = lastTs ? (Date.now() - lastTs) / (1000 * 60 * 60 * 24) : 999;
       if (daysPassed >= 7 || shouldAskHeight) {
         setReminderWeight(String(weightKg || savedVal || 60));
-        setReminderHeight(String(heightCm || 140));
+        setReminderHeight(String(heightCm || 165));
         (() => {
       try {
         const key = "nt_last_weight_checkin_" + (selectedMember?.id || "global");
@@ -1784,7 +1784,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 proteinG={logs.reduce((acc, l) => acc + (Number((l as any).proteinG) || 0), 0)}
                 carbsG={logs.reduce((acc, l) => acc + (Number((l as any).carbsG) || 0), 0)}
                 fatG={logs.reduce((acc, l) => acc + (Number((l as any).fatG) || 0), 0)}
-                targetWeightKg={Number(weightKg) || 56}
+                targetWeightKg={Number(weightKg) || Number(selectedMember?.weightKg) || 60}
               />
             </div>
             </div>
