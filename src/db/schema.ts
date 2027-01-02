@@ -67,6 +67,7 @@ export const familyMembers = pgTable(
     relation: text("relation").default("Self").notNull(),
     isPrimary: boolean("is_primary").default(false).notNull(),
     age: integer("age"),
+    dob: text("dob"), // YYYY-MM-DD for auto-age & birthday wishes
     gender: genderEnum("gender"),
     heightCm: real("height_cm"),
     weightKg: real("weight_kg"),
