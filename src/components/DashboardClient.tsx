@@ -1117,7 +1117,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       try {
         const key = "nt_last_weight_checkin_" + (selectedMember?.id || "global");
         const last = Number(localStorage.getItem(key) || "0");
-        const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+        const isSpecialCare = healthCondition && healthCondition !== "none";
+        const thirtyDays = (isSpecialCare ? 7 : 30) * 24 * 60 * 60 * 1000;
         if (!last || Date.now() - last >= thirtyDays) {
           setShowWeightReminder(true);
         }
@@ -2266,7 +2267,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-sm space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-4 shadow-lg">
             <h3 className="text-sm font-black text-[#1e3a8a]">
-              Monthly Weight Check-in
+              {healthCondition && healthCondition !== "none" ? "Weekly Special Care Check-in" : "Monthly Weight Check-in"}
             </h3>
             <p className="text-xs leading-relaxed text-[#2a1b17]">
               നിങ്ങളുടെ പുരോഗതി കൃത്യമായി അറിയാൻ ആഴ്ചയിലോ മാസത്തിൽ ഒരിക്കലെങ്കിലുമോ പുതിയ
@@ -2319,7 +2320,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <option value="bp">High BP (രക്തസമ്മർദ്ദം)</option>
                 <option value="cholesterol">Cholesterol (കൊളസ്ട്രോൾ)</option>
                 <option value="thyroid">Thyroid (തൈറോയ്ഡ്)</option>
-                <option value="medication">On Regular Medication / Other</option>
+                <option value="medication">Heart / Blood Thinner / Regular Medication</option>
               </select>
             </div>
             {healthCondition === "diabetes" && (
