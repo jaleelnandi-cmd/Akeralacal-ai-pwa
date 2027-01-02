@@ -427,6 +427,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [customFoodName, setCustomFoodName] = useState("");
   const [customFoodCalories, setCustomFoodCalories] = useState("");
   const [customBaseKcal, setCustomBaseKcal] = useState<number>(0);
+  const [foodSource, setFoodSource] = useState<"home" | "hotel">("home");
+  const [estimatingAi, setEstimatingAi] = useState<boolean>(false);
+  const [aiMacros, setAiMacros] = useState<{ proteinG: number; carbsG: number; fatG: number } | null>(null);
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
   const [showWeightReminder, setShowWeightReminder] = useState(false);
@@ -775,15 +778,44 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     recognition.lang = lang;
     recognition.interimResults = false;
     setListeningVoice(true);
-    recognition.onresult = (event) => {
+    recognition.onresult = async (event) => {
       const text = event.results[0]?.[0]?.transcript || "";
-      if (text) {
-        setCustomFoodName(text);
-        const guessed = guessCalories(text);
-        if (guessed !== null) {
-          setCustomBaseKcal(guessed);
-          setCustomFoodCalories(String(guessed));
+      if (!text) return;
+      setCustomFoodName(text);
+      setAiMacros(null);
+      const guessed = guessCalories(text);
+      if (guessed !== null) {
+        const adj = foodSource === "hotel" ? Math.round(guessed * 1.2) : guessed;
+        setCustomBaseKcal(guessed);
+        setCustomFoodCalories(String(adj));
+        return;
+      }
+      setEstimatingAi(true);
+      try {
+        const res = await fetch("/api/estimate-food-text", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, source: foodSource }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const kcal = Number(data.calories) || 150;
+          setCustomBaseKcal(foodSource === "hotel" ? Math.round(kcal / 1.2) : kcal);
+          setCustomFoodCalories(String(kcal));
+          setAiMacros({
+            proteinG: Number(data.proteinG) || Math.round((kcal * 0.15) / 4),
+            carbsG: Number(data.carbsG) || Math.round((kcal * 0.55) / 4),
+            fatG: Number(data.fatG) || Math.round((kcal * 0.30) / 9),
+          });
+        } else {
+          setCustomBaseKcal(150);
+          setCustomFoodCalories(String(foodSource === "hotel" ? 180 : 150));
         }
+      } catch {
+        setCustomBaseKcal(150);
+        setCustomFoodCalories(String(foodSource === "hotel" ? 180 : 150));
+      } finally {
+        setEstimatingAi(false);
       }
     };
     recognition.onend = () => setListeningVoice(false);
@@ -986,9 +1018,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             servingUnit: "1 serving",
             servingUnitMl: "1 സെർവിംഗ്",
             baseCalories: Number(customFoodCalories),
-            baseProteinG: 0,
-            baseCarbsG: 0,
-            baseFatG: 0,
+            baseProteinG: aiMacros ? aiMacros.proteinG : Math.round((Number(customFoodCalories) * 0.15) / 4),
+            baseCarbsG: aiMacros ? aiMacros.carbsG : Math.round((Number(customFoodCalories) * 0.55) / 4),
+            baseFatG: aiMacros ? aiMacros.fatG : Math.round((Number(customFoodCalories) * 0.30) / 9),
             multiplier: 1,
             oilAdjustment: 0,
             loggedDate,
@@ -998,6 +1030,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         if (res.ok) {
           setCustomFoodName("");
           setCustomFoodCalories("");
+          setAiMacros(null);
           await loadLogsAndGoals(selectedMember.memberKey, loggedDate);
         }
       } else {
@@ -2176,7 +2209,40 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
 
                   <div className="grid grid-cols-12 gap-1.5">
-                    <input
+                    <div className="mb-1.5 flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFoodSource("home");
+                        if (customBaseKcal > 0) setCustomFoodCalories(String(customBaseKcal));
+                      }}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                        foodSource === "home"
+                          ? "bg-emerald-600 text-white shadow-sm"
+                          : "bg-emerald-50 text-emerald-800 border border-emerald-200"
+                      }`}
+                    >
+                      🏠 Home (വീട്)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFoodSource("hotel");
+                        if (customBaseKcal > 0) setCustomFoodCalories(String(Math.round(customBaseKcal * 1.2)));
+                      }}
+                      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
+                        foodSource === "hotel"
+                          ? "bg-amber-600 text-white shadow-sm"
+                          : "bg-amber-50 text-amber-800 border border-amber-200"
+                      }`}
+                    >
+                      🍽️ Hotel (ഹോട്ടൽ +20%)
+                    </button>
+                    {estimatingAi && (
+                      <span className="text-[10px] font-bold text-indigo-600 animate-pulse">AI Checking...</span>
+                    )}
+                  </div>
+                  <input
                       type="text"
                       value={customFoodName}
                       onChange={(e) => {
