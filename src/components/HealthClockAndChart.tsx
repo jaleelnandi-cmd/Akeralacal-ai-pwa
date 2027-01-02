@@ -226,7 +226,7 @@ export function ThreeColorWeightChart({
       : { label: "Normal", badge: "bg-emerald-100 border-emerald-300 text-emerald-900" };
 
   return (
-    <div className="flex h-full flex-col items-center justify-between rounded-xl border border-[#e2ceb5] bg-white p-2.5">
+    <div className="rounded-2xl border border-fuchsia-900/50 bg-gradient-to-br from-[#07040d] via-[#1c0826] to-[#3b0764] p-4 text-white shadow-lg">
       <div className="mb-1 flex w-full items-center justify-between text-xs">
         <span className="font-black text-[#1e3a8a]">Weight Meter</span>
         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-black ${zone.badge}`}>
@@ -579,22 +579,19 @@ export function DailyNutritionBarsCard({
           <path d={pPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" filter="url(#neonGlow)" />
           <path d={cPath} fill="none" stroke="#34d399" strokeWidth="2" filter="url(#neonGlow)" />
           <path d={fPath} fill="none" stroke="#fb7185" strokeWidth="2" filter="url(#neonGlow)" />
-
-          {/* Glowing end-point stars / nodes */}
-          <circle cx={w - 10} cy={pEnd} r="4" fill="#fde047" filter="url(#neonGlow)" />
-          <circle cx={w - 10} cy={cEnd} r="3.6" fill="#fde047" filter="url(#neonGlow)" />
-          <circle cx={w - 10} cy={fEnd} r="3.4" fill="#fde047" filter="url(#neonGlow)" />
-
-          {/* Golden-yellow clean endpoint labels */}
-          <text x={w - 18} y={Math.max(14, pEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
-            ★ Protein {pPct}%
-          </text>
-          <text x={w - 18} y={Math.max(46, cEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
-            ★ Carbs {cPct}%
-          </text>
-          <text x={w - 18} y={Math.max(82, fEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
-            ★ Fat {fPct}%
-          </text>
+          {[
+            { pct: pPct, y0: baseY - 4, y1: pEnd },
+            { pct: cPct, y0: baseY - 2, y1: cEnd },
+            { pct: fPct, y0: baseY, y1: fEnd },
+          ].map((row, ri) => {
+            const count = Math.floor(row.pct / 12.5);
+            return Array.from({ length: count }).map((_, i) => {
+              const t = (i + 1) / 8;
+              const x = Math.round(t * (w - 14));
+              const y = Math.round(row.y0 + (row.y1 - row.y0) * t - Math.sin(t * Math.PI) * 14);
+              return <circle key={`s-${ri}-${i}`} cx={x} cy={y} r={i === count - 1 ? 3.6 : 2.5} fill="#f8fafc" filter="url(#neonGlow)" />;
+            });
+          })}
 
           {/* Neon bottom baseline bar */}
           <rect x="0" y={h - 6} width={w} height="4" fill="url(#bottomNeon)" />
