@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard, DailyNutritionBarsCard } from "./HealthClockAndChart";
@@ -83,10 +83,10 @@ const MEAL_SLOTS: {
   label: string;
   ml: string;
 }[] = [
-  { id: "breakfast", label: "Breakfast", ml: "പ്രഭാതഭക്ഷണം" },
-  { id: "lunch", label: "Lunch", ml: "ഉച്ചഭക്ഷണം" },
-  { id: "dinner", label: "Dinner", ml: "രാത്രിഭക്ഷണം" },
-  { id: "snacks", label: "Snacks", ml: "ലഘുഭക്ഷണം / പാനീയങ്ങൾ" },
+  { id: "breakfast", label: "Breakfast", ml: "à´ªàµà´°à´­à´¾à´¤à´­à´•àµà´·à´£à´‚" },
+  { id: "lunch", label: "Lunch", ml: "à´‰à´šàµà´šà´­à´•àµà´·à´£à´‚" },
+  { id: "dinner", label: "Dinner", ml: "à´°à´¾à´¤àµà´°à´¿à´­à´•àµà´·à´£à´‚" },
+  { id: "snacks", label: "Snacks", ml: "à´²à´˜àµà´­à´•àµà´·à´£à´‚ / à´ªà´¾à´¨àµ€à´¯à´™àµà´™àµ¾" },
 ];
 
 const ACTIVITY_MULTIPLIERS: Record<string, { label: string; factor: number }> = {
@@ -139,7 +139,7 @@ interface WorkoutEntry {
 }
 
 const WORKOUT_ACTIVITIES: { id: string; label: string; unit: "min" | "reps"; kcalPerUnit: number }[] = [
-  { id: "walking", label: "Walking (നടത്തം)", unit: "min", kcalPerUnit: 4 },
+  { id: "walking", label: "Walking (à´¨à´Ÿà´¤àµà´¤à´‚)", unit: "min", kcalPerUnit: 4 },
   { id: "running", label: "Running / Jogging", unit: "min", kcalPerUnit: 9 },
   { id: "pushups", label: "Push-ups", unit: "reps", kcalPerUnit: 0.5 },
   { id: "squats", label: "Squats", unit: "reps", kcalPerUnit: 0.4 },
@@ -157,25 +157,25 @@ function buildFeastPlanReply(query: string, dailyTarget: number, eatenToday: num
   const isAlreadyOver =
     eatenToday > dailyTarget ||
     lower.includes("over") ||
-    lower.includes("ഓവർ") ||
-    lower.includes("കൂടി") ||
-    lower.includes("കഴിച്ചു") ||
-    lower.includes("ഇന്നലെ");
+    lower.includes("à´“à´µàµ¼") ||
+    lower.includes("à´•àµ‚à´Ÿà´¿") ||
+    lower.includes("à´•à´´à´¿à´šàµà´šàµ") ||
+    lower.includes("à´‡à´¨àµà´¨à´²àµ†");
 
   if (isAlreadyOver) {
     return [
-      `📌 ഇന്ന്/ഇന്നലെ ഭക്ഷണം ഓവർ ആയതിനാൽ, അടുത്ത 2 ദിവസം ${recoveryTarget} kcal-ൽ നിർത്തി ബാലൻസ് ചെയ്യാം:`,
-      `• ദിവസം 1 (Recovery Day): രാവിലെ ചായ/കാപ്പി (പഞ്ചസാര കുറച്ച്) + 2 ഇഡ്ഡലി അല്ലെങ്കിൽ പുഴുങ്ങിയ മുട്ട. ഉച്ചയ്ക്ക് 1 കപ്പ് ചോറ് + മീൻകറി/പച്ചക്കറി. രാത്രി കഞ്ഞി, ഓട്സ് അല്ലെങ്കിൽ ഫ്രൂട്ട്സ് മാത്രം.`,
-      `• ദിവസം 2 (Normal Control): വറുത്തവയും മധുരവും ഒഴിവാക്കി ധാരാളം വെള്ളം (8–10 ഗ്ലാസ്) കുടിക്കുക.`,
-      `• വ്യായാമം: 30–40 മിനിറ്റ് വേഗത്തിലുള്ള നടത്തം (Walking) കൂടി ചേർത്താൽ എക്സ്ട്രാ കലോറി വേഗം ബാലൻസ് ആകും.`,
+      `ðŸ“Œ à´‡à´¨àµà´¨àµ/à´‡à´¨àµà´¨à´²àµ† à´­à´•àµà´·à´£à´‚ à´“à´µàµ¼ à´†à´¯à´¤à´¿à´¨à´¾àµ½, à´…à´Ÿàµà´¤àµà´¤ 2 à´¦à´¿à´µà´¸à´‚ ${recoveryTarget} kcal-àµ½ à´¨à´¿àµ¼à´¤àµà´¤à´¿ à´¬à´¾à´²àµ»à´¸àµ à´šàµ†à´¯àµà´¯à´¾à´‚:`,
+      `â€¢ à´¦à´¿à´µà´¸à´‚ 1 (Recovery Day): à´°à´¾à´µà´¿à´²àµ† à´šà´¾à´¯/à´•à´¾à´ªàµà´ªà´¿ (à´ªà´žàµà´šà´¸à´¾à´° à´•àµà´±à´šàµà´šàµ) + 2 à´‡à´¡àµà´¡à´²à´¿ à´…à´²àµà´²àµ†à´™àµà´•à´¿àµ½ à´ªàµà´´àµà´™àµà´™à´¿à´¯ à´®àµà´Ÿàµà´Ÿ. à´‰à´šàµà´šà´¯àµà´•àµà´•àµ 1 à´•à´ªàµà´ªàµ à´šàµ‹à´±àµ + à´®àµ€àµ»à´•à´±à´¿/à´ªà´šàµà´šà´•àµà´•à´±à´¿. à´°à´¾à´¤àµà´°à´¿ à´•à´žàµà´žà´¿, à´“à´Ÿàµà´¸àµ à´…à´²àµà´²àµ†à´™àµà´•à´¿àµ½ à´«àµà´°àµ‚à´Ÿàµà´Ÿàµà´¸àµ à´®à´¾à´¤àµà´°à´‚.`,
+      `â€¢ à´¦à´¿à´µà´¸à´‚ 2 (Normal Control): à´µà´±àµà´¤àµà´¤à´µà´¯àµà´‚ à´®à´§àµà´°à´µàµà´‚ à´’à´´à´¿à´µà´¾à´•àµà´•à´¿ à´§à´¾à´°à´¾à´³à´‚ à´µàµ†à´³àµà´³à´‚ (8â€“10 à´—àµà´²à´¾à´¸àµ) à´•àµà´Ÿà´¿à´•àµà´•àµà´•.`,
+      `â€¢ à´µàµà´¯à´¾à´¯à´¾à´®à´‚: 30â€“40 à´®à´¿à´¨à´¿à´±àµà´±àµ à´µàµ‡à´—à´¤àµà´¤à´¿à´²àµà´³àµà´³ à´¨à´Ÿà´¤àµà´¤à´‚ (Walking) à´•àµ‚à´Ÿà´¿ à´šàµ‡àµ¼à´¤àµà´¤à´¾àµ½ à´Žà´•àµà´¸àµà´Ÿàµà´°à´¾ à´•à´²àµ‹à´±à´¿ à´µàµ‡à´—à´‚ à´¬à´¾à´²àµ»à´¸àµ à´†à´•àµà´‚.`,
     ];
   }
 
   return [
-    `🎉 3-ദിവസത്തെ Function / Feast Balance Plan (Target: ${dailyTarget} kcal):`,
-    `• ഇന്ന് (Pre-Function Control - ${controlTarget} kcal): അരിഭക്ഷണവും പഞ്ചസാരയും കുറയ്ക്കുക. പ്രഭാതത്തിന് 2 ഇഡ്ഡലി/മുട്ട, ഉച്ചയ്ക്ക് കുറഞ്ഞ ചോറ് + കൂടുതൽ പച്ചക്കറി, രാത്രി ലഘുവായ ഭക്ഷണം.`,
-    `• നാളെ (Function Day): പോകുന്നതിന് മുൻപ് 1 ഗ്ലാസ് വെള്ളം കുടിക്കുക. ഫങ്ഷനിൽ സാലഡും കറികളും ആദ്യം എടുക്കുക; പൊറോട്ട, ബിരിയാണി, പായസം എന്നിവ ചെറിയ അളവിൽ ആസ്വദിക്കുക.`,
-    `• മറ്റന്നാൾ (Recovery Day - ${recoveryTarget} kcal): ഫുൾ ലൈറ്റ് ഫുഡ് (വെള്ളം 8–10 ഗ്ലാസ് + കഞ്ഞി/ഫ്രൂട്ട്സ്) + 30 മിനിറ്റ് നടത്തം.`,
+    `ðŸŽ‰ 3-à´¦à´¿à´µà´¸à´¤àµà´¤àµ† Function / Feast Balance Plan (Target: ${dailyTarget} kcal):`,
+    `â€¢ à´‡à´¨àµà´¨àµ (Pre-Function Control - ${controlTarget} kcal): à´…à´°à´¿à´­à´•àµà´·à´£à´µàµà´‚ à´ªà´žàµà´šà´¸à´¾à´°à´¯àµà´‚ à´•àµà´±à´¯àµà´•àµà´•àµà´•. à´ªàµà´°à´­à´¾à´¤à´¤àµà´¤à´¿à´¨àµ 2 à´‡à´¡àµà´¡à´²à´¿/à´®àµà´Ÿàµà´Ÿ, à´‰à´šàµà´šà´¯àµà´•àµà´•àµ à´•àµà´±à´žàµà´ž à´šàµ‹à´±àµ + à´•àµ‚à´Ÿàµà´¤àµ½ à´ªà´šàµà´šà´•àµà´•à´±à´¿, à´°à´¾à´¤àµà´°à´¿ à´²à´˜àµà´µà´¾à´¯ à´­à´•àµà´·à´£à´‚.`,
+    `â€¢ à´¨à´¾à´³àµ† (Function Day): à´ªàµ‹à´•àµà´¨àµà´¨à´¤à´¿à´¨àµ à´®àµàµ»à´ªàµ 1 à´—àµà´²à´¾à´¸àµ à´µàµ†à´³àµà´³à´‚ à´•àµà´Ÿà´¿à´•àµà´•àµà´•. à´«à´™àµà´·à´¨à´¿àµ½ à´¸à´¾à´²à´¡àµà´‚ à´•à´±à´¿à´•à´³àµà´‚ à´†à´¦àµà´¯à´‚ à´Žà´Ÿàµà´•àµà´•àµà´•; à´ªàµŠà´±àµ‹à´Ÿàµà´Ÿ, à´¬à´¿à´°à´¿à´¯à´¾à´£à´¿, à´ªà´¾à´¯à´¸à´‚ à´Žà´¨àµà´¨à´¿à´µ à´šàµ†à´±à´¿à´¯ à´…à´³à´µà´¿àµ½ à´†à´¸àµà´µà´¦à´¿à´•àµà´•àµà´•.`,
+    `â€¢ à´®à´±àµà´±à´¨àµà´¨à´¾àµ¾ (Recovery Day - ${recoveryTarget} kcal): à´«àµàµ¾ à´²àµˆà´±àµà´±àµ à´«àµà´¡àµ (à´µàµ†à´³àµà´³à´‚ 8â€“10 à´—àµà´²à´¾à´¸àµ + à´•à´žàµà´žà´¿/à´«àµà´°àµ‚à´Ÿàµà´Ÿàµà´¸àµ) + 30 à´®à´¿à´¨à´¿à´±àµà´±àµ à´¨à´Ÿà´¤àµà´¤à´‚.`,
   ];
 }
 
@@ -251,21 +251,21 @@ const SIDE_COMBOS = [
 
 
 const EXTRA_KERALA_FOODS: FoodItem[] = [
-  { id: 9001, slug: "veg-oonu", nameEn: "Kerala Vegetable Oonu", nameMl: "വെജിറ്റബിൾ ഊണ്", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 420, proteinG: 10, carbsG: 72, fatG: 10, oilLevel: "medium", notesMl: "" },
-  { id: 9002, slug: "fish-meals", nameEn: "Fish Curry Meals (Oonu)", nameMl: "മീൻകറി ഊണ്", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 480, proteinG: 20, carbsG: 72, fatG: 12, oilLevel: "medium", notesMl: "" },
-  { id: 9003, slug: "chicken-biryani", nameEn: "Chicken Biryani", nameMl: "ചിക്കൻ ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 520, proteinG: 24, carbsG: 65, fatG: 18, oilLevel: "high", notesMl: "" },
-  { id: 9004, slug: "beef-biryani", nameEn: "Beef Biryani", nameMl: "ബീഫ് ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 590, proteinG: 26, carbsG: 65, fatG: 24, oilLevel: "high", notesMl: "" },
-  { id: 9005, slug: "mutton-biryani", nameEn: "Mutton Biryani", nameMl: "മട്ടൺ ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 620, proteinG: 25, carbsG: 65, fatG: 26, oilLevel: "high", notesMl: "" },
-  { id: 9006, slug: "veg-biryani", nameEn: "Vegetable Biryani", nameMl: "വെജ് ബിരിയാണി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 390, proteinG: 8, carbsG: 64, fatG: 11, oilLevel: "medium", notesMl: "" },
-  { id: 9007, slug: "ghee-rice", nameEn: "Ghee Rice (Neychoru)", nameMl: "നെയ്‌ച്ചോറ്", category: "lunch", servingUnit: "1 cup", servingUnitMl: "1 കപ്പ്", calories: 310, proteinG: 5, carbsG: 48, fatG: 11, oilLevel: "high", notesMl: "" },
-  { id: 9008, slug: "mandi", nameEn: "Alfaham / Kuzhimandi", nameMl: "കുഴിമന്തി", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 പ്ലേറ്റ്", calories: 600, proteinG: 28, carbsG: 68, fatG: 22, oilLevel: "high", notesMl: "" },
-  { id: 9009, slug: "burger", nameEn: "Burger (Chicken/Veg)", nameMl: "ബർഗർ", category: "snacks", servingUnit: "1 piece", servingUnitMl: "1 എണ്ണം", calories: 320, proteinG: 14, carbsG: 34, fatG: 14, oilLevel: "high", notesMl: "" },
-  { id: 9010, slug: "pizza", nameEn: "Pizza Slice", nameMl: "പിസ്സ", category: "snacks", servingUnit: "1 slice", servingUnitMl: "1 കഷ്ണം", calories: 270, proteinG: 11, carbsG: 32, fatG: 11, oilLevel: "high", notesMl: "" },
-  { id: 9011, slug: "shawarma", nameEn: "Shawarma Roll", nameMl: "ഷവർമ", category: "dinner", servingUnit: "1 roll", servingUnitMl: "1 റോൾ", calories: 350, proteinG: 18, carbsG: 36, fatG: 15, oilLevel: "high", notesMl: "" },
-  { id: 9012, slug: "soft-drink-100", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "സോഫ്റ്റ് ഡ്രിങ്ക്", category: "snacks", servingUnit: "100 ml", servingUnitMl: "100 മില്ലി", calories: 42, proteinG: 0, carbsG: 10.6, fatG: 0, oilLevel: "low", notesMl: "" },
-  { id: 9013, slug: "soft-drink-250", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "സോഫ്റ്റ് ഡ്രിങ്ക്", category: "snacks", servingUnit: "250 ml glass", servingUnitMl: "250 മില്ലി", calories: 105, proteinG: 0, carbsG: 26, fatG: 0, oilLevel: "low", notesMl: "" },
-  { id: 9014, slug: "cream-biscuit", nameEn: "Cream Biscuit", nameMl: "ക്രീം ബിസ്ക്കറ്റ്", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 എണ്ണം", calories: 110, proteinG: 1, carbsG: 15, fatG: 5, oilLevel: "medium", notesMl: "" },
-  { id: 9015, slug: "marie-biscuit", nameEn: "Marie / Glucose Biscuit", nameMl: "മേരി ബിസ്ക്കറ്റ്", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 എണ്ണം", calories: 60, proteinG: 1, carbsG: 11, fatG: 1.5, oilLevel: "low", notesMl: "" },
+  { id: 9001, slug: "veg-oonu", nameEn: "Kerala Vegetable Oonu", nameMl: "à´µàµ†à´œà´¿à´±àµà´±à´¬à´¿àµ¾ à´Šà´£àµ", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 420, proteinG: 10, carbsG: 72, fatG: 10, oilLevel: "medium", notesMl: "" },
+  { id: 9002, slug: "fish-meals", nameEn: "Fish Curry Meals (Oonu)", nameMl: "à´®àµ€àµ»à´•à´±à´¿ à´Šà´£àµ", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 480, proteinG: 20, carbsG: 72, fatG: 12, oilLevel: "medium", notesMl: "" },
+  { id: 9003, slug: "chicken-biryani", nameEn: "Chicken Biryani", nameMl: "à´šà´¿à´•àµà´•àµ» à´¬à´¿à´°à´¿à´¯à´¾à´£à´¿", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 520, proteinG: 24, carbsG: 65, fatG: 18, oilLevel: "high", notesMl: "" },
+  { id: 9004, slug: "beef-biryani", nameEn: "Beef Biryani", nameMl: "à´¬àµ€à´«àµ à´¬à´¿à´°à´¿à´¯à´¾à´£à´¿", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 590, proteinG: 26, carbsG: 65, fatG: 24, oilLevel: "high", notesMl: "" },
+  { id: 9005, slug: "mutton-biryani", nameEn: "Mutton Biryani", nameMl: "à´®à´Ÿàµà´Ÿàµº à´¬à´¿à´°à´¿à´¯à´¾à´£à´¿", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 620, proteinG: 25, carbsG: 65, fatG: 26, oilLevel: "high", notesMl: "" },
+  { id: 9006, slug: "veg-biryani", nameEn: "Vegetable Biryani", nameMl: "à´µàµ†à´œàµ à´¬à´¿à´°à´¿à´¯à´¾à´£à´¿", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 390, proteinG: 8, carbsG: 64, fatG: 11, oilLevel: "medium", notesMl: "" },
+  { id: 9007, slug: "ghee-rice", nameEn: "Ghee Rice (Neychoru)", nameMl: "à´¨àµ†à´¯àµâ€Œà´šàµà´šàµ‹à´±àµ", category: "lunch", servingUnit: "1 cup", servingUnitMl: "1 à´•à´ªàµà´ªàµ", calories: 310, proteinG: 5, carbsG: 48, fatG: 11, oilLevel: "high", notesMl: "" },
+  { id: 9008, slug: "mandi", nameEn: "Alfaham / Kuzhimandi", nameMl: "à´•àµà´´à´¿à´®à´¨àµà´¤à´¿", category: "lunch", servingUnit: "1 plate", servingUnitMl: "1 à´ªàµà´²àµ‡à´±àµà´±àµ", calories: 600, proteinG: 28, carbsG: 68, fatG: 22, oilLevel: "high", notesMl: "" },
+  { id: 9009, slug: "burger", nameEn: "Burger (Chicken/Veg)", nameMl: "à´¬àµ¼à´—àµ¼", category: "snacks", servingUnit: "1 piece", servingUnitMl: "1 à´Žà´£àµà´£à´‚", calories: 320, proteinG: 14, carbsG: 34, fatG: 14, oilLevel: "high", notesMl: "" },
+  { id: 9010, slug: "pizza", nameEn: "Pizza Slice", nameMl: "à´ªà´¿à´¸àµà´¸", category: "snacks", servingUnit: "1 slice", servingUnitMl: "1 à´•à´·àµà´£à´‚", calories: 270, proteinG: 11, carbsG: 32, fatG: 11, oilLevel: "high", notesMl: "" },
+  { id: 9011, slug: "shawarma", nameEn: "Shawarma Roll", nameMl: "à´·à´µàµ¼à´®", category: "dinner", servingUnit: "1 roll", servingUnitMl: "1 à´±àµ‹àµ¾", calories: 350, proteinG: 18, carbsG: 36, fatG: 15, oilLevel: "high", notesMl: "" },
+  { id: 9012, slug: "soft-drink-100", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "à´¸àµ‹à´«àµà´±àµà´±àµ à´¡àµà´°à´¿à´™àµà´•àµ", category: "snacks", servingUnit: "100 ml", servingUnitMl: "100 à´®à´¿à´²àµà´²à´¿", calories: 42, proteinG: 0, carbsG: 10.6, fatG: 0, oilLevel: "low", notesMl: "" },
+  { id: 9013, slug: "soft-drink-250", nameEn: "Soft Drink (Coke/Pepsi)", nameMl: "à´¸àµ‹à´«àµà´±àµà´±àµ à´¡àµà´°à´¿à´™àµà´•àµ", category: "snacks", servingUnit: "250 ml glass", servingUnitMl: "250 à´®à´¿à´²àµà´²à´¿", calories: 105, proteinG: 0, carbsG: 26, fatG: 0, oilLevel: "low", notesMl: "" },
+  { id: 9014, slug: "cream-biscuit", nameEn: "Cream Biscuit", nameMl: "à´•àµà´°àµ€à´‚ à´¬à´¿à´¸àµà´•àµà´•à´±àµà´±àµ", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 à´Žà´£àµà´£à´‚", calories: 110, proteinG: 1, carbsG: 15, fatG: 5, oilLevel: "medium", notesMl: "" },
+  { id: 9015, slug: "marie-biscuit", nameEn: "Marie / Glucose Biscuit", nameMl: "à´®àµ‡à´°à´¿ à´¬à´¿à´¸àµà´•àµà´•à´±àµà´±àµ", category: "snacks", servingUnit: "2 biscuits", servingUnitMl: "2 à´Žà´£àµà´£à´‚", calories: 60, proteinG: 1, carbsG: 11, fatG: 1.5, oilLevel: "low", notesMl: "" },
 ];
 
 
@@ -852,7 +852,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   function handleWhatsAppShare() {
     if (!selectedMember) return;
     const text = [
-      `*NutriTrack — ${selectedMember.name}*`,
+      `*NutriTrack â€” ${selectedMember.name}*`,
       `Date: ${loggedDate}`,
       `Target: ${goals.calorieTarget} kcal`,
       `Eaten: ${totals.calories} kcal`,
@@ -977,7 +977,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             userKey: selectedMember.memberKey,
             customName: customFoodName.trim(),
             servingUnit: "1 serving",
-            servingUnitMl: "1 സെർവിംഗ്",
+            servingUnitMl: "1 à´¸àµ†àµ¼à´µà´¿à´‚à´—àµ",
             baseCalories: Number(customFoodCalories),
             baseProteinG: 0,
             baseCarbsG: 0,
@@ -1249,94 +1249,94 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     const diff = prevW && prevW > 0 ? Number((curW - prevW).toFixed(1)) : 0;
     const eaten = logs.reduce((acc, l) => acc + (l.calculatedCalories || 0), 0);
     const doctorDisclaimer =
-      "\n\n(കുറിപ്പ്: NutriTrack ഒരു ഡോക്ടറല്ല, ഇതൊരു ഭക്ഷണ ട്രാക്കിംഗ് ടൂൾ മാത്രമാണ്. ആരോഗ്യകാര്യങ്ങളിലും മരുന്നുകളിലും എപ്പോഴും നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശത്തെയാണ് ആശ്രയിക്കേണ്ടത്.)";
+      "\n\n(à´•àµà´±à´¿à´ªàµà´ªàµ: NutriTrack à´’à´°àµ à´¡àµ‹à´•àµà´Ÿà´±à´²àµà´², à´‡à´¤àµŠà´°àµ à´­à´•àµà´·à´£ à´Ÿàµà´°à´¾à´•àµà´•à´¿à´‚à´—àµ à´Ÿàµ‚àµ¾ à´®à´¾à´¤àµà´°à´®à´¾à´£àµ. à´†à´°àµ‹à´—àµà´¯à´•à´¾à´°àµà´¯à´™àµà´™à´³à´¿à´²àµà´‚ à´®à´°àµà´¨àµà´¨àµà´•à´³à´¿à´²àµà´‚ à´Žà´ªàµà´ªàµ‹à´´àµà´‚ à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´¤àµà´¤àµ†à´¯à´¾à´£àµ à´†à´¶àµà´°à´¯à´¿à´•àµà´•àµ‡à´£àµà´Ÿà´¤àµ.)";
 
     if (healthCondition === "diabetes") {
       const interval =
         sugarControl === "monthly"
-          ? "മാസത്തിലൊരിക്കലെങ്കിലും"
+          ? "à´®à´¾à´¸à´¤àµà´¤à´¿à´²àµŠà´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚"
           : sugarControl === "3months"
-            ? "3 മാസത്തിലൊരിക്കലെങ്കിലും"
-            : "6 മാസത്തിലൊരിക്കലെങ്കിലും";
+            ? "3 à´®à´¾à´¸à´¤àµà´¤à´¿à´²àµŠà´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚"
+            : "6 à´®à´¾à´¸à´¤àµà´¤à´¿à´²àµŠà´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚";
       return {
-        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Diabetes Care)",
-        message: `നിങ്ങൾ പ്രമേഹം (Sugar) ഉള്ള പ്രൊഫൈൽ ആണ് തിരഞ്ഞെടുത്തിട്ടുള്ളത്. ${interval} ഷുഗർ ടെസ്റ്റ് നടത്തി ഡോക്ടറെ കൺസൾട്ട് ചെയ്ത് മരുന്നുകൾ അപ്‌ഡേറ്റ് ചെയ്യാൻ മറക്കരുത്.`,
+        title: "à´¡àµ‹à´•àµà´Ÿàµ¼ à´ªà´°à´¿à´¶àµ‹à´§à´¨ à´“àµ¼à´®àµà´®à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤àµ½ (Diabetes Care)",
+        message: `à´¨à´¿à´™àµà´™àµ¾ à´ªàµà´°à´®àµ‡à´¹à´‚ (Sugar) à´‰à´³àµà´³ à´ªàµà´°àµŠà´«àµˆàµ½ à´†à´£àµ à´¤à´¿à´°à´žàµà´žàµ†à´Ÿàµà´¤àµà´¤à´¿à´Ÿàµà´Ÿàµà´³àµà´³à´¤àµ. ${interval} à´·àµà´—àµ¼ à´Ÿàµ†à´¸àµà´±àµà´±àµ à´¨à´Ÿà´¤àµà´¤à´¿ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´•àµºà´¸àµ¾à´Ÿàµà´Ÿàµ à´šàµ†à´¯àµà´¤àµ à´®à´°àµà´¨àµà´¨àµà´•àµ¾ à´…à´ªàµâ€Œà´¡àµ‡à´±àµà´±àµ à´šàµ†à´¯àµà´¯à´¾àµ» à´®à´±à´•àµà´•à´°àµà´¤àµ.`,
         tip:
-          "ആപ്പിന്റെ കലോറി കണക്കുകൾ നോക്കി മാത്രം മരുന്നുകളോ ഭക്ഷണമോ സ്വയം മാറ്റരുത്. ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം ഭക്ഷണക്രമവും പരിശോധനകളും കൃത്യമായി പാലിക്കുക." +
-          (diff >= 0.8 ? ` (വെയിറ്റ് ${prevW} kg-ൽ നിന്ന് ${curW} kg ആയി ഉയരുന്നുണ്ട്; ഇതും ഡോക്ടറോട് സംസാരിക്കുന്നത് നല്ലതാണ്.)` : "") +
+          "à´†à´ªàµà´ªà´¿à´¨àµà´±àµ† à´•à´²àµ‹à´±à´¿ à´•à´£à´•àµà´•àµà´•àµ¾ à´¨àµ‹à´•àµà´•à´¿ à´®à´¾à´¤àµà´°à´‚ à´®à´°àµà´¨àµà´¨àµà´•à´³àµ‹ à´­à´•àµà´·à´£à´®àµ‹ à´¸àµà´µà´¯à´‚ à´®à´¾à´±àµà´±à´°àµà´¤àµ. à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´ªàµà´°à´•à´¾à´°à´‚ à´­à´•àµà´·à´£à´•àµà´°à´®à´µàµà´‚ à´ªà´°à´¿à´¶àµ‹à´§à´¨à´•à´³àµà´‚ à´•àµƒà´¤àµà´¯à´®à´¾à´¯à´¿ à´ªà´¾à´²à´¿à´•àµà´•àµà´•." +
+          (diff >= 0.8 ? ` (à´µàµ†à´¯à´¿à´±àµà´±àµ ${prevW} kg-àµ½ à´¨à´¿à´¨àµà´¨àµ ${curW} kg à´†à´¯à´¿ à´‰à´¯à´°àµà´¨àµà´¨àµà´£àµà´Ÿàµ; à´‡à´¤àµà´‚ à´¡àµ‹à´•àµà´Ÿà´±àµ‹à´Ÿàµ à´¸à´‚à´¸à´¾à´°à´¿à´•àµà´•àµà´¨àµà´¨à´¤àµ à´¨à´²àµà´²à´¤à´¾à´£àµ.)` : "") +
           doctorDisclaimer,
       };
     }
 
     if (healthCondition === "bp") {
       return {
-        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (BP Care)",
+        title: "à´¡àµ‹à´•àµà´Ÿàµ¼ à´ªà´°à´¿à´¶àµ‹à´§à´¨ à´“àµ¼à´®àµà´®à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤àµ½ (BP Care)",
         message:
-          "രക്തസമ്മർദ്ദം (BP) ഉള്ള പ്രൊഫൈൽ ആയതിനാൽ കുറഞ്ഞത് 3 മാസത്തിൽ ഒരിക്കലെങ്കിലും ബി.പി. പരിശോധിച്ച് ഡോക്ടറെ കാണാൻ മറക്കരുത്.",
+          "à´°à´•àµà´¤à´¸à´®àµà´®àµ¼à´¦àµà´¦à´‚ (BP) à´‰à´³àµà´³ à´ªàµà´°àµŠà´«àµˆàµ½ à´†à´¯à´¤à´¿à´¨à´¾àµ½ à´•àµà´±à´žàµà´žà´¤àµ 3 à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚ à´¬à´¿.à´ªà´¿. à´ªà´°à´¿à´¶àµ‹à´§à´¿à´šàµà´šàµ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´•à´¾à´£à´¾àµ» à´®à´±à´•àµà´•à´°àµà´¤àµ.",
         tip:
-          "മരുന്നുകൾ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മാത്രം ക്രമീകരിക്കുക. ഉപ്പ് കൂടിയ ഭക്ഷണങ്ങൾ മിതമായി കഴിക്കാനും ശ്രദ്ധിക്കുക." +
-          (diff >= 0.8 ? ` (വെയിറ്റ് വർദ്ധനവ് ${prevW} → ${curW} kg കാണുന്നുണ്ട്; അടുത്ത ചെക്കപ്പിൽ ഡോക്ടറോട് സൂചിപ്പിക്കുക.)` : "") +
+          "à´®à´°àµà´¨àµà´¨àµà´•àµ¾ à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´ªàµà´°à´•à´¾à´°à´‚ à´®à´¾à´¤àµà´°à´‚ à´•àµà´°à´®àµ€à´•à´°à´¿à´•àµà´•àµà´•. à´‰à´ªàµà´ªàµ à´•àµ‚à´Ÿà´¿à´¯ à´­à´•àµà´·à´£à´™àµà´™àµ¾ à´®à´¿à´¤à´®à´¾à´¯à´¿ à´•à´´à´¿à´•àµà´•à´¾à´¨àµà´‚ à´¶àµà´°à´¦àµà´§à´¿à´•àµà´•àµà´•." +
+          (diff >= 0.8 ? ` (à´µàµ†à´¯à´¿à´±àµà´±àµ à´µàµ¼à´¦àµà´§à´¨à´µàµ ${prevW} â†’ ${curW} kg à´•à´¾à´£àµà´¨àµà´¨àµà´£àµà´Ÿàµ; à´…à´Ÿàµà´¤àµà´¤ à´šàµ†à´•àµà´•à´ªàµà´ªà´¿àµ½ à´¡àµ‹à´•àµà´Ÿà´±àµ‹à´Ÿàµ à´¸àµ‚à´šà´¿à´ªàµà´ªà´¿à´•àµà´•àµà´•.)` : "") +
           doctorDisclaimer,
       };
     }
 
     if (healthCondition === "cholesterol") {
       return {
-        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Cholesterol Care)",
+        title: "à´¡àµ‹à´•àµà´Ÿàµ¼ à´ªà´°à´¿à´¶àµ‹à´§à´¨ à´“àµ¼à´®àµà´®à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤àµ½ (Cholesterol Care)",
         message:
-          "കൊളസ്ട്രോൾ ശ്രദ്ധിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ 6 മാസത്തിൽ ഒരിക്കലെങ്കിലും ടെസ്റ്റ് ചെയ്ത് ഡോക്ടറെ കൺസൾട്ട് ചെയ്യുക.",
+          "à´•àµŠà´³à´¸àµà´Ÿàµà´°àµ‹àµ¾ à´¶àµà´°à´¦àµà´§à´¿à´•àµà´•àµà´¨àµà´¨ à´ªàµà´°àµŠà´«àµˆàµ½ à´†à´¯à´¤à´¿à´¨à´¾àµ½ 6 à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚ à´Ÿàµ†à´¸àµà´±àµà´±àµ à´šàµ†à´¯àµà´¤àµ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´•àµºà´¸àµ¾à´Ÿàµà´Ÿàµ à´šàµ†à´¯àµà´¯àµà´•.",
         tip:
-          "ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മരുന്നുകളും വ്യായാമവും തുടരുക. വറുത്തതും എണ്ണ കൂടിയതുമായ ഭക്ഷണങ്ങൾ കുറയ്ക്കുന്നത് നല്ലതാണ്." +
+          "à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´ªàµà´°à´•à´¾à´°à´‚ à´®à´°àµà´¨àµà´¨àµà´•à´³àµà´‚ à´µàµà´¯à´¾à´¯à´¾à´®à´µàµà´‚ à´¤àµà´Ÿà´°àµà´•. à´µà´±àµà´¤àµà´¤à´¤àµà´‚ à´Žà´£àµà´£ à´•àµ‚à´Ÿà´¿à´¯à´¤àµà´®à´¾à´¯ à´­à´•àµà´·à´£à´™àµà´™àµ¾ à´•àµà´±à´¯àµà´•àµà´•àµà´¨àµà´¨à´¤àµ à´¨à´²àµà´²à´¤à´¾à´£àµ." +
           doctorDisclaimer,
       };
     }
 
     if (healthCondition === "thyroid" || healthCondition === "medication") {
       return {
-        title: "ഡോക്ടർ പരിശോധന ഓർമ്മപ്പെടുത്തൽ (Health Checkup)",
+        title: "à´¡àµ‹à´•àµà´Ÿàµ¼ à´ªà´°à´¿à´¶àµ‹à´§à´¨ à´“àµ¼à´®àµà´®à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤àµ½ (Health Checkup)",
         message:
-          "നിങ്ങൾ തൈറോയ്ഡ് / സ്ഥിരമായി മരുന്ന് കഴിക്കുന്ന പ്രൊഫൈൽ ആയതിനാൽ 3–6 മാസത്തിലൊരിക്കലെങ്കിലും ലാബ് ടെസ്റ്റ് നടത്തി ഡോക്ടറെ കണ്ട് മരുന്നുകൾ അപ്‌ഡേറ്റ് ചെയ്യുക.",
+          "à´¨à´¿à´™àµà´™àµ¾ à´¤àµˆà´±àµ‹à´¯àµà´¡àµ / à´¸àµà´¥à´¿à´°à´®à´¾à´¯à´¿ à´®à´°àµà´¨àµà´¨àµ à´•à´´à´¿à´•àµà´•àµà´¨àµà´¨ à´ªàµà´°àµŠà´«àµˆàµ½ à´†à´¯à´¤à´¿à´¨à´¾àµ½ 3â€“6 à´®à´¾à´¸à´¤àµà´¤à´¿à´²àµŠà´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚ à´²à´¾à´¬àµ à´Ÿàµ†à´¸àµà´±àµà´±àµ à´¨à´Ÿà´¤àµà´¤à´¿ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´•à´£àµà´Ÿàµ à´®à´°àµà´¨àµà´¨àµà´•àµ¾ à´…à´ªàµâ€Œà´¡àµ‡à´±àµà´±àµ à´šàµ†à´¯àµà´¯àµà´•.",
         tip:
-          "ഇത്തരം ആരോഗ്യകാര്യങ്ങളിൽ ആപ്പിനെ മാത്രം ആശ്രയിക്കരുത്; നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശം തന്നെയാണ് ഏറ്റവും പ്രധാനം." +
+          "à´‡à´¤àµà´¤à´°à´‚ à´†à´°àµ‹à´—àµà´¯à´•à´¾à´°àµà´¯à´™àµà´™à´³à´¿àµ½ à´†à´ªàµà´ªà´¿à´¨àµ† à´®à´¾à´¤àµà´°à´‚ à´†à´¶àµà´°à´¯à´¿à´•àµà´•à´°àµà´¤àµ; à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´‚ à´¤à´¨àµà´¨àµ†à´¯à´¾à´£àµ à´à´±àµà´±à´µàµà´‚ à´ªàµà´°à´§à´¾à´¨à´‚." +
           doctorDisclaimer,
       };
     }
 
     if (diff >= 1.5 || diff <= -1.5) {
       return {
-        title: "വെയിറ്റ് മാറ്റം — ശ്രദ്ധിക്കുക (Weight Check)",
-        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റിൽ ശ്രദ്ധേയമായ മാറ്റം (${curW} kg) കാണുന്നുണ്ട്.`,
+        title: "à´µàµ†à´¯à´¿à´±àµà´±àµ à´®à´¾à´±àµà´±à´‚ â€” à´¶àµà´°à´¦àµà´§à´¿à´•àµà´•àµà´• (Weight Check)",
+        message: `à´•à´´à´¿à´žàµà´ž à´¤à´µà´£à´¤àµà´¤àµ† (${prevW} kg) à´…à´ªàµ‡à´•àµà´·à´¿à´šàµà´šàµ à´µàµ†à´¯à´¿à´±àµà´±à´¿àµ½ à´¶àµà´°à´¦àµà´§àµ‡à´¯à´®à´¾à´¯ à´®à´¾à´±àµà´±à´‚ (${curW} kg) à´•à´¾à´£àµà´¨àµà´¨àµà´£àµà´Ÿàµ.`,
         tip:
-          "കാരണങ്ങൾ അറിയാനായി ഒരു ഡോക്ടറെ കണ്ട് പരിശോധന നടത്തുന്നത് നല്ലതാണ്. ചെറിയ വ്യായാമവും സമീകൃത ആഹാരവും പിന്തുടരുക." +
+          "à´•à´¾à´°à´£à´™àµà´™àµ¾ à´…à´±à´¿à´¯à´¾à´¨à´¾à´¯à´¿ à´’à´°àµ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´•à´£àµà´Ÿàµ à´ªà´°à´¿à´¶àµ‹à´§à´¨ à´¨à´Ÿà´¤àµà´¤àµà´¨àµà´¨à´¤àµ à´¨à´²àµà´²à´¤à´¾à´£àµ. à´šàµ†à´±à´¿à´¯ à´µàµà´¯à´¾à´¯à´¾à´®à´µàµà´‚ à´¸à´®àµ€à´•àµƒà´¤ à´†à´¹à´¾à´°à´µàµà´‚ à´ªà´¿à´¨àµà´¤àµà´Ÿà´°àµà´•." +
           doctorDisclaimer,
       };
     }
 
     if (diff >= 0.8) {
       return {
-        title: "ചെറിയൊരു കരുതൽ (Gentle Suggestion)",
-        message: `കഴിഞ്ഞ തവണത്തെ (${prevW} kg) അപേക്ഷിച്ച് വെയിറ്റിൽ ചെറിയ വർദ്ധനവ് (${curW} kg) കാണുന്നുണ്ട്.`,
+        title: "à´šàµ†à´±à´¿à´¯àµŠà´°àµ à´•à´°àµà´¤àµ½ (Gentle Suggestion)",
+        message: `à´•à´´à´¿à´žàµà´ž à´¤à´µà´£à´¤àµà´¤àµ† (${prevW} kg) à´…à´ªàµ‡à´•àµà´·à´¿à´šàµà´šàµ à´µàµ†à´¯à´¿à´±àµà´±à´¿àµ½ à´šàµ†à´±à´¿à´¯ à´µàµ¼à´¦àµà´§à´¨à´µàµ (${curW} kg) à´•à´¾à´£àµà´¨àµà´¨àµà´£àµà´Ÿàµ.`,
         tip:
-          "ഭക്ഷണം ഒറ്റയടിക്ക് കുറയ്ക്കേണ്ടതില്ല — ദിവസവും 20–30 മിനിറ്റ് ചെറിയൊരു നടത്തമോ വ്യായാമമോ ചേർത്താൽ നല്ല ബാലൻസ് ലഭിക്കും." +
+          "à´­à´•àµà´·à´£à´‚ à´’à´±àµà´±à´¯à´Ÿà´¿à´•àµà´•àµ à´•àµà´±à´¯àµà´•àµà´•àµ‡à´£àµà´Ÿà´¤à´¿à´²àµà´² â€” à´¦à´¿à´µà´¸à´µàµà´‚ 20â€“30 à´®à´¿à´¨à´¿à´±àµà´±àµ à´šàµ†à´±à´¿à´¯àµŠà´°àµ à´¨à´Ÿà´¤àµà´¤à´®àµ‹ à´µàµà´¯à´¾à´¯à´¾à´®à´®àµ‹ à´šàµ‡àµ¼à´¤àµà´¤à´¾àµ½ à´¨à´²àµà´² à´¬à´¾à´²àµ»à´¸àµ à´²à´­à´¿à´•àµà´•àµà´‚." +
           doctorDisclaimer,
       };
     }
 
     if (eaten > 2200) {
       return {
-        title: "ഇന്നത്തെ ബാലൻസ് (Gentle Suggestion)",
-        message: `ഇന്നത്തെ കലോറി ഏകദേശം ${eaten} kcal ആണ്.`,
+        title: "à´‡à´¨àµà´¨à´¤àµà´¤àµ† à´¬à´¾à´²àµ»à´¸àµ (Gentle Suggestion)",
+        message: `à´‡à´¨àµà´¨à´¤àµà´¤àµ† à´•à´²àµ‹à´±à´¿ à´à´•à´¦àµ‡à´¶à´‚ ${eaten} kcal à´†à´£àµ.`,
         tip:
-          "ഭക്ഷണത്തിനൊപ്പം വൈകുന്നേരം അല്പം നടക്കുകയോ ധാരാളം വെള്ളം കുടിക്കുകയോ ചെയ്താൽ കൂടുതൽ ഉന്മേഷം തോന്നും." +
+          "à´­à´•àµà´·à´£à´¤àµà´¤à´¿à´¨àµŠà´ªàµà´ªà´‚ à´µàµˆà´•àµà´¨àµà´¨àµ‡à´°à´‚ à´…à´²àµà´ªà´‚ à´¨à´Ÿà´•àµà´•àµà´•à´¯àµ‹ à´§à´¾à´°à´¾à´³à´‚ à´µàµ†à´³àµà´³à´‚ à´•àµà´Ÿà´¿à´•àµà´•àµà´•à´¯àµ‹ à´šàµ†à´¯àµà´¤à´¾àµ½ à´•àµ‚à´Ÿàµà´¤àµ½ à´‰à´¨àµà´®àµ‡à´·à´‚ à´¤àµ‹à´¨àµà´¨àµà´‚." +
           doctorDisclaimer,
       };
     }
 
     return {
-      title: "നല്ല തുടക്കം! (Gentle Suggestion)",
-      message: "നിങ്ങളുടെ ഇപ്പോഴത്തെ ഭക്ഷണരീതിയും വെയിറ്റും നല്ല ബാലൻസിലാണ്.",
+      title: "à´¨à´²àµà´² à´¤àµà´Ÿà´•àµà´•à´‚! (Gentle Suggestion)",
+      message: "à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´‡à´ªàµà´ªàµ‹à´´à´¤àµà´¤àµ† à´­à´•àµà´·à´£à´°àµ€à´¤à´¿à´¯àµà´‚ à´µàµ†à´¯à´¿à´±àµà´±àµà´‚ à´¨à´²àµà´² à´¬à´¾à´²àµ»à´¸à´¿à´²à´¾à´£àµ.",
       tip:
-        "മാസത്തിൽ ഒരിക്കലെങ്കിലും വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യുകയും, ആരോഗ്യകാര്യങ്ങളിൽ സംശയമുണ്ടെങ്കിൽ ഡോക്ടറെ സമീപിക്കുകയും ചെയ്യുക." +
+        "à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚ à´µàµ†à´¯à´¿à´±àµà´±àµ à´…à´ªàµâ€Œà´¡àµ‡à´±àµà´±àµ à´šàµ†à´¯àµà´¯àµà´•à´¯àµà´‚, à´†à´°àµ‹à´—àµà´¯à´•à´¾à´°àµà´¯à´™àµà´™à´³à´¿àµ½ à´¸à´‚à´¶à´¯à´®àµà´£àµà´Ÿàµ†à´™àµà´•à´¿àµ½ à´¡àµ‹à´•àµà´Ÿà´±àµ† à´¸à´®àµ€à´ªà´¿à´•àµà´•àµà´•à´¯àµà´‚ à´šàµ†à´¯àµà´¯àµà´•." +
         doctorDisclaimer,
     };
   }
@@ -1359,7 +1359,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <div className="flex items-center gap-1.5"><img src="/nutritrack-logo.svg" alt="NutriTrack Logo" className="h-6 w-6 shrink-0 rounded-md shadow-xs" /><span className="text-base font-black text-[#2a1b17] sm:text-lg">NutriTrack</span>
               </div>
                 <span className="mt-0.5 text-[9.5px] font-bold leading-snug text-[#2a1b17]">
-                  ഭക്ഷണ ട്രാക്കിംഗ് ആപ്പ്<br />(മെഡിക്കൽ ഉപദേശമല്ല)
+                  à´­à´•àµà´·à´£ à´Ÿàµà´°à´¾à´•àµà´•à´¿à´‚à´—àµ à´†à´ªàµà´ªàµ<br />(à´®àµ†à´¡à´¿à´•àµà´•àµ½ à´‰à´ªà´¦àµ‡à´¶à´®à´²àµà´²)
                 </span>
               </div>
             </div>
@@ -1454,7 +1454,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               Health, Calorie &amp; Nutrition Calculator
             </h2>
             <span className="text-[9.5px] font-semibold leading-tight text-[#6e5a52] whitespace-nowrap">
-              ഒരു തവണ വിവരങ്ങൾ നൽകിയാൽ 3 റിസൾട്ടും കാണാം
+              à´’à´°àµ à´¤à´µà´£ à´µà´¿à´µà´°à´™àµà´™àµ¾ à´¨àµ½à´•à´¿à´¯à´¾àµ½ 3 à´±à´¿à´¸àµ¾à´Ÿàµà´Ÿàµà´‚ à´•à´¾à´£à´¾à´‚
             </span>
           </div>
 
@@ -1596,15 +1596,15 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     <div>
                       <div className="text-sm font-black text-[#2a1b17]">{m.name}</div>
                       <div className="text-xs font-semibold text-[#6e5a52]">
-                        Age: {calculateAgeFromDob(m.dob, m.age) ?? "-"} · {m.gender ?? "-"}
+                        Age: {calculateAgeFromDob(m.dob, m.age) ?? "-"} Â· {m.gender ?? "-"}
                         {getBirthdayStatus(m.dob) === "today" && (
                           <span className="ml-1.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-black text-emerald-800">
-                            🎂 Happy Birthday!
+                            ðŸŽ‚ Happy Birthday!
                           </span>
                         )}
                         {getBirthdayStatus(m.dob) === "tomorrow" && (
                           <span className="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-black text-amber-800">
-                            🎉 Advance Happy Birthday!
+                            ðŸŽ‰ Advance Happy Birthday!
                           </span>
                         )}
                         <span className="mt-1 flex items-center gap-1.5">
@@ -1613,14 +1613,14 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                             onClick={(e) => openEditMember(m, e)}
                             className="rounded border border-[#bfdbfe] bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-[#1e3a8a] hover:bg-blue-100"
                           >
-                            ✏️ Edit
+                            âœï¸ Edit
                           </button>
                           <button
                             type="button"
                             onClick={(e) => handleDeleteMember(m, e)}
                             className="rounded border border-rose-200 bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 hover:bg-rose-100"
                           >
-                            🗑️ Delete
+                            ðŸ—‘ï¸ Delete
                           </button>
                         </span>
                       </div>
@@ -1656,7 +1656,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                               : "bg-emerald-50 text-emerald-700"
                           }`}
                         >
-                          {yStat.eaten} kcal · {isOver ? `Over +${yStat.diff}` : "Balanced"}
+                          {yStat.eaten} kcal Â· {isOver ? `Over +${yStat.diff}` : "Balanced"}
                         </span>
                         </div>
                       ) : (
@@ -1769,7 +1769,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     }`}
                     title="Daily 9 PM Dinner Reminder"
                   >
-                    {reminderEnabled ? "🔔 Reminder ON" : "🔔 Reminder"}
+                    {reminderEnabled ? "ðŸ”” Reminder ON" : "ðŸ”” Reminder"}
                   </button>
                 </div>
               </div>
@@ -1778,8 +1778,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <div>
                   <h2 className="text-lg font-black text-[#2a1b17]">{selectedMember.name}</h2>
                   <p className="text-xs font-semibold text-[#6e5a52]">
-                    Age {selectedMember.age ?? "-"} · {selectedMember.weightKg ?? "-"} kg ·{" "}
-                    {selectedMember.heightCm ?? "-"} cm · {selectedMember.gender ?? "-"}
+                    Age {selectedMember.age ?? "-"} Â· {selectedMember.weightKg ?? "-"} kg Â·{" "}
+                    {selectedMember.heightCm ?? "-"} cm Â· {selectedMember.gender ?? "-"}
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5 text-center text-xs">
@@ -1874,7 +1874,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               <div className="flex flex-col justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-sky-900">
-                    💧 Water: {waterGlasses}/8 gl
+                    ðŸ’§ Water: {waterGlasses}/8 gl
                   </span>
                   <div className="flex items-center gap-1">
                     <button
@@ -1899,7 +1899,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-amber-900">
-                  🔥 Workout: {burnedCalories} kcal
+                  ðŸ”¥ Workout: {burnedCalories} kcal
                 </span>
                 <button
                   type="button"
@@ -1952,7 +1952,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       {workouts.map((w) => (
                         <div key={w.id} className="flex items-center justify-between py-1 text-[11px]">
                           <span className="font-semibold">
-                            {w.label} · {w.amount} {w.unit}
+                            {w.label} Â· {w.amount} {w.unit}
                           </span>
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-emerald-700">-{w.burned} kcal</span>
@@ -1977,7 +1977,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#1e3a8a]">
-                  🎉 Feast Plan
+                  ðŸŽ‰ Feast Plan
                 </span>
                 <button
                   type="button"
@@ -1995,7 +1995,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       type="text"
                       value={feastQuestion}
                       onChange={(e) => setFeastQuestion(e.target.value)}
-                      placeholder="നാളെ ഫങ്ഷൻ ഉണ്ട് / ഇന്ന് ഓവർ ആയി..."
+                      placeholder="à´¨à´¾à´³àµ† à´«à´™àµà´·àµ» à´‰à´£àµà´Ÿàµ / à´‡à´¨àµà´¨àµ à´“à´µàµ¼ à´†à´¯à´¿..."
                       className="h-9 flex-1 rounded-lg border border-[#d6c2a8] px-2 text-[11px]"
                     />
                     <button
@@ -2008,7 +2008,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       }`}
                       title="Ask in Malayalam"
                     >
-                      🎤ML
+                      ðŸŽ¤ML
                     </button>
                     <button
                       type="button"
@@ -2020,7 +2020,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       }`}
                       title="Ask in English"
                     >
-                      🎤EN
+                      ðŸŽ¤EN
                     </button>
                   </div>
 
@@ -2029,23 +2029,23 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       type="button"
                       onClick={() =>
                         setFeastReply(
-                          buildFeastPlanReply("നാളെ ഫങ്ഷൻ ഉണ്ട്", goals.calorieTarget, totals.calories)
+                          buildFeastPlanReply("à´¨à´¾à´³àµ† à´«à´™àµà´·àµ» à´‰à´£àµà´Ÿàµ", goals.calorieTarget, totals.calories)
                         )
                       }
                       className="rounded-md bg-[#1e3a8a] px-2.5 py-1 text-[10px] font-bold text-white"
                     >
-                      നാളെ ഫങ്ഷൻ (3-Day Plan)
+                      à´¨à´¾à´³àµ† à´«à´™àµà´·àµ» (3-Day Plan)
                     </button>
                     <button
                       type="button"
                       onClick={() =>
                         setFeastReply(
-                          buildFeastPlanReply("ഇന്ന് ഭക്ഷണം ഓവർ ആയി", goals.calorieTarget, totals.calories)
+                          buildFeastPlanReply("à´‡à´¨àµà´¨àµ à´­à´•àµà´·à´£à´‚ à´“à´µàµ¼ à´†à´¯à´¿", goals.calorieTarget, totals.calories)
                         )
                       }
                       className="rounded-md bg-[#661c27] px-2.5 py-1 text-[10px] font-bold text-white"
                     >
-                      ഇന്ന് ഓവർ ആയി (Recovery)
+                      à´‡à´¨àµà´¨àµ à´“à´µàµ¼ à´†à´¯à´¿ (Recovery)
                     </button>
                     <button
                       type="button"
@@ -2098,7 +2098,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         className="flex items-center justify-between py-1.5 text-xs"
                       >
                         <span className="font-bold">
-                          {getLogDisplayName(log)}{log.servingUnit ? ` · ${log.servingUnit}` : ""}
+                          {getLogDisplayName(log)}{log.servingUnit ? ` Â· ${log.servingUnit}` : ""}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-[#661c27]">
@@ -2138,10 +2138,10 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         return (
                           <>
                             {recommended.length > 0 && (
-                              <optgroup label={`★ Recommended for ${slotLabel}`}>
+                              <optgroup label={`â˜… Recommended for ${slotLabel}`}>
                                 {recommended.map((f) => (
                                   <option key={f.id} value={f.id}>
-                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                    {f.nameEn} Â· {f.servingUnit} ({f.calories} kcal)
                                   </option>
                                 ))}
                               </optgroup>
@@ -2150,7 +2150,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                               <optgroup label="Other Foods">
                                 {others.map((f) => (
                                   <option key={f.id} value={f.id}>
-                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                    {f.nameEn} Â· {f.servingUnit} ({f.calories} kcal)
                                   </option>
                                 ))}
                               </optgroup>
@@ -2203,7 +2203,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                           : "border-[#d6c2a8] bg-[#fbf5ec] text-[#2a1b17]"
                       }`}
                     >
-                      🎤ML
+                      ðŸŽ¤ML
                     </button>
                     <button
                       type="button"
@@ -2215,7 +2215,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                           : "border-[#d6c2a8] bg-[#fbf5ec] text-[#2a1b17]"
                       }`}
                     >
-                      🎤EN
+                      ðŸŽ¤EN
                     </button>
                   </div>
 
@@ -2280,7 +2280,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         className="flex items-center justify-between rounded-lg border border-[#eadbc8] bg-[#fffcf7] px-2.5 py-1.5 text-xs"
                       >
                         <span className="truncate font-semibold">
-                          {item.name} ({item.portion}) · {item.calories} kcal
+                          {item.name} ({item.portion}) Â· {item.calories} kcal
                         </span>
                         <button
                           type="button"
@@ -2302,13 +2302,13 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     {/* Medical Disclaimer Footer */}
         <footer className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[10.5px] leading-relaxed text-[#2a1b17]">
           <p className="font-bold text-amber-900">
-            ⚠️ ശ്രദ്ധിക്കുക (Medical Disclaimer):
+            âš ï¸ à´¶àµà´°à´¦àµà´§à´¿à´•àµà´•àµà´• (Medical Disclaimer):
           </p>
           <p>
-            NutriTrack ഒരു മെഡിക്കൽ ഉപദേശമല്ല; ഭക്ഷണ വിവരങ്ങൾ ട്രാക്ക് ചെയ്യാനുള്ള ഒരു സ്മാർട്ട് ടൂൾ
-            മാത്രമാണ്. ഏതെങ്കിലും അസുഖമുള്ളവരോ മരുന്ന് കഴിക്കുന്നവരോ ഇതിലെ കലോറി കണക്കുകൾ നോക്കി
-            സ്വയം ഭക്ഷണനിയന്ത്രണം വരുത്തരുത്. നിങ്ങളുടെ ഡോക്ടറുടെ നിർദ്ദേശപ്രകാരം മാത്രം ഭക്ഷണത്തിൽ
-            മാറ്റങ്ങൾ വരുത്തുക.
+            NutriTrack à´’à´°àµ à´®àµ†à´¡à´¿à´•àµà´•àµ½ à´‰à´ªà´¦àµ‡à´¶à´®à´²àµà´²; à´­à´•àµà´·à´£ à´µà´¿à´µà´°à´™àµà´™àµ¾ à´Ÿàµà´°à´¾à´•àµà´•àµ à´šàµ†à´¯àµà´¯à´¾à´¨àµà´³àµà´³ à´’à´°àµ à´¸àµà´®à´¾àµ¼à´Ÿàµà´Ÿàµ à´Ÿàµ‚àµ¾
+            à´®à´¾à´¤àµà´°à´®à´¾à´£àµ. à´à´¤àµ†à´™àµà´•à´¿à´²àµà´‚ à´…à´¸àµà´–à´®àµà´³àµà´³à´µà´°àµ‹ à´®à´°àµà´¨àµà´¨àµ à´•à´´à´¿à´•àµà´•àµà´¨àµà´¨à´µà´°àµ‹ à´‡à´¤à´¿à´²àµ† à´•à´²àµ‹à´±à´¿ à´•à´£à´•àµà´•àµà´•àµ¾ à´¨àµ‹à´•àµà´•à´¿
+            à´¸àµà´µà´¯à´‚ à´­à´•àµà´·à´£à´¨à´¿à´¯à´¨àµà´¤àµà´°à´£à´‚ à´µà´°àµà´¤àµà´¤à´°àµà´¤àµ. à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´¡àµ‹à´•àµà´Ÿà´±àµà´Ÿàµ† à´¨à´¿àµ¼à´¦àµà´¦àµ‡à´¶à´ªàµà´°à´•à´¾à´°à´‚ à´®à´¾à´¤àµà´°à´‚ à´­à´•àµà´·à´£à´¤àµà´¤à´¿àµ½
+            à´®à´¾à´±àµà´±à´™àµà´™àµ¾ à´µà´°àµà´¤àµà´¤àµà´•.
           </p>
           <p className="mt-1 text-[9.5px] text-[#6e5a52]">
             This app is a smart food-tracking tool, not medical advice. If you have any medical
@@ -2326,8 +2326,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               {healthCondition && healthCondition !== "none" ? "Weekly Special Care Check-in" : "Monthly Weight Check-in"}
             </h3>
             <p className="text-xs leading-relaxed text-[#2a1b17]">
-              നിങ്ങളുടെ പുരോഗതി കൃത്യമായി അറിയാൻ ആഴ്ചയിലോ മാസത്തിൽ ഒരിക്കലെങ്കിലുമോ പുതിയ
-              വെയിറ്റ് അപ്‌ഡേറ്റ് ചെയ്യാൻ ശ്രമിക്കണേ.
+              à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´ªàµà´°àµ‹à´—à´¤à´¿ à´•àµƒà´¤àµà´¯à´®à´¾à´¯à´¿ à´…à´±à´¿à´¯à´¾àµ» à´†à´´àµà´šà´¯à´¿à´²àµ‹ à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´®àµ‹ à´ªàµà´¤à´¿à´¯
+              à´µàµ†à´¯à´¿à´±àµà´±àµ à´…à´ªàµâ€Œà´¡àµ‡à´±àµà´±àµ à´šàµ†à´¯àµà´¯à´¾àµ» à´¶àµà´°à´®à´¿à´•àµà´•à´£àµ‡.
             </p>
             <div className="flex items-center gap-2">
               <input
@@ -2344,9 +2344,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             {(Number(age) || 30) < 20 && (
               <div className="space-y-1.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5">
                 <p className="text-[11px] font-semibold leading-snug text-emerald-950">
-                  🌱 20 വയസ്സിന് താഴെയുള്ള കുട്ടികൾ വളരുന്ന പ്രായമായതിനാൽ{" "}
-                  <strong>6 മാസത്തിൽ ഒരിക്കലെങ്കിലും Height (ഉയരം)</strong> അപ്‌ഡേറ്റ് ചെയ്യാൻ
-                  മറക്കല്ലേ!
+                  ðŸŒ± 20 à´µà´¯à´¸àµà´¸à´¿à´¨àµ à´¤à´¾à´´àµ†à´¯àµà´³àµà´³ à´•àµà´Ÿàµà´Ÿà´¿à´•àµ¾ à´µà´³à´°àµà´¨àµà´¨ à´ªàµà´°à´¾à´¯à´®à´¾à´¯à´¤à´¿à´¨à´¾àµ½{" "}
+                  <strong>6 à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•à´²àµ†à´™àµà´•à´¿à´²àµà´‚ Height (à´‰à´¯à´°à´‚)</strong> à´…à´ªàµâ€Œà´¡àµ‡à´±àµà´±àµ à´šàµ†à´¯àµà´¯à´¾àµ»
+                  à´®à´±à´•àµà´•à´²àµà´²àµ‡!
                 </p>
                 <div className="flex items-center gap-2">
                   <input
@@ -2372,17 +2372,17 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 className="h-9 w-full rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-xs font-bold"
               >
                 <option value="none">No Major Health Issues</option>
-                <option value="diabetes">Diabetes / Sugar (പ്രമേഹം)</option>
-                <option value="bp">High BP (രക്തസമ്മർദ്ദം)</option>
-                <option value="cholesterol">Cholesterol (കൊളസ്ട്രോൾ)</option>
-                <option value="thyroid">Thyroid (തൈറോയ്ഡ്)</option>
+                <option value="diabetes">Diabetes / Sugar (à´ªàµà´°à´®àµ‡à´¹à´‚)</option>
+                <option value="bp">High BP (à´°à´•àµà´¤à´¸à´®àµà´®àµ¼à´¦àµà´¦à´‚)</option>
+                <option value="cholesterol">Cholesterol (à´•àµŠà´³à´¸àµà´Ÿàµà´°àµ‹àµ¾)</option>
+                <option value="thyroid">Thyroid (à´¤àµˆà´±àµ‹à´¯àµà´¡àµ)</option>
                 <option value="medication">Heart / Blood Thinner / Regular Medication</option>
               </select>
             </div>
             <div className="space-y-1.5 rounded-lg border border-sky-200 bg-sky-50/70 p-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[10.5px] font-bold text-sky-900">
-                  📄 Doctor Note / Discharge Summary (Optional)
+                  ðŸ“„ Doctor Note / Discharge Summary (Optional)
                 </span>
                 <label className="cursor-pointer rounded-md bg-sky-700 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-sky-800">
                   {scanLoading ? "Reading..." : "Scan Photo"}
@@ -2405,7 +2405,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   )}
                   {scanResult.waterLimitLiters && (
                     <p className="text-sky-800">
-                      💧 Water limit: <strong>{scanResult.waterLimitLiters} L/day</strong>
+                      ðŸ’§ Water limit: <strong>{scanResult.waterLimitLiters} L/day</strong>
                     </p>
                   )}
                   {Array.isArray(scanResult.restrictions) && scanResult.restrictions.length > 0 && (
@@ -2440,7 +2440,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       }}
                       className="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white"
                     >
-                      ✅ Confirm &amp; Save
+                      âœ… Confirm &amp; Save
                     </button>
                   </div>
                 </div>
@@ -2449,16 +2449,16 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             {healthCondition === "diabetes" && (
               <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50/70 p-2">
                 <label className="block text-[10px] font-bold text-amber-900">
-                  Sugar Variation / Control (ഷുഗറിന്റെ വ്യതിയാനം)
+                  Sugar Variation / Control (à´·àµà´—à´±à´¿à´¨àµà´±àµ† à´µàµà´¯à´¤à´¿à´¯à´¾à´¨à´‚)
                 </label>
                 <select
                   value={sugarControl}
                   onChange={(e) => setSugarControl(e.target.value)}
                   className="h-8 w-full rounded-md border border-amber-300 bg-white px-2 text-xs font-bold"
                 >
-                  <option value="monthly">Frequent Variation / High (മാസത്തിൽ ഒരിക്കൽ)</option>
-                  <option value="3months">Moderate Variation (3 മാസത്തിൽ ഒരിക്കൽ)</option>
-                  <option value="6months">Mostly Controlled (6 മാസത്തിൽ ഒരിക്കൽ)</option>
+                  <option value="monthly">Frequent Variation / High (à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•àµ½)</option>
+                  <option value="3months">Moderate Variation (3 à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•àµ½)</option>
+                  <option value="6months">Mostly Controlled (6 à´®à´¾à´¸à´¤àµà´¤à´¿àµ½ à´’à´°à´¿à´•àµà´•àµ½)</option>
                 </select>
               </div>
             )}
@@ -2672,12 +2672,12 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 stored on our server, and data older than 100 days is automatically removed.
               </p>
               <p className="border-t border-[#f2e6d6] pt-2.5">
-                കേരളത്തിലെ കുടുംബങ്ങൾക്കായി തയ്യാറാക്കിയ ലളിതമായ ഒരു ഡെയിലി ഫുഡ് &amp; കലോറി
-                ട്രാക്കറാണ് <strong>കേരള കാൽ</strong>. നിങ്ങളുടെ ഉയരത്തിനനുസരിച്ചുള്ള ശരിയായ
-                തൂക്കം പരിശോധിക്കാനും, ദിവസേനയുള്ള ഭക്ഷണം (പ്രഭാതഭക്ഷണം, ഉച്ചഭക്ഷണം,
-                രാത്രിഭക്ഷണം, സ്നാക്സ്) രേഖപ്പെടുത്താനും, 30/90 ദിവസത്തെ കലോറി ചാർട്ട് PDF ആയി
-                ഡൗൺലോഡ് ചെയ്യാനും ഇതിലൂടെ സാധിക്കും. ഫോട്ടോകൾ സെർവറിൽ സേവ് ചെയ്യാറില്ല, 100
-                ദിവസത്തിലധികം പഴക്കമുള്ള വിവരങ്ങൾ ഓട്ടോമാറ്റിക് ആയി ഡിലീറ്റ് ആകും.
+                à´•àµ‡à´°à´³à´¤àµà´¤à´¿à´²àµ† à´•àµà´Ÿàµà´‚à´¬à´™àµà´™àµ¾à´•àµà´•à´¾à´¯à´¿ à´¤à´¯àµà´¯à´¾à´±à´¾à´•àµà´•à´¿à´¯ à´²à´³à´¿à´¤à´®à´¾à´¯ à´’à´°àµ à´¡àµ†à´¯à´¿à´²à´¿ à´«àµà´¡àµ &amp; à´•à´²àµ‹à´±à´¿
+                à´Ÿàµà´°à´¾à´•àµà´•à´±à´¾à´£àµ <strong>à´•àµ‡à´°à´³ à´•à´¾àµ½</strong>. à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´‰à´¯à´°à´¤àµà´¤à´¿à´¨à´¨àµà´¸à´°à´¿à´šàµà´šàµà´³àµà´³ à´¶à´°à´¿à´¯à´¾à´¯
+                à´¤àµ‚à´•àµà´•à´‚ à´ªà´°à´¿à´¶àµ‹à´§à´¿à´•àµà´•à´¾à´¨àµà´‚, à´¦à´¿à´µà´¸àµ‡à´¨à´¯àµà´³àµà´³ à´­à´•àµà´·à´£à´‚ (à´ªàµà´°à´­à´¾à´¤à´­à´•àµà´·à´£à´‚, à´‰à´šàµà´šà´­à´•àµà´·à´£à´‚,
+                à´°à´¾à´¤àµà´°à´¿à´­à´•àµà´·à´£à´‚, à´¸àµà´¨à´¾à´•àµà´¸àµ) à´°àµ‡à´–à´ªàµà´ªàµ†à´Ÿàµà´¤àµà´¤à´¾à´¨àµà´‚, 30/90 à´¦à´¿à´µà´¸à´¤àµà´¤àµ† à´•à´²àµ‹à´±à´¿ à´šà´¾àµ¼à´Ÿàµà´Ÿàµ PDF à´†à´¯à´¿
+                à´¡àµ—àµºà´²àµ‹à´¡àµ à´šàµ†à´¯àµà´¯à´¾à´¨àµà´‚ à´‡à´¤à´¿à´²àµ‚à´Ÿàµ† à´¸à´¾à´§à´¿à´•àµà´•àµà´‚. à´«àµ‹à´Ÿàµà´Ÿàµ‹à´•àµ¾ à´¸àµ†àµ¼à´µà´±à´¿àµ½ à´¸àµ‡à´µàµ à´šàµ†à´¯àµà´¯à´¾à´±à´¿à´²àµà´², 100
+                à´¦à´¿à´µà´¸à´¤àµà´¤à´¿à´²à´§à´¿à´•à´‚ à´ªà´´à´•àµà´•à´®àµà´³àµà´³ à´µà´¿à´µà´°à´™àµà´™àµ¾ à´“à´Ÿàµà´Ÿàµ‹à´®à´¾à´±àµà´±à´¿à´•àµ à´†à´¯à´¿ à´¡à´¿à´²àµ€à´±àµà´±àµ à´†à´•àµà´‚.
               </p>
             </div>
             <button
@@ -2705,7 +2705,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 onClick={() => setEditingMember(null)}
                 className="rounded px-2 py-0.5 text-xs font-bold text-[#6e5a52] hover:bg-gray-100"
               >
-                ✕
+                âœ•
               </button>
             </div>
             <div>
@@ -2802,20 +2802,20 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 onClick={() => setShowPrevMonthReport(false)}
                 className="rounded px-2 py-0.5 text-xs font-bold text-[#6e5a52] hover:bg-gray-100"
               >
-                ✕
+                âœ•
               </button>
             </div>
             <div className="space-y-1.5 rounded-xl bg-emerald-50/70 p-3 text-xs leading-relaxed text-[#2a1b17]">
-              <p className="font-bold text-emerald-900">🌟 കഴിഞ്ഞ മാസം നിങ്ങൾ വളരെ നന്നായി ശ്രമിച്ചു!</p>
+              <p className="font-bold text-emerald-900">ðŸŒŸ à´•à´´à´¿à´žàµà´ž à´®à´¾à´¸à´‚ à´¨à´¿à´™àµà´™àµ¾ à´µà´³à´°àµ† à´¨à´¨àµà´¨à´¾à´¯à´¿ à´¶àµà´°à´®à´¿à´šàµà´šàµ!</p>
               <ul className="list-disc space-y-1 pl-4">
-                <li>ആഹാര വിവരങ്ങൾ കൃത്യമായി ട്രാക്ക് ചെയ്യാൻ നിങ്ങൾ കാണിച്ച ശ്രദ്ധ പ്രശംസനീയമാണ്.</li>
-                <li>നല്ല ശീലങ്ങൾ തുടരാൻ നിങ്ങൾ സ്ഥിരമായി ആപ്പ് ഉപയോഗിക്കുന്നത് വലിയ മാറ്റം ഉണ്ടാക്കും.</li>
-                <li>നിങ്ങളുടെ പ്രോട്ടീനും വെള്ളത്തിന്റെ അളവും ശ്രദ്ധിക്കുന്നത് ആരോഗ്യത്തിന് വലിയ കരുത്താണ്.</li>
-                <li>ഇതേ പോസിറ്റീവ് മനോഭാവം ഈ മാസവും നിലനിർത്താൻ നിങ്ങൾക്ക് കഴിയും!</li>
+                <li>à´†à´¹à´¾à´° à´µà´¿à´µà´°à´™àµà´™àµ¾ à´•àµƒà´¤àµà´¯à´®à´¾à´¯à´¿ à´Ÿàµà´°à´¾à´•àµà´•àµ à´šàµ†à´¯àµà´¯à´¾àµ» à´¨à´¿à´™àµà´™àµ¾ à´•à´¾à´£à´¿à´šàµà´š à´¶àµà´°à´¦àµà´§ à´ªàµà´°à´¶à´‚à´¸à´¨àµ€à´¯à´®à´¾à´£àµ.</li>
+                <li>à´¨à´²àµà´² à´¶àµ€à´²à´™àµà´™àµ¾ à´¤àµà´Ÿà´°à´¾àµ» à´¨à´¿à´™àµà´™àµ¾ à´¸àµà´¥à´¿à´°à´®à´¾à´¯à´¿ à´†à´ªàµà´ªàµ à´‰à´ªà´¯àµ‹à´—à´¿à´•àµà´•àµà´¨àµà´¨à´¤àµ à´µà´²à´¿à´¯ à´®à´¾à´±àµà´±à´‚ à´‰à´£àµà´Ÿà´¾à´•àµà´•àµà´‚.</li>
+                <li>à´¨à´¿à´™àµà´™à´³àµà´Ÿàµ† à´ªàµà´°àµ‹à´Ÿàµà´Ÿàµ€à´¨àµà´‚ à´µàµ†à´³àµà´³à´¤àµà´¤à´¿à´¨àµà´±àµ† à´…à´³à´µàµà´‚ à´¶àµà´°à´¦àµà´§à´¿à´•àµà´•àµà´¨àµà´¨à´¤àµ à´†à´°àµ‹à´—àµà´¯à´¤àµà´¤à´¿à´¨àµ à´µà´²à´¿à´¯ à´•à´°àµà´¤àµà´¤à´¾à´£àµ.</li>
+                <li>à´‡à´¤àµ‡ à´ªàµ‹à´¸à´¿à´±àµà´±àµ€à´µàµ à´®à´¨àµ‹à´­à´¾à´µà´‚ à´ˆ à´®à´¾à´¸à´µàµà´‚ à´¨à´¿à´²à´¨à´¿àµ¼à´¤àµà´¤à´¾àµ» à´¨à´¿à´™àµà´™àµ¾à´•àµà´•àµ à´•à´´à´¿à´¯àµà´‚!</li>
               </ul>
             </div>
             <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs font-semibold text-amber-900">
-              💡 ഒരു ചെറിയ ശ്രദ്ധ: ഈ മാസം ദിവസവും കുറഞ്ഞത് 20–30 മിനിറ്റ് നടത്തവും, എണ്ണ/മധുരം അല്പം കുറയ്ക്കലും ശീലമാക്കൂ — മാറ്റം ഉടൻ കാണാം!
+              ðŸ’¡ à´’à´°àµ à´šàµ†à´±à´¿à´¯ à´¶àµà´°à´¦àµà´§: à´ˆ à´®à´¾à´¸à´‚ à´¦à´¿à´µà´¸à´µàµà´‚ à´•àµà´±à´žàµà´žà´¤àµ 20â€“30 à´®à´¿à´¨à´¿à´±àµà´±àµ à´¨à´Ÿà´¤àµà´¤à´µàµà´‚, à´Žà´£àµà´£/à´®à´§àµà´°à´‚ à´…à´²àµà´ªà´‚ à´•àµà´±à´¯àµà´•àµà´•à´²àµà´‚ à´¶àµ€à´²à´®à´¾à´•àµà´•àµ‚ â€” à´®à´¾à´±àµà´±à´‚ à´‰à´Ÿàµ» à´•à´¾à´£à´¾à´‚!
             </div>
             <div className="flex justify-end">
               <button
@@ -2823,7 +2823,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 onClick={() => setShowPrevMonthReport(false)}
                 className="rounded-lg bg-[#1e3a8a] px-3 py-1.5 text-xs font-black text-white"
               >
-                ശരി, നന്നായി!
+                à´¶à´°à´¿, à´¨à´¨àµà´¨à´¾à´¯à´¿!
               </button>
             </div>
           </div>
