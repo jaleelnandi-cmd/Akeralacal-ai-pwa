@@ -1763,9 +1763,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               </div>
             <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
               <ThreeColorWeightChart
-                weightKg={Number(weightKg) || 56}
-                idealMin={47}
-                idealMax={64}
+                weightKg={Number(weightKg) || Number(selectedMember?.weightKg) || 56}
+                idealMin={Math.round(18.5 * Math.pow((Number(selectedMember?.heightCm) || 160) / 100, 2))}
+                idealMax={Math.round(24.9 * Math.pow((Number(selectedMember?.heightCm) || 160) / 100, 2))}
               />
               <div className="flex flex-col items-center justify-center rounded-xl border border-[#e2ceb5] bg-white p-2.5">
                 <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
