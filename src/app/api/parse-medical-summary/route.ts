@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
@@ -61,15 +61,16 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const prompt = `You are a careful medical-summary reader for a food tracking app (NutriTrack).
-Read this doctor note / discharge summary / diet chart image and extract ONLY explicit dietary reminders mentioned by the doctor.
-If no specific diet restriction is mentioned, set restrictions to [] and give a brief Malayalam summary saying no diet limit was listed in this page and advise confirming with the doctor.
+    const prompt = `You are a strict medical-summary reader for NutriTrack.
+Extract ONLY what is EXPLICITLY written on this page. Do NOT invent, assume, or add any medical advice, diagnosis, or extra reminders.
 Return STRICT JSON with this exact shape:
 {
   "detectedCondition": "none" | "diabetes" | "bp" | "cholesterol" | "thyroid" | "medication",
   "waterLimitLiters": number | null,
   "restrictions": string[],
-  "summaryMl": "Short Malayalam reminder for the user to confirm with their doctor"
+  "nextVisit": string | null,
+  "testsMentioned": string[],
+  "summaryMl": "One short Malayalam sentence summarizing ONLY what is written here, or stating no diet/visit reminder is written."
 }`;
 
     let lastErrorText = "";

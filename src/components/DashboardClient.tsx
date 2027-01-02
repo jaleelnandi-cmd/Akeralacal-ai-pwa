@@ -414,10 +414,34 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [sugarControl, setSugarControl] = useState<string>("6months");
   const [scanLoading, setScanLoading] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [savedDoctorNote, setSavedDoctorNote] = useState<{
+    detectedCondition?: string;
+    waterLimitLiters?: number | null;
+    restrictions?: string[];
+    nextVisit?: string | null;
+    testsMentioned?: string[];
+    summaryMl?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!selectedMember?.memberKey) {
+      setSavedDoctorNote(null);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(`nutritrack_doctor_note_${selectedMember.memberKey}`);
+      setSavedDoctorNote(raw ? JSON.parse(raw) : null);
+    } catch {
+      setSavedDoctorNote(null);
+    }
+  }, [selectedMember?.memberKey]);
+
   const [scanResult, setScanResult] = useState<{
     detectedCondition?: string;
     waterLimitLiters?: number | null;
     restrictions?: string[];
+    nextVisit?: string | null;
+    testsMentioned?: string[];
     summaryMl?: string;
   } | null>(null);
 
@@ -2394,6 +2418,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                             `nutritrack_doctor_note_${selectedMember.memberKey}`,
                             JSON.stringify(scanResult)
                           );
+                          setSavedDoctorNote(scanResult);
                         }
                         setScanResult(null);
                       }}
