@@ -412,6 +412,38 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [needsHeightUpdate, setNeedsHeightUpdate] = useState(false);
   const [healthCondition, setHealthCondition] = useState<string>("none");
   const [sugarControl, setSugarControl] = useState<string>("6months");
+  const [scanLoading, setScanLoading] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanResult, setScanResult] = useState<{
+    detectedCondition?: string;
+    waterLimitLiters?: number | null;
+    restrictions?: string[];
+    summaryMl?: string;
+  } | null>(null);
+
+  async function handleScanDoctorNote(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setScanLoading(true);
+    setScanError(null);
+    setScanResult(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/parse-medical-summary", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok || !data?.ok) {
+        setScanError(data?.error || "Could not read doctor note. Please try a clearer photo.");
+      } else {
+        setScanResult(data.result);
+      }
+    } catch {
+      setScanError("Network error while scanning doctor note.");
+    } finally {
+      setScanLoading(false);
+      e.target.value = "";
+    }
+  }
   const [lastSavedWeight, setLastSavedWeight] = useState<number | null>(null);
   const [showSuggestionModal, setShowSuggestionModal] = useState(false);
   const [editingLogId, setEditingLogId] = useState<number | null>(null);
@@ -2306,6 +2338,72 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 <option value="thyroid">Thyroid (തൈറോയ്ഡ്)</option>
                 <option value="medication">Heart / Blood Thinner / Regular Medication</option>
               </select>
+            </div>
+            <div className="space-y-1.5 rounded-lg border border-sky-200 bg-sky-50/70 p-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-bold text-sky-900">
+                  📄 Doctor Note / Discharge Summary (Optional)
+                </span>
+                <label className="cursor-pointer rounded-md bg-sky-700 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-sky-800">
+                  {scanLoading ? "Reading..." : "Scan Photo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleScanDoctorNote}
+                    disabled={scanLoading}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+              {scanError && (
+                <p className="text-[10px] font-semibold text-red-700">{scanError}</p>
+              )}
+              {scanResult && (
+                <div className="space-y-1 rounded-md border border-emerald-200 bg-white p-2 text-[10.5px]">
+                  {scanResult.summaryMl && (
+                    <p className="font-semibold text-[#2a1b17]">{scanResult.summaryMl}</p>
+                  )}
+                  {scanResult.waterLimitLiters && (
+                    <p className="text-sky-800">
+                      💧 Water limit: <strong>{scanResult.waterLimitLiters} L/day</strong>
+                    </p>
+                  )}
+                  {Array.isArray(scanResult.restrictions) && scanResult.restrictions.length > 0 && (
+                    <ul className="list-disc pl-4 text-[#5a463f]">
+                      {scanResult.restrictions.map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="flex justify-end gap-1.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setScanResult(null)}
+                      className="rounded border border-[#d6c2a8] px-2 py-0.5 text-[10px] font-bold text-[#5a463f]"
+                    >
+                      Dismiss
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (scanResult.detectedCondition && scanResult.detectedCondition !== "none") {
+                          setHealthCondition(scanResult.detectedCondition);
+                        }
+                        if (selectedMember?.memberKey) {
+                          localStorage.setItem(
+                            `nutritrack_doctor_note_${selectedMember.memberKey}`,
+                            JSON.stringify(scanResult)
+                          );
+                        }
+                        setScanResult(null);
+                      }}
+                      className="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white"
+                    >
+                      ✅ Confirm &amp; Save
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
             {healthCondition === "diabetes" && (
               <div className="space-y-1 rounded-lg border border-amber-200 bg-amber-50/70 p-2">
