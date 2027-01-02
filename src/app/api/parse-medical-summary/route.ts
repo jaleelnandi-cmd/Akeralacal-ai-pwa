@@ -30,6 +30,37 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const base64Data = Buffer.from(bytes).toString("base64");
 
+    // 1. Dynamically fetch available models for THIS API key
+    const listRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    let candidateModels: string[] = [
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+      "gemini-2.5-pro",
+      "gemini-flash-latest",
+    ];
+
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      const available = (listData?.models || [])
+        .filter(
+          (m: any) =>
+            Array.isArray(m?.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            typeof m?.name === "string" &&
+            m.name.includes("gemini")
+        )
+        .map((m: any) => m.name.replace(/^models\//, ""));
+
+      if (available.length > 0) {
+        // Prioritize flash models first
+        const flash = available.filter((n: string) => n.includes("flash") && !n.includes("lite"));
+        const others = available.filter((n: string) => !flash.includes(n));
+        candidateModels = [...flash, ...others].slice(0, 6);
+      }
+    }
+
     const prompt = `You are a careful medical-summary reader for a food tracking app (NutriTrack).
 Read this doctor note / discharge summary / diet chart image and extract ONLY explicit dietary reminders mentioned by the doctor.
 If no specific diet restriction is mentioned, set restrictions to [] and give a brief Malayalam summary saying no diet limit was listed in this page and advise confirming with the doctor.
@@ -41,10 +72,8 @@ Return STRICT JSON with this exact shape:
   "summaryMl": "Short Malayalam reminder for the user to confirm with their doctor"
 }`;
 
-    const models = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
     let lastErrorText = "";
-
-    for (const model of models) {
+    for (const model of candidateModels) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
         {
@@ -84,7 +113,7 @@ Return STRICT JSON with this exact shape:
     }
 
     return NextResponse.json(
-      { error: `AI Error: ${lastErrorText.slice(0, 180)}` },
+      { error: `AI Error: ${lastErrorText.slice(0, 220)}` },
       { status: 502 }
     );
   } catch (err: any) {
