@@ -483,19 +483,39 @@ export function DailyNutritionBarsCard({
   const cPct = Math.max(0, Math.min(100, Math.round((carbsG / cTarget) * 100)));
   const fPct = Math.max(0, Math.min(100, Math.round((fatG / fTarget) * 100)));
 
-  const h = 140;
+  const h = 156;
   const w = 320;
-  const fatH = 34 + Math.round((fPct / 100) * 14);
-  const carbsH = 34 + Math.round((cPct / 100) * 14);
-  const proteinH = 34 + Math.round((pPct / 100) * 14);
+  const padBottom = 4;
+  const baseY = h - padBottom;
 
-  const yFat = h - fatH;
-  const yCarbs = Math.max(24, yFat - carbsH);
-  const yProt = Math.max(6, yCarbs - proteinH);
+  // Wedge/triangle geometry: starts very narrow on the left, expands to full height on the right (90° edge)
+  const leftFatH = 8;
+  const leftCarbsH = 8;
+  const leftProtH = 8;
 
-  const fatPath = `M 0 ${h} L 0 ${yFat + 12} Q 105 ${yFat + 2}, 210 ${yFat - 6} T ${w} ${yFat - 10} L ${w} ${h} Z`;
-  const carbsPath = `M 0 ${yFat + 12} L 0 ${yCarbs + 14} Q 110 ${yCarbs + 4}, 215 ${yCarbs - 6} T ${w} ${yCarbs - 12} L ${w} ${yFat - 10} Q 210 ${yFat - 6}, 105 ${yFat + 2} Z`;
-  const protPath = `M 0 ${yCarbs + 14} L 0 ${yProt + 16} Q 115 ${yProt + 4}, 220 ${yProt - 4} T ${w} ${yProt - 10} L ${w} ${yCarbs - 12} Q 215 ${yCarbs - 6}, 110 ${yCarbs + 4} Z`;
+  const rightFatH = 44 + Math.round((fPct / 100) * 6);
+  const rightCarbsH = 46 + Math.round((cPct / 100) * 6);
+  const rightProtH = 46 + Math.round((pPct / 100) * 6);
+
+  // Left side Y coordinates (bottom to top)
+  const lyFat = baseY - leftFatH;
+  const lyCarbs = lyFat - leftCarbsH;
+  const lyProt = lyCarbs - leftProtH;
+
+  // Right side Y coordinates (bottom to top)
+  const ryFat = baseY - rightFatH;
+  const ryCarbs = Math.max(4, ryFat - rightCarbsH);
+  const ryProt = Math.max(4, ryCarbs - rightProtH);
+
+  // 3 stacked diagonal wedge polygons (90° right edge, sloped left-to-right rise)
+  const fatPath = `M 0 ${baseY} L 0 ${lyFat} L ${w} ${ryFat} L ${w} ${baseY} Z`;
+  const carbsPath = `M 0 ${lyFat} L 0 ${lyCarbs} L ${w} ${ryCarbs} L ${w} ${ryFat} Z`;
+  const protPath = `M 0 ${lyCarbs} L 0 ${lyProt} L ${w} ${ryProt} L ${w} ${ryCarbs} Z`;
+
+  // Center Y positions for the right-side dark-blue pill labels
+  const labelYProt = Math.round((ryProt + ryCarbs) / 2);
+  const labelYCarbs = Math.round((ryCarbs + ryFat) / 2);
+  const labelYFat = Math.round((ryFat + baseY) / 2);
 
   return (
     <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
@@ -506,28 +526,49 @@ export function DailyNutritionBarsCard({
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-[#0f172a] p-1">
-        <svg viewBox={`0 0 ${w} ${h}`} className="h-[140px] w-full">
+      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-1">
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[156px] w-full">
           <defs>
             <pattern id="netFat" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#78350f" fillOpacity={0.35 + (fPct / 100) * 0.65} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#f59e0b" strokeWidth="0.7" strokeOpacity="0.6" />
+              <rect width="8" height="8" fill="#fef3c7" fillOpacity={0.55 + (fPct / 100) * 0.4} />
+              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#d97706" strokeWidth="0.8" strokeOpacity="0.55" />
             </pattern>
             <pattern id="netCarbs" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#0c4a6e" fillOpacity={0.35 + (cPct / 100) * 0.65} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#38bdf8" strokeWidth="0.7" strokeOpacity="0.6" />
+              <rect width="8" height="8" fill="#e0f2fe" fillOpacity={0.55 + (cPct / 100) * 0.4} />
+              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#0284c7" strokeWidth="0.8" strokeOpacity="0.55" />
             </pattern>
             <pattern id="netProtein" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#064e3b" fillOpacity={0.35 + (pPct / 100) * 0.65} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#34d399" strokeWidth="0.7" strokeOpacity="0.65" />
+              <rect width="8" height="8" fill="#d1fae5" fillOpacity={0.55 + (pPct / 100) * 0.4} />
+              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#059669" strokeWidth="0.8" strokeOpacity="0.55" />
             </pattern>
           </defs>
-          <path d={fatPath} fill="url(#netFat)" stroke="#fbbf24" strokeWidth="1.5" />
-          <path d={carbsPath} fill="url(#netCarbs)" stroke="#38bdf8" strokeWidth="1.5" />
-          <path d={protPath} fill="url(#netProtein)" stroke="#34d399" strokeWidth="1.8" />
-          <text x="10" y={Math.min(h - 10, yFat + 26)} fill="#fef3c7" fontSize="10" fontWeight="700">Fat {fPct}%</text>
-          <text x="10" y={Math.min(yFat - 4, yCarbs + 24)} fill="#e0f2fe" fontSize="10" fontWeight="700">Carbs {cPct}%</text>
-          <text x="10" y={Math.max(18, yProt + 24)} fill="#d1fae5" fontSize="10" fontWeight="700">Protein {pPct}%</text>
+
+          {/* Bottom Layer: Fat */}
+          <path d={fatPath} fill="url(#netFat)" stroke="#d97706" strokeWidth="1.5" />
+          {/* Middle Layer: Carbs */}
+          <path d={carbsPath} fill="url(#netCarbs)" stroke="#0284c7" strokeWidth="1.5" />
+          {/* Top Layer: Protein */}
+          <path d={protPath} fill="url(#netProtein)" stroke="#059669" strokeWidth="1.5" />
+
+          {/* Right-side dark blue pill badges with white text */}
+          <g>
+            <rect x={w - 102} y={labelYProt - 11} width="94" height="22" rx="6" fill="#1e3a8a" stroke="#93c5fd" strokeWidth="1" />
+            <text x={w - 55} y={labelYProt + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
+              Protein {pPct}%
+            </text>
+          </g>
+          <g>
+            <rect x={w - 96} y={labelYCarbs - 11} width="88" height="22" rx="6" fill="#1e3a8a" stroke="#93c5fd" strokeWidth="1" />
+            <text x={w - 52} y={labelYCarbs + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
+              Carbs {cPct}%
+            </text>
+          </g>
+          <g>
+            <rect x={w - 84} y={labelYFat - 11} width="76" height="22" rx="6" fill="#1e3a8a" stroke="#facc15" strokeWidth="1" />
+            <text x={w - 46} y={labelYFat + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
+              Fat {fPct}%
+            </text>
+          </g>
         </svg>
       </div>
 
