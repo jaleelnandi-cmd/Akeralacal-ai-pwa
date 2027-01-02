@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React from "react";
 
@@ -157,10 +157,10 @@ export function ThirtyDayClock({
       </div>
 
       <div className="mt-1.5 flex flex-wrap justify-center gap-2 text-[10px] font-bold">
-        <span className="text-emerald-300 font-semibold">â— Normal {goodCount}</span>
-        <span className="text-amber-600">â— Low {warnCount}</span>
-        <span className="text-red-600">â— Over {highCount}</span>
-        <span className="text-sky-600">â— No log {emptyCount}</span>
+        <span className="text-emerald-300 font-semibold">● Normal {goodCount}</span>
+        <span className="text-amber-600">● Low {warnCount}</span>
+        <span className="text-red-600">● Over {highCount}</span>
+        <span className="text-sky-600">● No log {emptyCount}</span>
       </div>
     </div>
   );
@@ -299,9 +299,9 @@ export function ThreeColorWeightChart({
       </svg>
 
       <div className="mt-0.5 flex w-full justify-between text-[9.5px] font-bold">
-        <span className="text-amber-300 font-semibold">â— Under (&lt;{idealMin})</span>
-        <span className="text-emerald-300 font-semibold">â— Normal ({idealMin}â€“{idealMax})</span>
-        <span className="text-rose-300 font-semibold">â— Over (&gt;{idealMax})</span>
+        <span className="text-amber-300 font-semibold">● Under (&lt;{idealMin})</span>
+        <span className="text-emerald-300 font-semibold">● Normal ({idealMin}–{idealMax})</span>
+        <span className="text-rose-300 font-semibold">● Over (&gt;{idealMax})</span>
       </div>
     </div>
   );
@@ -454,7 +454,7 @@ export function NutritionAreaCard({
         </div>
         <div className="rounded-lg border border-emerald-100 bg-emerald-50/70 px-1.5 py-1">
           <div className="text-[9px] font-bold text-emerald-800">Vitamins & Fiber</div>
-          <div className="text-[10px] font-black text-emerald-950">25â€“30g Â· C,D,Fe</div>
+          <div className="text-[10px] font-black text-emerald-950">25–30g · C,D,Fe</div>
         </div>
       </div>
     </div>
@@ -620,4 +620,3 @@ export function DailyNutritionBarsCard({
     </div>
   );
 }
-
