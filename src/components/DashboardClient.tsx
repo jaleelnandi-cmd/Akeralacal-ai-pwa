@@ -430,6 +430,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [foodSource, setFoodSource] = useState<"home" | "hotel">("home");
   const [estimatingAi, setEstimatingAi] = useState<boolean>(false);
   const [aiMacros, setAiMacros] = useState<{ proteinG: number; carbsG: number; fatG: number } | null>(null);
+  const [recentFoods, setRecentFoods] = useState<
+    { name: string; mealSlot: string; calories: number; proteinG: number; carbsG: number; fatG: number; source: "home" | "hotel"; count: number }[]
+  >([]);
   const [multiplier, setMultiplier] = useState<number>(1);
   const [savingLog, setSavingLog] = useState(false);
   const [showWeightReminder, setShowWeightReminder] = useState(false);
@@ -651,6 +654,27 @@ export function DashboardClient(_props: { initialData?: unknown }) {
     setFoods(list);
     if (list[0] && selectedFoodId === 0) setSelectedFoodId(list[0].id);
   }
+
+  useEffect(() => {
+    const key = selectedMember?.memberKey;
+    if (!key) return;
+    const storageKey = `nutritrack_recent_${key}`;
+    try {
+      const cached = localStorage.getItem(storageKey);
+      if (cached) setRecentFoods(JSON.parse(cached));
+    } catch {}
+    fetch(`/api/recent-foods?userKey=${encodeURIComponent(key)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.items) && d.items.length > 0) {
+          setRecentFoods(d.items);
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(d.items));
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  }, [selectedMember?.memberKey, logs.length]);
 
   async function loadLogsAndGoals(memberKey: string, dateStr: string) {
     const [logsRes, goalsRes] = await Promise.all([
@@ -2209,7 +2233,31 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
 
                   <div className="grid grid-cols-12 gap-1.5">
-                    <div className="mb-1.5 flex items-center gap-1.5">
+                    {recentFoods.filter((rf) => rf.mealSlot === activeSlot).length > 0 && (
+                    <div className="mb-1.5 flex flex-wrap items-center gap-1">
+                      <span className="text-[10px] font-bold text-[#661c27]">⚡ Quick Repeat:</span>
+                      {recentFoods
+                        .filter((rf) => rf.mealSlot === activeSlot)
+                        .slice(0, 5)
+                        .map((rf) => (
+                          <button
+                            key={`${rf.mealSlot}-${rf.name}`}
+                            type="button"
+                            onClick={() => {
+                              setCustomFoodName(rf.name);
+                              setFoodSource(rf.source);
+                              setCustomBaseKcal(rf.source === "hotel" ? Math.round(rf.calories / 1.2) : rf.calories);
+                              setCustomFoodCalories(String(rf.calories));
+                              setAiMacros({ proteinG: rf.proteinG, carbsG: rf.carbsG, fatG: rf.fatG });
+                            }}
+                            className="rounded-full border border-[#d6c2a8] bg-[#fff8ee] px-2 py-0.5 text-[10px] font-bold text-[#2a1b17] hover:bg-[#fde8c8]"
+                          >
+                            {rf.name} ({rf.calories})
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                  <div className="mb-1.5 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => {
