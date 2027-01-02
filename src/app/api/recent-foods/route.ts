@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
   try {
     const queryKey = request.nextUrl.searchParams.get("userKey")?.trim();
-    const userKey = queryKey || (await getRequestUserKey(request)).userKey;
+    const userKey = queryKey || (await getRequestUserKey(request));
 
     const rows = await db
       .select()
