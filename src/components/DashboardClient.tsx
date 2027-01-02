@@ -1901,7 +1901,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               </div>
 
               {/* Compact Workout / Calorie Burn Bar */}
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-rose-400/50 bg-[linear-gradient(90deg,#fbcfe8_0%,#e11d48_50%,#fbcfe8_100%)] px-3 py-2.5 gap-2 text-white shadow-md">
+            <div className="flex flex-col gap-2 rounded-2xl border border-rose-400/50 bg-[linear-gradient(90deg,#fbcfe8_0%,#e11d48_50%,#fbcfe8_100%)] px-3.5 py-2.5 text-white shadow-md">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-white font-bold drop-shadow whitespace-nowrap pr-2">
                   🔥 Workout: {burnedCalories} kcal
