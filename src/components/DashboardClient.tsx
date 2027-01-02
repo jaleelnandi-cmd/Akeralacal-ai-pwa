@@ -1851,14 +1851,12 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       setPhotoItems([]);
                       setPhotoSummary("");
                     }}
-                    className={`rounded-2xl border p-1.5 sm:p-2 text-center shadow-xs transition ${
-                      isSelected
-                        ? "border-[#661c27] bg-[#fff7f0] ring-2 ring-[#661c27]/20"
-                        : "border-[#e2ceb5] bg-white"
+                    className={`rounded-2xl border p-2 text-center shadow-md transition ${MEAL_CARD_THEME[slot.id]} ${
+                      isSelected ? "ring-2 ring-white/90 scale-[1.02]" : "opacity-95 hover:opacity-100"
                     }`}
                   >
-                    <div className="text-sm font-black text-[#2a1b17]">{slot.label}</div>
-                    <div className="text-[10px] font-medium text-[#6e5a52]">{slot.ml}</div>
+                    <div className="text-sm font-black text-white drop-shadow-sm">{slot.label}</div>
+                    <div className="text-[10px] font-medium text-white/90 drop-shadow-sm">{slot.ml}</div>
                     <div className="mt-2">
                       {slotCalories > 0 ? (
                         <span className="inline-block rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-800">
