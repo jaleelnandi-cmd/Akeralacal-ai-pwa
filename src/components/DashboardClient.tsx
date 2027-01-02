@@ -1796,60 +1796,37 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               })}
             </div>
 
-            {/* Compact Water Tracker & Weekly Weight Log */}
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
-                <span className="font-bold text-sky-900">
-                  💧 Water: {waterGlasses}/8 gl
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => updateWater(-1)}
-                    className="h-7 w-7 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] font-black"
-                  >
-                    -
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => updateWater(1)}
-                    className="h-7 rounded-lg bg-[#1e3a8a] px-2.5 text-[11px] font-bold text-white"
-                  >
-                    +1 Glass
-                  </button>
+            {/* Compact 3-Card Row: Water | Workout | Feast Plan */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {/* Card 1: Water */}
+              <div className="flex flex-col justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-sky-900">
+                    💧 Water: {waterGlasses}/8 gl
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => updateWater(-1)}
+                      className="h-7 w-7 rounded-lg border border-sky-300 bg-white font-black text-sky-900"
+                    >
+                      -
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateWater(1)}
+                      className="h-7 rounded-lg bg-[#1e3a8a] px-2 text-[11px] font-bold text-white"
+                    >
+                      +1
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
-                <span className="font-bold text-[#661c27] shrink-0">
-                  ⚖️ {weightHistory[0] ? `${weightHistory[0].kg} kg` : `${selectedMember.weightKg ?? "-"} kg`}
-                </span>
-                <div className="flex items-center gap-1">
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="20"
-                    max="250"
-                    value={weightLogInput}
-                    onChange={(e) => setWeightLogInput(e.target.value)}
-                    placeholder="New kg"
-                    className="h-7 w-16 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-1.5 text-[11px] font-bold"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSaveWeightLog}
-                    className="h-7 rounded-lg bg-[#661c27] px-2 text-[11px] font-bold text-white"
-                  >
-                    Log
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Compact Workout / Calorie Burn Bar */}
-            <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
+              {/* Compact Workout / Calorie Burn Bar */}
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-[#661c27]">
+                <span className="font-bold text-amber-900">
                   🔥 Workout: {burnedCalories} kcal
                 </span>
                 <button
@@ -1924,7 +1901,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             </div>
 
             {/* Compact Function / Feast Balance Planner */}
-            <div className="rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs space-y-2">
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs space-y-2">
               
               <div className="flex items-center justify-between">
                 <span className="font-bold text-[#1e3a8a]">
@@ -2249,7 +2226,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
           </section>
         )}
       
-        {/* Medical Disclaimer Footer */}
+                    </div>
+
+            {/* Medical Disclaimer Footer */}
         <footer className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[10.5px] leading-relaxed text-[#2a1b17]">
           <p className="font-bold text-amber-900">
             ⚠️ ശ്രദ്ധിക്കുക (Medical Disclaimer):
