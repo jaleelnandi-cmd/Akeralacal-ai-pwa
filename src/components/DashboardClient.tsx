@@ -2168,7 +2168,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                     <select
                       value={selectedFoodId}
                       onChange={(e) => setSelectedFoodId(Number(e.target.value))}
-                      className="col-span-9 h-10 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-xs font-bold"
+                      className="col-span-8 h-9 rounded-lg border border-[#d6c2a8] bg-white px-2 text-xs font-bold text-[#2a1b17] truncate"
                     >
                       {(() => {
                         const { recommended, others } = getSlotPriorityFoods(foods, activeSlot);
@@ -2179,7 +2179,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                               <optgroup label={`★ Recommended for ${slotLabel}`}>
                                 {recommended.map((f) => (
                                   <option key={f.id} value={f.id}>
-                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                    {f.nameEn}
                                   </option>
                                 ))}
                               </optgroup>
@@ -2188,7 +2188,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                               <optgroup label="Other Foods">
                                 {others.map((f) => (
                                   <option key={f.id} value={f.id}>
-                                    {f.nameEn} · {f.servingUnit} ({f.calories} kcal)
+                                    {f.nameEn}
                                   </option>
                                 ))}
                               </optgroup>
