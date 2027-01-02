@@ -1871,7 +1871,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             {/* Compact 3-Card Row: Water | Workout | Feast Plan */}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               {/* Card 1: Water */}
-              <div className="flex flex-col justify-between gap-2 rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-blue-400/50 bg-[linear-gradient(90deg,#bfdbfe_0%,#2563eb_50%,#bfdbfe_100%)] px-4 py-2.5 text-white shadow-md">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-sky-900">
                     💧 Water: {waterGlasses}/8 gl
@@ -1896,9 +1896,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
               </div>
 
               {/* Compact Workout / Calorie Burn Bar */}
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs space-y-2">
+            <div className="flex items-center justify-between rounded-2xl border border-rose-400/50 bg-[linear-gradient(90deg,#fbcfe8_0%,#e11d48_50%,#fbcfe8_100%)] px-4 py-2.5 text-white shadow-md">
               <div className="flex items-center justify-between">
-                <span className="font-bold text-amber-900">
+                <span className="font-bold text-white font-bold drop-shadow">
                   🔥 Workout: {burnedCalories} kcal
                 </span>
                 <button
@@ -1975,7 +1975,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             {/* Compact Function / Feast Balance Planner */}
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-xs space-y-2">
               
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between rounded-2xl border border-teal-400/50 bg-[linear-gradient(90deg,#99f6e4_0%,#0d9488_50%,#99f6e4_100%)] px-4 py-2.5 text-white shadow-md">
                 <span className="font-bold text-[#1e3a8a]">
                   🎉 Feast Plan
                 </span>
