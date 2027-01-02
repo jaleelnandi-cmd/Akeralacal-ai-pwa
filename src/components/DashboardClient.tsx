@@ -1113,7 +1113,18 @@ export function DashboardClient(_props: { initialData?: unknown }) {
       if (daysPassed >= 7 || shouldAskHeight) {
         setReminderWeight(String(weightKg || savedVal || 60));
         setReminderHeight(String(heightCm || 140));
+        (() => {
+      try {
+        const key = "nt_last_weight_checkin_" + (selectedMember?.id || "global");
+        const last = Number(localStorage.getItem(key) || "0");
+        const thirtyDays = 30 * 24 * 60 * 60 * 1000;
+        if (!last || Date.now() - last >= thirtyDays) {
+          setShowWeightReminder(true);
+        }
+      } catch {
         setShowWeightReminder(true);
+      }
+    })();
       }
     } catch {
       // ignore storage errors
@@ -1150,7 +1161,13 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         }
       }
     }
-    setShowWeightReminder(false);
+    (() => {
+      try {
+        const key = "nt_last_weight_checkin_" + (selectedMember?.id || "global");
+        localStorage.setItem(key, String(Date.now()));
+      } catch {}
+      setShowWeightReminder(false);
+    })();
   }
 
   function getGentleSuggestion(): { title: string; message: string; tip: string } {
@@ -2249,7 +2266,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-sm space-y-3 rounded-2xl border border-[#e2ceb5] bg-white p-4 shadow-lg">
             <h3 className="text-sm font-black text-[#1e3a8a]">
-              Monthly / Weekly Weight Check-in
+              Monthly Weight Check-in
             </h3>
             <p className="text-xs leading-relaxed text-[#2a1b17]">
               നിങ്ങളുടെ പുരോഗതി കൃത്യമായി അറിയാൻ ആഴ്ചയിലോ മാസത്തിൽ ഒരിക്കലെങ്കിലുമോ പുതിയ
@@ -2324,7 +2341,13 @@ export function DashboardClient(_props: { initialData?: unknown }) {
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setShowWeightReminder(false)}
+                onClick={() => (() => {
+      try {
+        const key = "nt_last_weight_checkin_" + (selectedMember?.id || "global");
+        localStorage.setItem(key, String(Date.now()));
+      } catch {}
+      setShowWeightReminder(false);
+    })()}
                 className="rounded-lg border border-[#e2ceb5] bg-[#fbf5ec] px-3 py-1.5 text-xs font-bold text-[#2a1b17]"
               >
                 Skip / Later
