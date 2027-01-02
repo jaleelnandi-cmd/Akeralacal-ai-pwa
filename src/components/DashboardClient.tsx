@@ -2222,9 +2222,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 )}
               </div>
-            </div>
-
             )}
+            </div>
           </section>
         )}
       
