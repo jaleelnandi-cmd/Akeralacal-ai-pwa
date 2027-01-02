@@ -1828,9 +1828,9 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 />
               </div>
               <DailyNutritionBarsCard
-                proteinG={logs.reduce((acc, l) => acc + (Number((l as any).proteinG) || 0), 0)}
-                carbsG={logs.reduce((acc, l) => acc + (Number((l as any).carbsG) || 0), 0)}
-                fatG={logs.reduce((acc, l) => acc + (Number((l as any).fatG) || 0), 0)}
+                proteinG={Math.round(logs.reduce((acc, l) => acc + (Number(l.calculatedProteinG) || 0), 0))}
+                carbsG={Math.round(logs.reduce((acc, l) => acc + (Number(l.calculatedCarbsG) || 0), 0))}
+                fatG={Math.round(logs.reduce((acc, l) => acc + (Number(l.calculatedFatG) || 0), 0))}
                 targetWeightKg={Number(weightKg) || Number(selectedMember?.weightKg) || 60}
               />
             </div>
