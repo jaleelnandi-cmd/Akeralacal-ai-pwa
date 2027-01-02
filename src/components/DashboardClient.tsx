@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useState } from "react";
 import { ThirtyDayBarChart, ThirtyDayClock, ThreeColorWeightChart, CalorieBarCurveChart, NutritionAreaCard, DailyNutritionBarsCard } from "./HealthClockAndChart";
@@ -1807,8 +1807,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                 idealMin={Math.round(18.5 * Math.pow((Number(selectedMember?.heightCm) || 160) / 100, 2))}
                 idealMax={Math.round(24.9 * Math.pow((Number(selectedMember?.heightCm) || 160) / 100, 2))}
               />
-              <div className="flex flex-col items-center justify-center rounded-xl border border-[#e2ceb5] bg-white p-2.5">
-                <h4 className="mb-1 text-xs font-black text-[#1e3a8a]">
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-indigo-900/50 bg-gradient-to-br from-[#060714] via-[#141738] to-[#312e81] p-4 text-white shadow-lg">
+                <h4 className="mb-1 text-xs font-black text-indigo-100">
                   30-Day Food Tracking Clock
                 </h4>
                 <ThirtyDayClock
