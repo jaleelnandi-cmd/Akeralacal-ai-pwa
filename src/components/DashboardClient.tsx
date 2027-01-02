@@ -1729,7 +1729,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 </div>
               </div>
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-3">
               <ThreeColorWeightChart
                 weightKg={Number(weightKg) || 56}
                 idealMin={47}
@@ -1748,6 +1748,12 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   }))}
                 />
               </div>
+              <DailyNutritionBarsCard
+                proteinG={logs.reduce((acc, l) => acc + (Number((l as any).proteinG) || 0), 0)}
+                carbsG={logs.reduce((acc, l) => acc + (Number((l as any).carbsG) || 0), 0)}
+                fatG={logs.reduce((acc, l) => acc + (Number((l as any).fatG) || 0), 0)}
+                targetWeightKg={Number(weightKg) || 56}
+              />
             </div>
             </div>
 
@@ -1792,8 +1798,8 @@ export function DashboardClient(_props: { initialData?: unknown }) {
 
             {/* Compact Water Tracker & Weekly Weight Log */}
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <div className="flex items-center justify-between rounded-xl border border-[#e2ceb5] bg-white px-3 py-2 text-xs">
-                <span className="font-bold text-[#1e3a8a]">
+              <div className="flex items-center justify-between rounded-xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs">
+                <span className="font-bold text-sky-900">
                   💧 Water: {waterGlasses}/8 gl
                 </span>
                 <div className="flex items-center gap-1.5">
