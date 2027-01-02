@@ -314,6 +314,22 @@ export function DashboardClient(_props: { initialData?: unknown }) {
   const [householdName, setHouseholdName] = useState("");
   const [members, setMembers] = useState<FamilyMember[]>([]);
   const [selectedMember, setSelectedMember] = useState<FamilyMember | null>(null);
+
+  useEffect(() => {
+    const onPopState = () => {
+      if (selectedMember) {
+        setSelectedMember(null);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [selectedMember]);
+
+  useEffect(() => {
+    if (selectedMember && window.history.state?.view !== "nutritrack_member_view") {
+      window.history.pushState({ view: "nutritrack_member_view" }, "");
+    }
+  }, [selectedMember]);
   const [yesterdayMap, setYesterdayMap] = useState<Record<string, YesterdaySummary>>({});
 
   // Login modal
