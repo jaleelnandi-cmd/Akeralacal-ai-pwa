@@ -1926,7 +1926,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                         const act = WORKOUT_ACTIVITIES.find((a) => a.id === nextId);
                         setWorkoutAmount(act?.unit === "reps" ? "20" : "30");
                       }}
-                      className="col-span-6 h-9 rounded-lg border border-[#d6c2a8] bg-[#fbf5ec] px-2 text-[11px] font-bold"
+                      className="col-span-6 h-9 rounded-lg border border-[#d6c2a8] bg-white px-2 text-[11px] font-bold text-[#2a1b17]"
                     >
                       {WORKOUT_ACTIVITIES.map((a) => (
                         <option key={a.id} value={a.id}>
@@ -1941,7 +1941,7 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                       value={workoutAmount}
                       onChange={(e) => setWorkoutAmount(e.target.value)}
                       placeholder="Qty"
-                      className="col-span-3 h-9 rounded-lg border border-[#d6c2a8] px-2 text-[11px] font-bold"
+                      className="col-span-3 h-9 rounded-lg border border-[#d6c2a8] bg-white px-2 text-[11px] font-bold text-[#2a1b17]"
                     />
                     <button
                       type="button"
