@@ -157,7 +157,7 @@ export function ThirtyDayClock({
       </div>
 
       <div className="mt-1.5 flex flex-wrap justify-center gap-2 text-[10px] font-bold">
-        <span className="text-emerald-700">● Normal {goodCount}</span>
+        <span className="text-emerald-300 font-semibold">● Normal {goodCount}</span>
         <span className="text-amber-600">● Low {warnCount}</span>
         <span className="text-red-600">● Over {highCount}</span>
         <span className="text-sky-600">● No log {emptyCount}</span>
@@ -280,11 +280,11 @@ export function ThreeColorWeightChart({
           y1={cy}
           x2={needleTip.x}
           y2={needleTip.y}
-          stroke="#1e3a8a"
+          stroke="#e879f9"
           strokeWidth="3.5"
           strokeLinecap="round"
         />
-        <circle cx={cx} cy={cy} r="6" fill="#1e3a8a" />
+        <circle cx={cx} cy={cy} r="6" fill="#f5d0fe" />
         <circle cx={cx} cy={cy} r="2.5" fill="#ffffff" />
 
         {/* Current Weight Display below pivot */}
@@ -299,9 +299,9 @@ export function ThreeColorWeightChart({
       </svg>
 
       <div className="mt-0.5 flex w-full justify-between text-[9.5px] font-bold">
-        <span className="text-amber-700">● Under (&lt;{idealMin})</span>
-        <span className="text-emerald-700">● Normal ({idealMin}–{idealMax})</span>
-        <span className="text-rose-700">● Over (&gt;{idealMax})</span>
+        <span className="text-amber-300 font-semibold">● Under (&lt;{idealMin})</span>
+        <span className="text-emerald-300 font-semibold">● Normal ({idealMin}–{idealMax})</span>
+        <span className="text-rose-300 font-semibold">● Over (&gt;{idealMax})</span>
       </div>
     </div>
   );
