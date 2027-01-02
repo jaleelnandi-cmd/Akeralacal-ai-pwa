@@ -483,111 +483,141 @@ export function DailyNutritionBarsCard({
   const cPct = Math.max(0, Math.min(100, Math.round((carbsG / cTarget) * 100)));
   const fPct = Math.max(0, Math.min(100, Math.round((fatG / fTarget) * 100)));
 
-  const h = 156;
-  const w = 320;
-  const padBottom = 4;
-  const baseY = h - padBottom;
+  const w = 340;
+  const h = 172;
+  const baseY = h - 14;
 
-  // Wedge/triangle geometry: starts very narrow on the left, expands to full height on the right (90° edge)
-  const leftFatH = 8;
-  const leftCarbsH = 8;
-  const leftProtH = 8;
+  // Dynamic upward endpoints based on macro % (with a sleek baseline curve even at 0%)
+  const pEnd = Math.max(22, baseY - 108 - Math.round((pPct / 100) * 28));
+  const cEnd = Math.max(54, baseY - 68 - Math.round((cPct / 100) * 24));
+  const fEnd = Math.max(88, baseY - 28 - Math.round((fPct / 100) * 20));
 
-  const rightFatH = 44 + Math.round((fPct / 100) * 6);
-  const rightCarbsH = 46 + Math.round((cPct / 100) * 6);
-  const rightProtH = 46 + Math.round((pPct / 100) * 6);
+  // Smooth glowing wave-to-peak paths (starts near bottom-left, rises diagonally to right)
+  const pPath = `M 0 ${baseY - 4} C 45 ${baseY - 18}, 75 ${baseY - 8}, 115 ${baseY - 44} C 155 ${baseY - 78}, 185 ${baseY - 48}, 235 ${pEnd + 28} C 270 ${pEnd + 10}, 300 ${pEnd + 4}, ${w - 10} ${pEnd}`;
+  const cPath = `M 0 ${baseY - 2} C 50 ${baseY - 10}, 85 ${baseY - 24}, 130 ${baseY - 32} C 175 ${baseY - 44}, 210 ${cEnd + 36}, 255 ${cEnd + 18} C 285 ${cEnd + 6}, 310 ${cEnd + 2}, ${w - 10} ${cEnd}`;
+  const fPath = `M 0 ${baseY} C 55 ${baseY - 4}, 95 ${baseY - 16}, 145 ${baseY - 12} C 190 ${baseY - 22}, 230 ${fEnd + 18}, 275 ${fEnd + 8} C 300 ${fEnd + 3}, 315 ${fEnd + 1}, ${w - 10} ${fEnd}`;
 
-  // Left side Y coordinates (bottom to top)
-  const lyFat = baseY - leftFatH;
-  const lyCarbs = lyFat - leftCarbsH;
-  const lyProt = lyCarbs - leftProtH;
+  const pArea = `${pPath} L ${w - 10} ${baseY} L 0 ${baseY} Z`;
+  const cArea = `${cPath} L ${w - 10} ${baseY} L 0 ${baseY} Z`;
+  const fArea = `${fPath} L ${w - 10} ${baseY} L 0 ${baseY} Z`;
 
-  // Right side Y coordinates (bottom to top)
-  const ryFat = baseY - rightFatH;
-  const ryCarbs = Math.max(4, ryFat - rightCarbsH);
-  const ryProt = Math.max(4, ryCarbs - rightProtH);
-
-  // 3 stacked diagonal wedge polygons (90° right edge, sloped left-to-right rise)
-  const fatPath = `M 0 ${baseY} L 0 ${lyFat} L ${w} ${ryFat} L ${w} ${baseY} Z`;
-  const carbsPath = `M 0 ${lyFat} L 0 ${lyCarbs} L ${w} ${ryCarbs} L ${w} ${ryFat} Z`;
-  const protPath = `M 0 ${lyCarbs} L 0 ${lyProt} L ${w} ${ryProt} L ${w} ${ryCarbs} Z`;
-
-  // Center Y positions for the right-side dark-blue pill labels
-  const labelYProt = Math.round((ryProt + ryCarbs) / 2);
-  const labelYCarbs = Math.round((ryCarbs + ryFat) / 2);
-  const labelYFat = Math.round((ryFat + baseY) / 2);
+  const vLines = [40, 80, 120, 160, 200, 240, 280, 315];
 
   return (
-    <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-[15px] font-bold text-[#064e3b]">Daily Nutrition</h3>
-        <span className="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+    <div className="rounded-2xl border border-slate-800 bg-[#040914] p-4 text-white shadow-lg">
+      <div className="mb-2.5 flex items-center justify-between">
+        <h3 className="text-[15px] font-bold tracking-wide text-sky-100">Daily Nutrition</h3>
+        <span className="rounded-full border border-sky-500/40 bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
           Today
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-1">
-        <svg viewBox={`0 0 ${w} ${h}`} className="h-[156px] w-full">
+      <div className="relative overflow-hidden rounded-xl border border-slate-800/90 bg-[#020611]">
+        <svg viewBox={`0 0 ${w} ${h}`} className="h-[172px] w-full">
           <defs>
-            <pattern id="netFat" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#fef3c7" fillOpacity={0.55 + (fPct / 100) * 0.4} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#d97706" strokeWidth="0.8" strokeOpacity="0.55" />
-            </pattern>
-            <pattern id="netCarbs" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#e0f2fe" fillOpacity={0.55 + (cPct / 100) * 0.4} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#0284c7" strokeWidth="0.8" strokeOpacity="0.55" />
-            </pattern>
-            <pattern id="netProtein" width="8" height="8" patternUnits="userSpaceOnUse">
-              <rect width="8" height="8" fill="#d1fae5" fillOpacity={0.55 + (pPct / 100) * 0.4} />
-              <path d="M 0 0 L 8 8 M 8 0 L 0 8" stroke="#059669" strokeWidth="0.8" strokeOpacity="0.55" />
-            </pattern>
+            {/* Dark-left to glowing-blue-right background */}
+            <linearGradient id="bgGlow" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#020611" />
+              <stop offset="55%" stopColor="#06152d" />
+              <stop offset="100%" stopColor="#123a73" />
+            </linearGradient>
+
+            {/* Layer translucent fills */}
+            <linearGradient id="fillProt" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="fillCarbs" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#34d399" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#10b981" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="fillFat" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#f97316" stopOpacity="0.02" />
+            </linearGradient>
+
+            {/* Bottom accent neon bar */}
+            <linearGradient id="bottomNeon" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#6366f1" />
+              <stop offset="50%" stopColor="#ec4899" />
+              <stop offset="100%" stopColor="#f97316" />
+            </linearGradient>
+
+            {/* Glow filter for lines & star nodes */}
+            <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="2.6" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
           </defs>
 
-          {/* Bottom Layer: Fat */}
-          <path d={fatPath} fill="url(#netFat)" stroke="#d97706" strokeWidth="1.5" />
-          {/* Middle Layer: Carbs */}
-          <path d={carbsPath} fill="url(#netCarbs)" stroke="#0284c7" strokeWidth="1.5" />
-          {/* Top Layer: Protein */}
-          <path d={protPath} fill="url(#netProtein)" stroke="#059669" strokeWidth="1.5" />
+          {/* Background fill */}
+          <rect width={w} height={h} fill="url(#bgGlow)" />
 
-          {/* Right-side dark blue pill badges with white text */}
-          <g>
-            <rect x={w - 102} y={labelYProt - 11} width="94" height="22" rx="6" fill="#1e3a8a" stroke="#93c5fd" strokeWidth="1" />
-            <text x={w - 55} y={labelYProt + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
-              Protein {pPct}%
-            </text>
-          </g>
-          <g>
-            <rect x={w - 96} y={labelYCarbs - 11} width="88" height="22" rx="6" fill="#1e3a8a" stroke="#93c5fd" strokeWidth="1" />
-            <text x={w - 52} y={labelYCarbs + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
-              Carbs {cPct}%
-            </text>
-          </g>
-          <g>
-            <rect x={w - 84} y={labelYFat - 11} width="76" height="22" rx="6" fill="#1e3a8a" stroke="#facc15" strokeWidth="1" />
-            <text x={w - 46} y={labelYFat + 4} textAnchor="middle" fill="#ffffff" fontSize="11" fontWeight="700">
-              Fat {fPct}%
-            </text>
-          </g>
+          {/* Subtle vertical partition guide lines */}
+          {vLines.map((x) => (
+            <line
+              key={x}
+              x1={x}
+              y1="10"
+              x2={x}
+              y2={baseY}
+              stroke="#38bdf8"
+              strokeWidth="0.6"
+              strokeOpacity="0.16"
+            />
+          ))}
+
+          {/* Stacked translucent area fills */}
+          <path d={pArea} fill="url(#fillProt)" />
+          <path d={cArea} fill="url(#fillCarbs)" />
+          <path d={fArea} fill="url(#fillFat)" />
+
+          {/* Glowing trend lines */}
+          <path d={pPath} fill="none" stroke="#38bdf8" strokeWidth="2.2" filter="url(#neonGlow)" />
+          <path d={cPath} fill="none" stroke="#34d399" strokeWidth="2" filter="url(#neonGlow)" />
+          <path d={fPath} fill="none" stroke="#fb7185" strokeWidth="2" filter="url(#neonGlow)" />
+
+          {/* Glowing end-point stars / nodes */}
+          <circle cx={w - 10} cy={pEnd} r="4" fill="#fde047" filter="url(#neonGlow)" />
+          <circle cx={w - 10} cy={cEnd} r="3.6" fill="#fde047" filter="url(#neonGlow)" />
+          <circle cx={w - 10} cy={fEnd} r="3.4" fill="#fde047" filter="url(#neonGlow)" />
+
+          {/* Golden-yellow clean endpoint labels */}
+          <text x={w - 18} y={Math.max(14, pEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
+            ★ Protein {pPct}%
+          </text>
+          <text x={w - 18} y={Math.max(46, cEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
+            ★ Carbs {cPct}%
+          </text>
+          <text x={w - 18} y={Math.max(82, fEnd - 6)} textAnchor="end" fill="#facc15" fontSize="10.5" fontWeight="700">
+            ★ Fat {fPct}%
+          </text>
+
+          {/* Neon bottom baseline bar */}
+          <rect x="0" y={h - 6} width={w} height="4" fill="url(#bottomNeon)" />
         </svg>
       </div>
 
+      {/* Compact dark legend */}
       <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center text-[10.5px]">
-        <div className="rounded-lg bg-emerald-50 px-1.5 py-1">
-          <div className="font-bold text-emerald-900">Protein</div>
-          <div className="text-emerald-700">{Math.round(proteinG)}g / {pTarget}g</div>
+        <div className="rounded-lg border border-sky-500/25 bg-sky-500/10 px-1.5 py-1">
+          <div className="font-bold text-sky-300">Protein</div>
+          <div className="text-sky-100/90">{Math.round(proteinG)}g / {pTarget}g</div>
         </div>
-        <div className="rounded-lg bg-sky-50 px-1.5 py-1">
-          <div className="font-bold text-sky-900">Carbs</div>
-          <div className="text-sky-700">{Math.round(carbsG)}g / {cTarget}g</div>
+        <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-1">
+          <div className="font-bold text-emerald-300">Carbs</div>
+          <div className="text-emerald-100/90">{Math.round(carbsG)}g / {cTarget}g</div>
         </div>
-        <div className="rounded-lg bg-amber-50 px-1.5 py-1">
-          <div className="font-bold text-amber-900">Fat</div>
-          <div className="text-amber-700">{Math.round(fatG)}g / {fTarget}g</div>
+        <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-1.5 py-1">
+          <div className="font-bold text-rose-300">Fat</div>
+          <div className="text-rose-100/90">{Math.round(fatG)}g / {fTarget}g</div>
         </div>
       </div>
 
-      <p className="mt-2 text-center text-[11px] font-medium text-[#786258]">
+      <p className="mt-2 text-center text-[10.5px] font-medium text-slate-400">
         Balanced macros from today&apos;s meals
       </p>
     </div>
