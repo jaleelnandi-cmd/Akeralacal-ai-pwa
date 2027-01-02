@@ -2222,13 +2222,13 @@ export function DashboardClient(_props: { initialData?: unknown }) {
                   </div>
                 )}
               </div>
+            </div>
+
             )}
           </section>
         )}
       
-                    </div>
-
-            {/* Medical Disclaimer Footer */}
+                    {/* Medical Disclaimer Footer */}
         <footer className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-[10.5px] leading-relaxed text-[#2a1b17]">
           <p className="font-bold text-amber-900">
             ⚠️ ശ്രദ്ധിക്കുക (Medical Disclaimer):
